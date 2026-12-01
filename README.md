@@ -34,6 +34,17 @@ The team marquee and team-page portraits share
 [`src/data/reunionTeam.js`](src/data/reunionTeam.js); keep that roster aligned
 with the active team cards in the team page.
 
+### Festivall admin theme
+
+Short Links and Livestream Artist Intake share the Budget-inspired dark tool
+theme in [`src/assets/festivall-admin.css`](src/assets/festivall-admin.css).
+Styles and semantic `--admin-*` tokens are contained by `.festivall-admin`, so
+public festival pages and the artist-facing intake form retain their own styling.
+The tools use a Festivall emblem banner, charcoal panels, baby-blue actions, and
+readable mobile controls. Change the shared tokens to evolve the parent
+Festivall brand without introducing Reunion-specific styling into these tools.
+Budget itself is unchanged.
+
 ## Project Setup
 
 ```sh
@@ -86,6 +97,107 @@ HTML response from `/api/short-links` on the live site means the request is
 reaching the SPA instead of the function; verify that both the function and
 Hosting rewrites have been deployed. Cloud Functions, Cloud Run, and Firestore
 usage may incur charges.
+
+### Livestream artist intake
+
+Signed-in Festivall admins can open **Livestream Artist Intake** from the
+dashboard at `/admin/livestreams`. Create a title/date matching your existing
+Google Calendar event, then copy the intake link into an SMS, email, or calendar
+invite. Calendar remains the source of truth for time, location, and invitations:
+this feature does not read your calendar or send messages. Do not put a home
+address or other private scheduling details in the intake title.
+
+Artists do not need an account. The link collects a display name and Instagram
+handle, plus optional Festivall `id_code`, marquee shout-outs (one per line),
+logo/headshot URLs, and additional asset URLs. File uploads are not included;
+artists should enable link access to their files. A successful submission is
+stored in Festivall Firestore under
+`livestream_intakes/{streamId}/artists/{submissionId}`. Retrying the same form
+request does not duplicate or overwrite it. Artists should contact the organizer
+for corrections; separate submissions can be reviewed/excluded in the admin UI.
+Use **Refresh submissions** for new entries and **Close intake** when collection
+is finished. Anyone with the unguessable intake link can submit while it is open;
+share it privately, not as a public website link.
+For the occasional two-DJ set, enable **Playing with another artist?**, choose
+**B2B**, **Tag team**, or **Performing together**, and enter the second artist's
+name and Instagram handle. Their ID code, logo/headshot, and other asset links
+are optional. Submit once for the whole set; shout-outs are shared. Disabling
+the option excludes the second artist from the submission, even if fields were
+previously filled in. Admin review shows both profiles and offers independent
+historical ID-code lookup for each. Existing solo entries need no migration.
+
+Intake pages are noindexed. Direct visits skip Meta Pixel and reCAPTCHA scripts;
+Google Analytics collection is disabled after visiting an intake route until
+the next full page load, so later pages cannot report the invitation URL as a
+referrer. Public-page scripts initialize when navigating away from the intake.
+
+The optional code is self-reported, not authentication. Admins can explicitly
+look up matching records in the Reunion project's current/prior-year participant
+collections and `applications_2025` / `orders_2025`, using their existing
+Firestore permissions. Multiple matches are shown for manual review; historical
+records are never automatically changed or disclosed to the artist. Earlier
+years available only in the badge-history CSV cannot be matched by ID code.
+
+Review/select the desired artist entries before export:
+
+- **Copy marquee** or **Download .txt** produces one UTF-8 line containing artist
+  names, Instagram handles, and shout-outs separated by ` | `.
+- **Copy artist TSV** or **Download .tsv** produces a header plus one row per
+  selected set, with columns `artist_name`, `instagram`, `shoutouts`,
+  `logo_url`, `headshot_url`, `additional_asset_urls`. Multiple shout-outs or
+  asset links within a cell use ` | `; tabs/newlines in text become spaces.
+  If any selected set has a second artist, six columns are appended:
+  `set_format`, `second_artist_name`, `second_instagram`, `second_logo_url`,
+  `second_headshot_url`, `second_additional_asset_urls`. Format values are `b2b`,
+  `tag-team`, or `together`; solo rows use `solo` and empty second-artist cells.
+  Solo-only exports keep the original six-column format. The marquee includes
+  both artists' names/handles with the set format between them, followed by
+  shared shout-outs once.
+- ID codes, submission metadata, and past participant details are not exported.
+
+In TouchDesigner, paste the marquee into a **Text DAT**, or save the `.txt`
+locally and set the DAT's **File** parameter to that path. Enable **Sync to File**
+for external file changes. For the structured file, use a **Table DAT** with a
+tab delimiter and the `.tsv` file. Share-page URLs return HTML, not raw image
+data: download the linked logo/headshot separately, or use a direct image URL.
+Exports are snapshots: after new submissions or changes to your selection,
+download again and replace the file at the same path. There is no live remote
+feed in this version.
+
+Before deployment, protect the new collection in the Festivall project's existing
+Firestore rules. Browser reads/writes should be denied for both the parent and
+all subcollections; the Cloud Function uses Admin SDK access. Do not replace
+the project's entire ruleset with this snippet, and remove/adjust any overlapping
+wildcard allow rules, because Firestore grants access if **any** rule allows it:
+
+```text
+match /livestream_intakes/{document=**} {
+  allow read, write: if false;
+}
+```
+
+Deploy to the **Festivall** project, separately from the Reunion live bridge:
+
+```sh
+npm run build
+firebase deploy --only functions:livestreamIntake,hosting --project festivall-6969
+```
+
+For local development, run `npm run dev` and sign in with an existing Festivall
+admin account. Vite runs the same intake handler with a private local store in
+`.livestreams.local` (ignored by Git), not production Firestore. The file persists
+across restarts; no Firebase emulator is required. Restart Vite after pulling
+middleware changes. Admin token verification and historical lookup use the
+existing real accounts/permissions. Localhost intake links are only usable on
+the same computer; deploy before sending links to artists. Cloud Functions and
+Firestore usage on the deployed service may incur charges.
+
+Focused checks:
+
+```sh
+node --test functions/livestream-handler.test.js scripts/dev-livestreams.test.js src/utils/livestreamExport.test.js
+npm run type-check
+```
 
 ### Shout-out badges
 

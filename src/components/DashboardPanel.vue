@@ -161,7 +161,13 @@
         </RouterLink>
 
         <RouterLink to="/admin/short-links" class="scanner-link">
+          <img :src="link_icon" alt="Short Links" class="action-icon" style="width: 28px" />
           Short Links
+        </RouterLink>
+
+        <RouterLink to="/admin/livestreams" class="scanner-link">
+          <img :src="livestream_icon" alt="Livestream Artist Intake" class="action-icon" style="width: 28px" />
+          Livestream Artist Intake
         </RouterLink>
 
         <RouterLink to="/reunionreceipttracker" class="scanner-link">
@@ -983,6 +989,8 @@ import inventory_icon from '@/assets/images/icons/inventory.svg'
 import map_icon from '@/assets/images/icons/grounds_map.svg'
 import genre_map_icon from '@/assets/images/icons/genre_map.svg'
 import receipt_icon from '@/assets/images/icons/receipt.svg'
+import link_icon from '@/assets/images/icons/link.svg'
+import livestream_icon from '@/assets/images/icons/broadcast.svg'
 
 export default {
   name: 'DashboardPanel',
@@ -2738,6 +2746,8 @@ export default {
       map_icon,
       genre_map_icon,
       receipt_icon,
+      link_icon,
+      livestream_icon,
       sendEmail,
       compensation_icon,
       formatBalanceDue,

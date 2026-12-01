@@ -34,31 +34,38 @@
     <!-- Additional meta -->
     <meta name="theme-color" content="#000000" />
 
-    <!-- Meta Pixel Code -->
+    <!-- Public-page scripts are deferred on private livestream intake pages. -->
     <script>
-      !(function (f, b, e, v, n, t, s) {
-        if (f.fbq) return
-        n = f.fbq = function () {
-          n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments)
+      window.loadFestivallPublicScripts = function () {
+        if (window.location.pathname.startsWith('/livestream/intake/')) return
+        if (!window.fbq) {
+          !(function (f, b, e, v, n, t, s) {
+            n = f.fbq = function () {
+              n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments)
+            }
+            if (!f._fbq) f._fbq = n
+            n.push = n
+            n.loaded = !0
+            n.version = '2.0'
+            n.queue = []
+            t = b.createElement(e)
+            t.async = !0
+            t.src = v
+            s = b.getElementsByTagName(e)[0]
+            s.parentNode.insertBefore(t, s)
+          })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js')
+          fbq('init', '24485451224409858')
+          fbq('track', 'PageView')
         }
-        if (!f._fbq) f._fbq = n
-        n.push = n
-        n.loaded = !0
-        n.version = '2.0'
-        n.queue = []
-        t = b.createElement(e)
-        t.async = !0
-        t.src = v
-        s = b.getElementsByTagName(e)[0]
-        s.parentNode.insertBefore(t, s)
-      })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js')
-      fbq('init', '24485451224409858')
-      fbq('track', 'PageView')
+        if (!document.getElementById('festivall-recaptcha')) {
+          const recaptcha = document.createElement('script')
+          recaptcha.id = 'festivall-recaptcha'
+          recaptcha.src = 'https://www.google.com/recaptcha/api.js?render=6LcGR5AqAAAAACvhGOLFKTqpM8PQoBmfQE7PiKhU'
+          document.head.appendChild(recaptcha)
+        }
+      }
+      window.loadFestivallPublicScripts()
     </script>
-    <!-- reCAPTCHA v3 for bot protection -->
-    <script src="https://www.google.com/recaptcha/api.js?render=6LcGR5AqAAAAACvhGOLFKTqpM8PQoBmfQE7PiKhU"></script>
-
-    <!-- End Meta Pixel Code -->
   </head>
   <body>
     <!-- Facebook Pixel noscript - must be in body, not head -->

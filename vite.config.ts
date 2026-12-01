@@ -6,6 +6,7 @@ import { fileURLToPath, URL } from 'node:url'
 import dotenv from 'dotenv'
 import { resolve } from 'path'
 import { shortLinkDevPlugin } from './scripts/dev-short-links.js'
+import { livestreamDevPlugin } from './scripts/dev-livestreams.js'
 
 dotenv.config({path: resolve(__dirname, '.env.festivall')})
 
@@ -15,6 +16,7 @@ export default defineConfig({
     vue(),
     vueJsx(),
     shortLinkDevPlugin(),
+    livestreamDevPlugin(),
   ],
   resolve: {
     alias: {

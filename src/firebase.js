@@ -24,6 +24,17 @@ const FestivallConfig = {
   measurementId: import.meta.env.VITE_APP_FESTIVALL_MEASUREMENT_ID
 }
 
+export function setLivestreamIntakePrivacy(path) {
+  const disabled = path.startsWith('/livestream/intake/')
+  for (const config of [ReunionConfig, FestivallConfig]) {
+    const key = `ga-disable-${config.measurementId}`
+    // Keep collection off until reload so a later page cannot report the private URL as its referrer.
+    window[key] = disabled || window[key] === true
+  }
+}
+
+setLivestreamIntakePrivacy(window.location.pathname)
+
 const reunion_app = initializeApp(ReunionConfig, 'reunion')
 const reunion_db = getFirestore(reunion_app)
 const reunion_storage = getStorage(reunion_app)

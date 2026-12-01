@@ -11,6 +11,27 @@
     ],
     "rewrites": [
       {
+        "source": "/api/livestream-intake/**",
+        "function": {
+          "functionId": "livestreamIntake",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/api/livestream-admin",
+        "function": {
+          "functionId": "livestreamIntake",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/api/livestream-admin/**",
+        "function": {
+          "functionId": "livestreamIntake",
+          "region": "us-central1"
+        }
+      },
+      {
         "source": "/s/**",
         "function": {
           "functionId": "shortLinks",

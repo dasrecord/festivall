@@ -82,6 +82,7 @@ import AdminBitcoinBlockPartyView from '@/views/AdminBitcoinBlockPartyView.vue'
 import AdminShortLinksView from '@/views/AdminShortLinksView.vue'
 import SongRequestView from '@/views/SongRequestView.vue'
 import { REUNION_FESTIVAL } from '@/config/festivalConfig.js'
+import { setLivestreamIntakePrivacy } from '@/firebase.js'
 
 
 const routes = [
@@ -693,6 +694,18 @@ const routes = [
     meta: { requiresAuth: true, showHeader: false }
   },
   {
+    path: '/livestream/intake/:id',
+    name: 'livestream-intake',
+    component: () => import('@/views/LivestreamIntakeView.vue'),
+    meta: { showHeader: false }
+  },
+  {
+    path: '/admin/livestreams',
+    name: 'livestream-admin',
+    component: () => import('@/views/AdminLivestreamView.vue'),
+    meta: { requiresAuth: true, showHeader: false }
+  },
+  {
     path: '/songrequest',
     name: 'songrequest',
     component: SongRequestView,
@@ -707,6 +720,7 @@ const router = createRouter({
 
 // Navigation guard to check for authentication
 router.beforeEach((to, from, next) => {
+  setLivestreamIntakePrivacy(to.path)
   const requiresAuth = to.matched.some((record) => record.meta.requiresAuth)
   const isAuthenticated = !!localStorage.getItem('user')
 
@@ -715,6 +729,10 @@ router.beforeEach((to, from, next) => {
   } else {
     next()
   }
+})
+
+router.afterEach(() => {
+  window.loadFestivallPublicScripts()
 })
 
 export default router

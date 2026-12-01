@@ -1,0 +1,310 @@
+.festivall-admin {
+  --admin-bg: #1f1e22;
+  --admin-panel: #252528;
+  --admin-banner: #333;
+  --admin-border: #444;
+  --admin-text: #e0e0e0;
+  --admin-muted: #b0b0ba;
+  --admin-accent: var(--festivall-baby-blue);
+  --admin-success: #83d99c;
+  --admin-error: #ffaaaa;
+  --admin-warning: #ffd08a;
+  width: 100%;
+  min-height: 100vh;
+  background: var(--admin-bg);
+  color: var(--admin-text);
+  color-scheme: dark;
+  font-size: 14px;
+  line-height: 1.5;
+  padding-bottom: 3rem;
+}
+
+.festivall-admin .admin-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--admin-banner);
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.festivall-admin .admin-brand {
+  display: flex;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.festivall-admin .admin-logo {
+  display: block;
+  height: 32px;
+  width: auto;
+}
+
+.festivall-admin h1 {
+  margin: 0;
+  color: var(--admin-accent);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.festivall-admin .back-link {
+  flex-shrink: 0;
+  font-size: 13px;
+}
+
+.festivall-admin .admin-content {
+  width: min(100%, 1200px);
+  margin: 0 auto;
+  padding: 1.25rem;
+}
+
+.festivall-admin .intro {
+  margin: 0 0 1rem;
+  color: var(--admin-muted);
+  max-width: 85ch;
+}
+
+.festivall-admin .admin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.festivall-admin .panel {
+  min-width: 0;
+  padding: 1rem;
+  background: var(--admin-panel);
+  border: 1px solid var(--admin-border);
+  border-radius: 4px;
+}
+
+.festivall-admin .panel + .panel {
+  margin-top: 1rem;
+}
+
+.festivall-admin .admin-grid > .panel {
+  margin-top: 0;
+}
+
+.festivall-admin .panel--wide {
+  grid-column: 1 / -1;
+}
+
+.festivall-admin h2,
+.festivall-admin h3 {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.festivall-admin h2,
+.festivall-admin .section-heading {
+  padding-bottom: 0.65rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.festivall-admin h3 {
+  margin: 1.5rem 0 0.75rem;
+}
+
+.festivall-admin p {
+  margin: 0.75rem 0;
+}
+
+.festivall-admin .section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.festivall-admin .section-heading h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.festivall-admin label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.festivall-admin input:not([type='checkbox']),
+.festivall-admin textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 4px;
+  background: var(--admin-bg);
+  color: var(--admin-text);
+  font: inherit;
+}
+
+.festivall-admin textarea {
+  resize: vertical;
+}
+
+.festivall-admin input::placeholder,
+.festivall-admin textarea::placeholder {
+  color: var(--admin-muted);
+  opacity: 1;
+}
+
+.festivall-admin input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--admin-accent);
+}
+
+.festivall-admin button {
+  min-height: 40px;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 4px;
+  background: var(--admin-bg);
+  color: var(--admin-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.festivall-admin .button--primary {
+  background: var(--admin-accent);
+  border-color: var(--admin-accent);
+  color: var(--admin-bg);
+}
+
+.festivall-admin .button--danger {
+  background: #3b282c;
+  border-color: #81565d;
+  color: var(--admin-error);
+}
+
+.festivall-admin button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.festivall-admin button:not(:disabled):hover {
+  border-color: var(--admin-accent);
+}
+
+.festivall-admin :is(a, button, input, textarea):focus-visible {
+  outline: 2px solid var(--admin-accent);
+  outline-offset: 3px;
+}
+
+.festivall-admin a {
+  color: var(--admin-accent);
+  overflow-wrap: anywhere;
+}
+
+.festivall-admin .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0.85rem 0;
+}
+
+.festivall-admin .notice {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 4px;
+}
+
+.festivall-admin .notice--info {
+  background: #253343;
+  border-color: #526b85;
+  color: #c3dfff;
+}
+
+.festivall-admin .notice--success {
+  background: #24362c;
+  border-color: #4b7058;
+  color: var(--admin-success);
+}
+
+.festivall-admin .notice--error {
+  background: #3b282c;
+  border-color: #81565d;
+  color: var(--admin-error);
+}
+
+.festivall-admin .badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 3px;
+  color: var(--admin-muted);
+  font-size: 12px;
+}
+
+.festivall-admin .badge--open {
+  background: #24362c;
+  border-color: #4b7058;
+  color: var(--admin-success);
+}
+
+.festivall-admin .badge--closed {
+  background: #3a3225;
+  border-color: #7b6744;
+  color: var(--admin-warning);
+}
+
+.festivall-admin .empty-state,
+.festivall-admin small {
+  color: var(--admin-muted);
+}
+
+.festivall-admin small {
+  font-size: 13px;
+}
+
+.festivall-admin ul {
+  padding-left: 1.5rem;
+  margin: 0.75rem 0;
+}
+
+@media (max-width: 700px) {
+  .festivall-admin .admin-banner {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .festivall-admin h1 {
+    order: 1;
+    width: 100%;
+    text-align: left;
+    font-size: 15px;
+  }
+
+  .festivall-admin .admin-content {
+    padding: 1rem 0.75rem;
+  }
+
+  .festivall-admin .admin-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .festivall-admin button {
+    min-height: 44px;
+  }
+
+  .festivall-admin input:not([type='checkbox']),
+  .festivall-admin textarea {
+    font-size: 16px;
+  }
+}
