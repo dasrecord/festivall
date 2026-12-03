@@ -1,0 +1,155 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { createHmac } from 'node:crypto'
+import { Buffer } from 'node:buffer'
+import { createSmsWebhookHandler, verifyWebhook, webhookEvents } from './sms-webhook.js'
+
+const key = 'synthetic-key-used-only-for-tests-123456'
+const device = 'synthetic-device'
+test('inbound persistence is disabled until deployment approval', async () => {
+  const handler = createSmsWebhookHandler({
+    store: { recordWebhook: () => assert.fail('No inbound persistence before approval.') },
+    signingKey: () => key,
+    deviceId: () => device,
+    logError: () => assert.fail('No storage error expected.')
+  })
+  const response = {
+    code: 200,
+    set() {},
+    status(code) {
+      this.code = code
+      return this
+    },
+    json(data) {
+      this.body = data
+      return this
+    }
+  }
+  await handler({ method: 'POST' }, response)
+  assert.equal(response.code, 503)
+})
+const received = (message = 'STOP') => ({
+  id: 'event-1',
+  deviceId: device,
+  event: 'sms:received',
+  payload: {
+    messageId: 'message-1',
+    phoneNumber: '+13065550100',
+    message,
+    receivedAt: '2026-12-01T20:00:00Z'
+  }
+})
+test('shortcode notifications cannot invalidate a valid STOP in the same gateway batch', () => {
+  const stop = received()
+  const body = {
+    ...stop,
+    event: 'sms:batch:received',
+    payload: {
+      messages: [
+        {
+          ...stop.payload,
+          messageId: 'shortcode-1',
+          phoneNumber: '35533',
+          message: 'Service notification'
+        },
+        stop.payload
+      ]
+    }
+  }
+  const events = webhookEvents(body, device)
+  assert.equal(events.length, 2)
+  assert.equal(events[0].phone, null)
+  assert.equal(events[0].sender, '35533')
+  assert.equal(events[0].replyDraft, '')
+  assert.equal(events[1].phone, '+13065550100')
+  assert.equal(events[1].keyword, 'STOP')
+})
+function signed(body) {
+  const raw = Buffer.from(JSON.stringify(body))
+  const timestamp = String(Math.floor(Date.now() / 1000))
+  const signature = createHmac('sha256', key).update(raw).update(timestamp).digest('hex')
+  return { raw, timestamp, signature }
+}
+test('webhooks verify exact raw body plus timestamp, rejecting tampering, expiry and malformed signatures', () => {
+  const { raw, timestamp, signature } = signed(received())
+  assert.equal(verifyWebhook(raw, timestamp, signature, key), true)
+  assert.equal(verifyWebhook(Buffer.from('{}'), timestamp, signature, key), false)
+  assert.equal(verifyWebhook(raw, timestamp, 'bad', key), false)
+  assert.equal(verifyWebhook(raw, timestamp, signature, key, Date.now() + 301000), false)
+  assert.equal(verifyWebhook(raw, timestamp, signature, ''), false)
+})
+test('STOP aliases and keyword drafts are normalized without executing sensitive actions', () => {
+  for (const message of ['STOP', ' stop ', 'STOPALL', 'unsubscribe', 'QUIT!'])
+    assert.equal(webhookEvents(received(message), device)[0].keyword, 'STOP')
+  for (const message of ['TICKETS', 'MAP', 'VOLUNTEER', 'HELP']) {
+    const event = webhookEvents(received(message), device)[0]
+    assert.equal(event.keyword, message)
+    assert.ok(event.replyDraft)
+  }
+  assert.equal(webhookEvents(received('Please tell me about volunteering'), device)[0].keyword, '')
+  assert.throws(() => webhookEvents(received(), 'wrong-device'), /Unrecognized/)
+})
+test('batch and individual inbound events share the same deduplication key', () => {
+  const event = received()
+  const batch = { ...event, event: 'sms:batch:received', payload: { messages: [event.payload] } }
+  assert.equal(webhookEvents(event, device)[0].key, webhookEvents(batch, device)[0].key)
+  assert.throws(() => webhookEvents({ ...event, payload: {} }, device), /ID/)
+})
+test('receiver persists STOP before other batch messages and returns errors on failed persistence', async () => {
+  const calls = []
+  const body = [
+    received('HELP'),
+    { ...received(), payload: { ...received().payload, messageId: 'stop-2' } }
+  ]
+  const signedBody = signed(body)
+  const handler = createSmsWebhookHandler({
+    dataReady: () => true,
+    store: { recordWebhook: async (event) => calls.push(event) },
+    signingKey: () => key,
+    deviceId: () => device,
+    logError: () => assert.fail('Unexpected error')
+  })
+  const res = {
+    code: 200,
+    set() {},
+    status(code) {
+      this.code = code
+      return this
+    },
+    json(body) {
+      this.body = body
+    }
+  }
+  await handler(
+    {
+      method: 'POST',
+      body,
+      rawBody: signedBody.raw,
+      get: (name) => (name === 'X-Timestamp' ? signedBody.timestamp : signedBody.signature)
+    },
+    res
+  )
+  assert.equal(res.code, 200)
+  assert.equal(calls[0].keyword, 'STOP')
+  const failed = createSmsWebhookHandler({
+    dataReady: () => true,
+    store: {
+      recordWebhook: async () => {
+        throw new Error('DB unavailable')
+      }
+    },
+    signingKey: () => key,
+    deviceId: () => device,
+    logError: () => {}
+  })
+  await failed(
+    {
+      method: 'POST',
+      body,
+      rawBody: signedBody.raw,
+      get: (name) => (name === 'X-Timestamp' ? signedBody.timestamp : signedBody.signature)
+    },
+    res
+  )
+  assert.equal(res.code, 500)
+})

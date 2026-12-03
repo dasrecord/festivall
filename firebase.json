@@ -11,6 +11,18 @@
     ],
     "rewrites": [
       {
+        "source": "/api/reunion-sms-webhook",
+        "function": { "functionId": "reunionSmsWebhook", "region": "us-central1" }
+      },
+      {
+        "source": "/api/reunion-sms",
+        "function": { "functionId": "reunionSmsDesk", "region": "us-central1" }
+      },
+      {
+        "source": "/api/reunion-sms/**",
+        "function": { "functionId": "reunionSmsDesk", "region": "us-central1" }
+      },
+      {
         "source": "/api/livestream-intake/**",
         "function": {
           "functionId": "livestreamIntake",

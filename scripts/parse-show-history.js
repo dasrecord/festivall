@@ -14,6 +14,8 @@
  *  - For multi-day events (Y > 1), the output entry records `days: Y`.
  *
  * Run: node scripts/parse-show-history.js
+ * Without the original export, use --update-existing to apply curated changes
+ * to the checked-in archive without rebuilding its historical entries.
  */
 
 import fs from 'node:fs'
@@ -27,6 +29,7 @@ const ROOT = path.resolve(__dirname, '..')
 const INPUT = path.join(ROOT, 'src/data/show_history.csv')
 const MANUAL = path.join(ROOT, 'src/data/shows_manual.json')
 const OUTPUT = path.join(ROOT, 'src/data/shows.json')
+const updateExisting = process.argv.includes('--update-existing')
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -84,7 +87,7 @@ function parseProvince(venue) {
 
 // ── Parse ──────────────────────────────────────────────────────────────────
 
-const raw = fs.readFileSync(INPUT, 'utf8')
+const raw = updateExisting ? '' : fs.readFileSync(INPUT, 'utf8')
 const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0)
 
 const events = []
@@ -166,40 +169,8 @@ shows.sort((a, b) => {
   return (a.time || '').localeCompare(b.time || '')
 })
 
-// ── Merge manual extras ───────────────────────────────────────────────────
-let manualCount = 0
-if (fs.existsSync(MANUAL)) {
-  const manualRaw = JSON.parse(fs.readFileSync(MANUAL, 'utf8'))
-  const existingKeys = new Set(
-    shows.map(s => `${s.year}-${s.month}-${s.day}|${s.title.toLowerCase().trim()}`)
-  )
-  for (const m of (manualRaw.shows || [])) {
-    const [yy, mm, dd] = m.date.split('-').map(Number)
-    const key = `${yy}-${mm}-${dd}|${(m.title || '').toLowerCase().trim()}`
-    if (existingKeys.has(key)) continue
-    shows.push({
-      year: yy,
-      month: mm,
-      day: dd,
-      title: m.title,
-      venue: m.venue || '',
-      time: m.time || '',
-      days: m.days || 1,
-      manualTags: Array.isArray(m.tags) ? m.tags : [],
-    })
-    manualCount++
-  }
-  // Re-sort after merging
-  shows.sort((a, b) => {
-    if (a.year !== b.year) return a.year - b.year
-    if (a.month !== b.month) return a.month - b.month
-    if (a.day !== b.day) return a.day - b.day
-    return (a.time || '').localeCompare(b.time || '')
-  })
-}
-
 // Format display fields
-const formatted = shows.map(s => {
+function formatShow(s) {
   const pad = (n) => String(n).padStart(2, '0')
   const isoDate = `${s.year}-${pad(s.month)}-${pad(s.day)}`
   const monthNames = [
@@ -221,7 +192,6 @@ const formatted = shows.map(s => {
   // Tags from #hashtags in title
   const tags = []
   const tagRe = /#(\w+)/g
-  let tm
   const cleanTitle = s.title.replace(tagRe, (_, t) => { tags.push(t); return '' }).replace(/\s+/g, ' ').trim()
   if (Array.isArray(s.manualTags)) {
     for (const t of s.manualTags) if (!tags.includes(t)) tags.push(t)
@@ -238,7 +208,47 @@ const formatted = shows.map(s => {
     days: s.days,
     tags,
   }
-})
+}
+
+// ── Merge curated additions and corrections ───────────────────────────────
+const formatted = updateExisting
+  ? JSON.parse(fs.readFileSync(OUTPUT, 'utf8')).shows
+  : shows.map(formatShow)
+const keyFor = s => `${s.date}|${s.title.toLowerCase().trim()}`
+const existing = new Map()
+for (const show of formatted) {
+  const key = keyFor(show)
+  const matches = existing.get(key) || []
+  matches.push(show)
+  existing.set(key, matches)
+}
+
+let manualCount = 0
+let correctedCount = 0
+const manual = JSON.parse(fs.readFileSync(MANUAL, 'utf8'))
+for (const m of manual.shows) {
+  const matches = existing.get(keyFor(m)) || []
+  if (m.replaceTime) {
+    if (matches.length !== 1 || !RE_TIME.test(m.time)) {
+      throw new Error(`Invalid or ambiguous time correction for ${m.date}: ${m.title}`)
+    }
+    if (matches[0].time !== m.time) {
+      matches[0].time = m.time
+      correctedCount++
+    }
+    continue
+  }
+  if (matches.length) continue
+  const [year, month, day] = m.date.split('-').map(Number)
+  const added = formatShow({
+    year, month, day, title: m.title, venue: m.venue || '',
+    time: m.time || '', days: m.days || 1, manualTags: m.tags,
+  })
+  formatted.push(added)
+  existing.set(keyFor(added), [added])
+  manualCount++
+}
+formatted.sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time))
 
 // ── Stats ──────────────────────────────────────────────────────────────────
 
@@ -261,8 +271,9 @@ const stats = {
 const output = { stats, shows: formatted }
 fs.writeFileSync(OUTPUT, JSON.stringify(output, null, 2))
 
-console.log(`✓ Parsed ${events.length} raw events`)
-console.log(`✓ Deduplicated to ${formatted.length} unique shows`)
+if (!updateExisting) console.log(`✓ Parsed ${events.length} raw events`)
+console.log(`✓ ${formatted.length} archived shows`)
 if (manualCount) console.log(`✓ Merged ${manualCount} manual extras from shows_manual.json`)
+if (correctedCount) console.log(`✓ Applied ${correctedCount} time corrections`)
 console.log(`✓ ${venues.size} venues, ${cities.size} cities, range ${stats.yearRange}`)
 console.log(`✓ Wrote ${path.relative(ROOT, OUTPUT)}`)

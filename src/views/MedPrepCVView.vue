@@ -155,6 +155,7 @@
       <!-- SHOW HISTORY -->
       <section id="shows" class="cv-section">
         <h2>Show History</h2>
+        <p><RouterLink to="/dasrecord/performances">View the Das Record booking portfolio</RouterLink></p>
         <div v-if="shows.length">
           <div class="show-stats">
             <div class="stat"><strong>{{ showStats.total }}</strong><span>shows</span></div>
@@ -541,9 +542,6 @@ const artisticQualifications: Qualification[] = [
 ]
 
 // ── 5. SHOW HISTORY ──────────────────────────────────────────
-// Generated from src/data/show_history.csv via
-//   node scripts/parse-show-history.js
-// Re-run that script after updating the CSV.
 import showData from '@/data/shows.json'
 type Show = {
   date: string

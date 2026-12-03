@@ -2,7 +2,7 @@ import process from 'node:process'
 import { initializeApp } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 import { getFirestore, Timestamp } from 'firebase-admin/firestore'
-import { defineString } from 'firebase-functions/params'
+import { defineBoolean, defineString } from 'firebase-functions/params'
 import { onRequest } from 'firebase-functions/v2/https'
 import { REUNION_ADMIN_UIDS } from './admin-uids.js'
 import { signAdminLiveInput } from './admin-live-signature.js'
@@ -10,10 +10,52 @@ import { createAdminLiveHandler } from './admin-live-handler.js'
 import { createShortLinksHandler } from './short-links-handler.js'
 import { createLivestreamHandler } from './livestream-handler.js'
 import { createLivestreamStore } from './livestream-store.js'
+import { createSmsStore } from './sms-store.js'
+import { createSmsHandler, createSmsHeartbeatHandler } from './sms-handler.js'
+import { createSmsWebhookHandler } from './sms-webhook.js'
 
 const app = initializeApp()
 const festivallProject = defineString('FESTIVALL_AUTH_PROJECT_ID', { default: 'festivall-6969' })
 const adminSecret = 'LIVE_BRIDGE_ADMIN_SECRET'
+const reunionProject = defineString('SMS_REUNION_PROJECT_ID', { default: 'reunionfestivall' })
+const smsDevice = defineString('SMS_GATEWAY_DEVICE_ID', { default: '' })
+const smsWebhookSecret = 'SMS_WEBHOOK_SIGNING_KEY'
+const smsDataApproved = defineBoolean('SMS_DATA_ACCESS_APPROVED', { default: false })
+let smsApp
+function smsStore() {
+  if (!smsApp) smsApp = initializeApp({ projectId: reunionProject.value() }, 'sms-reunion')
+  return createSmsStore(getFirestore(smsApp))
+}
+
+export const reunionSmsDesk = onRequest(
+  { region: 'us-central1', invoker: 'public', timeoutSeconds: 300, maxInstances: 2 },
+  (req, res) => createSmsHandler({
+    verifyToken: (token) => getAuth(initializeFestivallAuth()).verifyIdToken(token, true),
+    dataReady: () => smsDataApproved.value(),
+    store: smsStore(),
+    logError: (error) => console.error('Reunion SMS Desk failed:', error)
+  })(req, res)
+)
+
+export const reunionSmsWebhook = onRequest(
+  { region: 'us-central1', invoker: 'public', secrets: [smsWebhookSecret], maxInstances: 2 },
+  (req, res) => createSmsWebhookHandler({
+    store: smsStore(),
+    signingKey: () => process.env[smsWebhookSecret],
+    dataReady: () => smsDataApproved.value(),
+    deviceId: () => smsDevice.value(),
+    logError: (error) => console.error('Reunion SMS webhook failed:', error)
+  })(req, res)
+)
+
+export const reunionSmsWorker = onRequest(
+  { region: 'us-central1', invoker: 'private', maxInstances: 1 },
+  (req, res) => createSmsHeartbeatHandler({
+    store: smsStore(),
+    dataReady: () => smsDataApproved.value(),
+    logError: (error) => console.error('Reunion SMS worker heartbeat failed:', error)
+  })(req, res)
+)
 
 const handleAdminLiveInput = createAdminLiveHandler({
   verifyToken: (token) => getAuth(initializeFestivallAuth()).verifyIdToken(token),

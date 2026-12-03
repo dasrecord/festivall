@@ -21,6 +21,31 @@ If the standalone TypeScript plugin doesn't feel fast enough to you, Volar has a
 
 See [Vite Configuration Reference](https://vitejs.dev/config/).
 
+## Das Record show history
+
+The booking portfolio at `/dasrecord/performances` and the MedPrep CV share
+[`src/data/shows.json`](./src/data/shows.json). Update curated entries in
+[`src/data/shows_manual.json`](./src/data/shows_manual.json), then run
+`node scripts/parse-show-history.js --update-existing` to update the checked-in
+archive. To rebuild from the original calendar export, place it at
+`src/data/show_history.csv` and run the same command without the flag.
+
+The [public show log](<./public/data/Das Record - Show History - Show Log.csv>)
+is a separate set-hours ledger. Update its dates, times and running total
+when correcting shared gigs. Calendar event length (for example, an all-day
+festival) is not the same as logged set hours. The portfolio count comes from
+the show archive, not the hours ledger.
+
+### Favicon
+
+[`src/utils/animatedFavicon.js`](src/utils/animatedFavicon.js) cycles eight
+32x32 PNG frames from [`public/favicon-frames/`](public/favicon-frames/) every
+240 ms so browsers that don't animate GIF favicons can show the animation.
+Browser background-tab throttling may affect its timing. With JavaScript
+disabled or reduced motion enabled, the original static PNG is used. The web
+app manifest keeps its static icon, and the original animated GIF remains at
+[`public/festivall_favicon.gif`](public/festivall_favicon.gif).
+
 ### Reunion theme
 
 The shared Reunion palette, fonts, and page-level styles live in
@@ -36,7 +61,7 @@ with the active team cards in the team page.
 
 ### Festivall admin theme
 
-Short Links and Livestream Artist Intake share the Budget-inspired dark tool
+Short Links, Livestream Artist Intake, and Reunion SMS Desk share the Budget-inspired dark tool
 theme in [`src/assets/festivall-admin.css`](src/assets/festivall-admin.css).
 Styles and semantic `--admin-*` tokens are contained by `.festivall-admin`, so
 public festival pages and the artist-facing intake form retain their own styling.
@@ -44,6 +69,201 @@ The tools use a Festivall emblem banner, charcoal panels, baby-blue actions, and
 readable mobile controls. Change the shared tokens to evolve the parent
 Festivall brand without introducing Reunion-specific styling into these tools.
 Budget itself is unchanged.
+
+### Reunion SMS Desk
+
+The mobile-first desk is at `/admin/reunion-sms`, linked from the dashboard for
+the single operator UID in [`functions/admin-uids.js`](functions/admin-uids.js).
+The browser's route guard is not authorization: every shared-data API verifies
+a revocation-checked **Festivall** Firebase token and that exact SMS UID.
+Other Reunion admins do not inherit SMS access. Imports, consent changes, saved
+campaign reviews, resume, and reply review also require explicit human review
+and sign-in within 10 minutes. The desk supports Firebase password reauthentication;
+other providers can use the login page. Suppression and emergency pause do not
+require a fresh sign-in.
+
+**This release is dry-run-only.** Saving a campaign freezes its reviewed variants,
+personalized recipients, exclusions, pacing, segment counts, and estimates, with
+zero sends. A server-generated preview fingerprint detects changed contacts or
+suppressions between preview and save. Live launch is rejected by the backend,
+even for crafted requests. Pause/resume manage the saved review, not a live queue.
+An emergency pause persists a global safety latch; clearing it is intentionally
+unavailable until live sending is implemented and reviewed.
+
+#### Contacts and imports
+
+CSV files are parsed locally with explicit column mapping, delimiter/header and
+encoding controls. Nothing is uploaded until import confirmation. Each file can
+contain up to 5 MiB / 5,000 contacts; 400+ row lists are supported. Phone validation
+uses explicit Canada/US defaults for local numbers and `+` notation for international
+numbers. It cannot prove SMS reachability or consent. Quoted commas, multiline
+fields, BOMs, Windows-1252 and UTF-16LE files are supported.
+
+Imports use bounded, independently idempotent 50-row chunks. Retry an interrupted
+import without changing its mapping; confirmed chunks and row receipts prevent
+duplicate writes. Existing names are preserved and conflicts reported. Sources
+and tags merge. A withdrawal anywhere in duplicate rows takes precedence.
+Changing the import mapping starts a new import identity.
+
+Firebase sources support `participants_20xx`, `applications_2025`, and `orders_2025`.
+The current festival and dashboard years may differ; select the intended source.
+Nested and legacy phone/name fields are adapted. Existing `sms_consent` is only
+accepted as express consent when its opt-in, version, and date are complete and
+valid; otherwise review is required. Do not assume the optional participant type
+means production records have consent.
+
+Shared data is in the **Reunion** project's
+`sms_desk/reunion/{contacts,suppressions,imports,campaigns,inbox,events,audit,system}`.
+Phone hashes are document keys, not anonymization; contact and suppression
+documents contain phone numbers. Suppressions are year-independent, apply to
+future imports, and cannot be cleared through consent review. Unknown contacts
+can be stored for review but cannot enter eligible campaigns. Existing express
+consent can be documented with its evidence/source and scope; a CSV “yes” alone
+does not prove it. See [official CASL consent guidance](https://ised-isde.canada.ca/site/canada-anti-spam-legislation/en/getting-consent-send-email).
+Retention/deletion policy, backups, and access to this PII must be reviewed before
+production imports.
+
+#### Backend deployment and rules
+
+No deployment or production data migration is performed by building the website.
+Deploy the desk functions to **Festivall**, where Hosting rewrites run; the
+functions explicitly access Reunion Firestore and Festivall Auth:
+
+```sh
+npm ci --prefix functions
+npm run build
+firebase deploy --only functions:reunionSmsDesk,functions:reunionSmsWorker,hosting --project festivall-6969
+```
+
+Set `SMS_REUNION_PROJECT_ID=reunionfestivall` and
+`FESTIVALL_AUTH_PROJECT_ID=festivall-6969` for that deployment. The function runtime
+identity needs Reunion Firestore access (for example, `roles/datastore.user`) and
+Festivall Auth token revocation/user lookup permissions. Confirm the actual
+runtime service account and project configuration; do not grant browser users
+these IAM roles. These services may incur charges.
+
+**Rules must be checked before uploading contacts.** No deployed Reunion rules
+are tracked in this repository. Merge
+[`functions/sms-firestore.rules`](functions/sms-firestore.rules) into the existing
+Reunion rules, preserving other application's rules. This fragment is not a full
+ruleset and must not replace one. Firestore allows a request if **any** matching
+rule allows it: remove/restrict overlapping broad allow rules that would expose
+`sms_desk`. Verify unauthenticated and browser-authenticated clients cannot
+directly read/write any SMS data. Admin SDK access bypasses rules and is governed
+by IAM. Emulator/rules verification and production connectivity remain deployment
+steps; the unit store tests use a transaction double, not live Firestore.
+Shared APIs, worker storage, and inbound webhook persistence default to disabled
+(`SMS_DATA_ACCESS_APPROVED=false`). After verifying rules/IAM and the privacy
+review, set the server-side deployment parameter to `true` and redeploy the SMS
+functions. This is a human deployment sign-off, not automatic proof of valid rules.
+Do not enable it before that verification. Live sending remains blocked regardless
+of this parameter.
+
+For local UI development, set `SMS_DESK_API_ORIGIN=https://festivall.ca` in your
+private environment and restart Vite **after deploying** the backend. Vite
+proxies authenticated requests to your shared Hosting origin; it never falls
+back to a local contact store or simulated send success. With no backend configured,
+shared operations show an explicit error while local CSV parsing remains available.
+
+#### Linux server and Tailscale
+
+[`scripts/sms-worker.js`](scripts/sms-worker.js) currently performs only authenticated,
+read-only gateway health checks. It never calls a send endpoint and never reads
+contacts. It publishes status through the IAM-private `reunionSmsWorker` function,
+not direct Firestore credentials. Create a dedicated worker service account with
+only invocation access to that private function (`roles/run.invoker` on its
+underlying second-generation Cloud Run service), not Firestore or project-admin
+permissions. Use ADC/workload identity where possible; if a service-account key
+is necessary, keep it outside the repository, restrict it to the worker user,
+and rotate it.
+
+Private worker environment, for example `/etc/reunion-sms/worker.env`:
+
+```sh
+SMS_GATEWAY_URL=http://100.x.y.z:8080
+SMS_GATEWAY_USERNAME=<from Android local gateway>
+SMS_GATEWAY_PASSWORD=<from Android local gateway>
+SMS_WORKER_ENDPOINT=https://us-central1-festivall-6969.cloudfunctions.net/reunionSmsWorker
+GOOGLE_APPLICATION_CREDENTIALS=/etc/reunion-sms/worker-identity.json
+```
+
+Replace placeholders locally; never commit or paste credentials. Restrict both
+files to the worker user (0600). Launch with
+`SMS_WORKER_ENV_FILE=/etc/reunion-sms/worker.env npm run start-sms-worker`, or adapt
+[`scripts/reunion-sms-worker.service`](scripts/reunion-sms-worker.service) to the
+Linux installation paths/user and enable it with systemd. Node 22 is required.
+The worker checks every 30 seconds with a 10-second timeout; the UI labels a
+heartbeat older than 90 seconds stale. Backend heartbeat write failure is fatal
+so systemd restarts instead of leaving a success-shaped status.
+
+Keep the Android gateway in **local mode** on its stable Tailscale IP/MagicDNS
+name, with mobile data/Wi-Fi, Tailscale, and gateway foreground/background operation
+verified while travelling. Limit tailnet access to the Linux worker → phone
+gateway port. Do not enable public port forwarding, Funnel, or gateway cloud mode.
+Tailscale rules do not restrict the phone's normal LAN interface: audit LAN exposure
+as well. The gateway needs power and appropriate Android battery/background
+settings. The Linux server stays on independently of laptops; gateway availability
+still depends on the phone service being started.
+
+#### Signed inbound webhooks and keyword drafts
+
+Set a strong, unique `SMS_WEBHOOK_SIGNING_KEY` in Festivall Secret Manager, configure
+the same signing key in Android **local-mode** webhook settings, and set
+`SMS_GATEWAY_DEVICE_ID` to the gateway's actual local device identifier. Deploy
+`functions:reunionSmsWebhook` separately after creating its secret. Register
+webhooks through the private gateway API to
+`https://festivall.ca/api/reunion-sms-webhook` for received/batch-received,
+sent/delivered/failed/cancelled, app-started, and heartbeat events. Test against
+the installed app version: this implementation uses the inspected checkout's
+device ID and payload schema.
+
+The phone initiates outbound HTTPS; no inbound phone ports are exposed.
+The receiver verifies the gateway's hex HMAC-SHA256 over **raw body + timestamp**
+(`X-Signature`, `X-Timestamp`), permits five minutes of clock skew, validates device
+and payload, persists before acknowledgment, and deduplicates individual/batch
+SMS by device, message ID and phone. STOP and common unsubscribe aliases create
+shared suppressions immediately, including for unknown contacts. Other
+TICKETS/MAP/VOLUNTEER/HELP actions generate public-link reply drafts for human review.
+Shortcode/alphanumeric senders are retained as non-addressable inbox entries,
+not imported as sendable contacts; they do not invalidate a valid STOP elsewhere
+in a gateway batch.
+Replies and STOP acknowledgments are **not sent** in this release. Do not substitute
+a third-party webhook inspection service with real contact data.
+
+#### Live-send prerequisites and limitations
+
+TELUS permission and actual message/segment limits are unverified. Unlimited
+consumer texting is not authorization for automated campaigns. The inspected
+Android gateway README cautions against bulk sending. Pacing defaults are only
+preview defaults, not carrier recommendations. Estimates account for chosen
+min/max delays, rolling message/segment windows, selected days/hours, and campaign
+and contact IANA time zones. They assume no competing traffic, retries or phone
+outages; they are not promised completion times.
+
+Before implementing live dispatch: verify TELUS terms, deployed rules/IAM, consent
+evidence, required sender identification, retention, and legacy SMS pathways.
+Existing browser relay calls are unchanged and do **not** enforce the new desk's
+suppressions; migrate them before claiming organization-wide opt-out handling.
+Install a phone-side guard that rechecks local STOP and fresh backend permission
+immediately before modem transmission, failing closed offline. The current gateway
+does not provide that shared-consent check; a backend-only check leaves a race.
+The future dispatcher must also enforce one recipient in flight, transactional
+leases, stable gateway IDs, status reconciliation before ambiguous retries,
+bounded backoff, shared SIM quotas across campaigns/replies, and operator-reviewed
+resume after outages. Never expose expedited priorities that bypass limits.
+Pause/cancel cannot recall an SMS already handed to the modem.
+
+Focused validation:
+
+```sh
+npm run test-sms
+npm run test-sms-ui
+npm run type-check
+npm run build-only
+```
+
+The isolated browser test uses synthetic contacts and mocked authentication/API
+responses; no credentials, real contacts, Firebase writes, or SMS are involved.
 
 ## Project Setup
 

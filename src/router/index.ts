@@ -157,6 +157,12 @@ const routes = [
     meta: { showHeader: false }
   },
   {
+    path: '/dasrecord/performances',
+    name: 'dasrecord-performances',
+    component: () => import('@/views/DasRecordPerformancesView.vue'),
+    meta: { showHeader: false }
+  },
+  {
     path: '/dasrecord/timeline',
     name: 'dasrecord-timeline',
     component: DasRecordTimelineView,
@@ -703,6 +709,12 @@ const routes = [
     path: '/admin/livestreams',
     name: 'livestream-admin',
     component: () => import('@/views/AdminLivestreamView.vue'),
+    meta: { requiresAuth: true, showHeader: false }
+  },
+  {
+    path: '/admin/reunion-sms',
+    name: 'reunion-sms-desk',
+    component: () => import('@/views/AdminReunionSmsView.vue'),
     meta: { requiresAuth: true, showHeader: false }
   },
   {

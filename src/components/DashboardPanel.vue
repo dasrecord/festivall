@@ -169,6 +169,9 @@
           <img :src="livestream_icon" alt="Livestream Artist Intake" class="action-icon" style="width: 28px" />
           Livestream Artist Intake
         </RouterLink>
+        <RouterLink v-if="smsDeskAllowed" to="/admin/reunion-sms" class="scanner-link">
+          Reunion SMS Desk
+        </RouterLink>
 
         <RouterLink to="/reunionreceipttracker" class="scanner-link">
           <img :src="receipt_icon" alt="Receipt Tracker" class="action-icon" style="width: 30px" />
@@ -957,6 +960,8 @@ import { collection, getDocs, doc, updateDoc, getDoc, arrayUnion, arrayRemove, i
 import { transferTicket } from '@/composables/useTicketTransfer'
 import { reunion_db, festivall_db } from '@/firebase'
 import { REUNION_FESTIVAL } from '@/config/festivalConfig'
+import { useReunionAdmin } from '@/composables/useReunionAdmin'
+import { SMS_ADMIN_UID } from '../../functions/admin-uids.js'
 import mixTrack_icon from '@/assets/images/icons/mix_track.svg'
 import contract_icon from '@/assets/images/icons/contract.svg'
 import { useRouter } from 'vue-router'
@@ -995,6 +1000,8 @@ import livestream_icon from '@/assets/images/icons/broadcast.svg'
 export default {
   name: 'DashboardPanel',
   setup() {
+    const { currentUser } = useReunionAdmin()
+    const smsDeskAllowed = computed(() => currentUser.value?.uid === SMS_ADMIN_UID)
     const applicants = ref([])
     const filteredApplicants = ref([])
     const currentCollection = ref(REUNION_FESTIVAL.dashboardCollections.participants)
@@ -2708,6 +2715,7 @@ export default {
     }
 
     return {
+      smsDeskAllowed,
       REUNION_FESTIVAL,
       applicants,
       filteredApplicants,

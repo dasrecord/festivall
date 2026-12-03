@@ -177,6 +177,14 @@ const ROUTES = [
     url: `${BASE}/dasrecord`,
   },
   {
+    path: '/dasrecord/performances',
+    title: 'Das Record — Performances & Bookings',
+    description:
+      'Explore Das Record’s club nights, DJ residencies and festival bookings. Listen to the music, browse the show archive, and inquire about booking.',
+    image: `${BASE}/dasrecord_preview.png`,
+    url: `${BASE}/dasrecord/performances`,
+  },
+  {
     path: '/synergistic',
     title: 'Synergistic — Event Production & Consultation',
     description:

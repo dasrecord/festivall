@@ -1,0 +1,5 @@
+// Merge inside the deployed Reunion rules' database documents block.
+// This fragment is not a complete ruleset and must not replace existing rules.
+match /sms_desk/{document=**} {
+  allow read, write: if false;
+}

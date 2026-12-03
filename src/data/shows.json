@@ -1,10 +1,10 @@
 {
   "stats": {
-    "total": 210,
-    "uniqueVenues": 68,
+    "total": 217,
+    "uniqueVenues": 69,
     "uniqueCities": 11,
     "yearRange": "2015–2026",
-    "generated": "2026-06-03T05:32:10.415Z"
+    "generated": "2026-12-03T20:06:36.411Z"
   },
   "shows": [
     {
@@ -2148,7 +2148,7 @@
       "venue": "Lakeview Church",
       "city": "Saskatoon, SK",
       "fullVenue": "Lakeview Church, 19 Glazier Rd, Saskatoon, SK S7K 3J8, Canada",
-      "time": "18:00 – 12:00",
+      "time": "18:00 – 00:00",
       "days": 2,
       "tags": [
         "gig"
@@ -2178,6 +2178,48 @@
       "days": 1,
       "tags": [
         "gig"
+      ]
+    },
+    {
+      "date": "2025-04-26",
+      "displayDate": "Apr 26, 2025 (2d)",
+      "title": "Haven Residency",
+      "venue": "Haven",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",
+      "time": "23:00 – 03:00",
+      "days": 2,
+      "tags": [
+        "gig",
+        "residency"
+      ]
+    },
+    {
+      "date": "2025-05-10",
+      "displayDate": "May 10, 2025 (2d)",
+      "title": "Haven Residency ft. Kris Jones",
+      "venue": "Haven",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",
+      "time": "23:00 – 03:00",
+      "days": 2,
+      "tags": [
+        "gig",
+        "residency"
+      ]
+    },
+    {
+      "date": "2025-05-24",
+      "displayDate": "May 24, 2025 (2d)",
+      "title": "Haven Residency ft. Joiboi",
+      "venue": "Haven",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",
+      "time": "23:00 – 03:00",
+      "days": 2,
+      "tags": [
+        "gig",
+        "residency"
       ]
     },
     {
@@ -2220,6 +2262,20 @@
       ]
     },
     {
+      "date": "2025-06-07",
+      "displayDate": "Jun 7, 2025 (2d)",
+      "title": "Haven Residency ft. Kris Jones",
+      "venue": "Haven",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",
+      "time": "23:00 – 03:00",
+      "days": 2,
+      "tags": [
+        "gig",
+        "residency"
+      ]
+    },
+    {
       "date": "2025-06-13",
       "displayDate": "Jun 13, 2025",
       "title": "Bon Temps",
@@ -2256,6 +2312,20 @@
       "days": 1,
       "tags": [
         "gig"
+      ]
+    },
+    {
+      "date": "2025-06-20",
+      "displayDate": "Jun 20, 2025 (2d)",
+      "title": "Haven Residency ft. DJ Kade",
+      "venue": "Haven",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",
+      "time": "23:00 – 03:00",
+      "days": 2,
+      "tags": [
+        "gig",
+        "residency"
       ]
     },
     {
@@ -2324,6 +2394,20 @@
       ]
     },
     {
+      "date": "2025-07-05",
+      "displayDate": "Jul 5, 2025 (2d)",
+      "title": "Haven Residency ft. Mr. Fudge",
+      "venue": "Haven",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",
+      "time": "23:00 – 03:00",
+      "days": 2,
+      "tags": [
+        "gig",
+        "residency"
+      ]
+    },
+    {
       "date": "2025-07-18",
       "displayDate": "Jul 18, 2025",
       "title": "Finns",
@@ -2347,6 +2431,20 @@
       "days": 1,
       "tags": [
         "gig"
+      ]
+    },
+    {
+      "date": "2025-07-19",
+      "displayDate": "Jul 19, 2025 (2d)",
+      "title": "Haven Residency ft. Snakeman",
+      "venue": "Haven",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",
+      "time": "23:00 – 03:00",
+      "days": 2,
+      "tags": [
+        "gig",
+        "residency"
       ]
     },
     {
@@ -2473,7 +2571,7 @@
       "venue": "The Midnight Oil",
       "city": "Saskatoon, SK",
       "fullVenue": "The Midnight Oil, 204 3 Ave S, Saskatoon, SK S7K 1M1, Canada",
-      "time": "20:00 – 12:00",
+      "time": "20:00 – 00:00",
       "days": 2,
       "tags": [
         "gig"

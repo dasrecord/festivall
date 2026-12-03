@@ -1,0 +1,270 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { createSmsHandler, createSmsHeartbeatHandler } from './sms-handler.js'
+import { SMS_ADMIN_UID, DEFAULT_PACING } from './sms-policy.js'
+
+const id = '12345678-1234-4234-8234-123456789abc'
+const current = Date.now()
+const input = {
+  title: 'Test',
+  contactIds: ['a'.repeat(64)],
+  variants: ['Hi {name}'],
+  footer: 'Reunion. Reply STOP.',
+  pacing: DEFAULT_PACING,
+  batchSize: 25,
+  startsAt: new Date(current).toISOString()
+}
+test('shared data and worker storage fail closed until deployment approval', async () => {
+  const response = {
+    code: 200,
+    set() {},
+    status(code) {
+      this.code = code
+      return this
+    },
+    json(data) {
+      this.body = data
+      return this
+    }
+  }
+  const handler = createSmsHandler({
+    store: {},
+    verifyToken: async () => ({ uid: SMS_ADMIN_UID }),
+    logError: () => assert.fail('No storage calls should occur before approval.')
+  })
+  await handler(
+    { path: '/api/reunion-sms/contacts', method: 'GET', get: () => 'Bearer synthetic' },
+    response
+  )
+  assert.equal(response.code, 503)
+  assert.match(response.body.error, /SMS_DATA_ACCESS_APPROVED/)
+  const worker = createSmsHeartbeatHandler({
+    store: {},
+    logError: () => assert.fail('No worker writes before approval.')
+  })
+  await worker({ method: 'POST', body: {} }, response)
+  assert.equal(response.code, 503)
+})
+test('private worker handler accepts only monitor status and persists server-side heartbeat data', async () => {
+  const calls = []
+  const handler = createSmsHeartbeatHandler({
+    dataReady: () => true,
+    store: { heartbeat: async (data) => calls.push(data) },
+    logError: () => assert.fail('Unexpected persistence error')
+  })
+  const response = {
+    code: 200,
+    set() {},
+    status(code) {
+      this.code = code
+      return this
+    },
+    json(data) {
+      this.body = data
+      return this
+    }
+  }
+  await handler(
+    {
+      method: 'POST',
+      body: { reachable: true, mode: 'live', gatewayStatus: 'online; monitoring only' }
+    },
+    response
+  )
+  assert.equal(response.code, 400)
+  assert.equal(calls.length, 0)
+  response.code = 200
+  await handler(
+    {
+      method: 'POST',
+      body: {
+        reachable: true,
+        mode: 'monitor-only',
+        gatewayStatus: 'online; monitoring only',
+        extra: 'ignored'
+      }
+    },
+    response
+  )
+  assert.equal(response.code, 200)
+  assert.deepEqual(calls[0], {
+    reachable: true,
+    mode: 'monitor-only',
+    gatewayStatus: 'online; monitoring only'
+  })
+})
+function harness() {
+  const calls = []
+  const logs = []
+  const store = Object.fromEntries(
+    [
+      'summary',
+      'control',
+      'listContacts',
+      'firebaseCandidates',
+      'importChunk',
+      'plan',
+      'createDryRun',
+      'campaignDetails',
+      'campaignAction',
+      'emergencyPause',
+      'suppress',
+      'reviewConsent',
+      'reviewInbox'
+    ].map((name) => [
+      name,
+      async (...args) => {
+        calls.push([name, ...args])
+        return name === 'summary' ? { campaigns: [], inbox: [] } : { ok: true }
+      }
+    ])
+  )
+  const handler = createSmsHandler({
+    dataReady: () => true,
+    store,
+    clock: () => current,
+    logError: (e) => logs.push(e),
+    verifyToken: async (token) => {
+      if (token === 'expired')
+        throw Object.assign(new Error('Expired'), { code: 'auth/id-token-expired' })
+      if (token === 'failed') throw new Error('Auth service unavailable')
+      return {
+        uid: token === 'stale' ? SMS_ADMIN_UID : token,
+        auth_time: current / 1000 - (token === 'stale' ? 601 : 0)
+      }
+    }
+  })
+  async function request(path = '', method = 'GET', body, token = SMS_ADMIN_UID) {
+    const res = {
+      code: 200,
+      headers: {},
+      set(k, v) {
+        this.headers[k] = v
+        return this
+      },
+      status(code) {
+        this.code = code
+        return this
+      },
+      json(body) {
+        this.body = body
+        return this
+      }
+    }
+    const [pathname, query] = path.split('?')
+    await handler(
+      {
+        path: '/api/reunion-sms' + pathname,
+        query: Object.fromEntries(new URLSearchParams(query)),
+        method,
+        body,
+        get: () => (token ? `Bearer ${token}` : '')
+      },
+      res
+    )
+    return res
+  }
+  return { request, calls, logs }
+}
+test('all shared data requires the one authorized UID and tokens are verified', async () => {
+  const { request, calls, logs } = harness()
+  assert.equal((await request('', 'GET', undefined, '')).code, 401)
+  assert.equal((await request('', 'GET', undefined, 'NRgqKErfmyOB8y5Xc6CNtL4Fcou2')).code, 403)
+  assert.equal((await request('', 'GET', undefined, 'expired')).code, 401)
+  assert.equal((await request('', 'GET', undefined, 'failed')).code, 500)
+  assert.equal(logs.length, 1)
+  assert.equal(calls.length, 0)
+  const allowed = await request()
+  assert.equal(allowed.body.liveEnabled, false)
+  assert.equal(allowed.headers['Cache-Control'], 'no-store')
+})
+test('dry runs require recent sign-in, explicit review and an explicit dry-run mode', async () => {
+  const { request, calls } = harness()
+  const body = { ...input, id, mode: 'dry-run', reviewed: true, previewFingerprint: 'f'.repeat(64) }
+  assert.equal((await request('/campaigns', 'POST', body, 'stale')).code, 428)
+  assert.equal((await request('/campaigns', 'POST', { ...body, reviewed: false })).code, 400)
+  assert.equal((await request('/campaigns', 'POST', { ...body, mode: 'live' })).code, 409)
+  assert.equal((await request('/campaigns', 'POST', body)).code, 201)
+  assert.equal(calls.filter((c) => c[0] === 'createDryRun').length, 1)
+})
+test('live launch is blocked server-side, including crafted requests', async () => {
+  const { request, calls } = harness()
+  const response = await request(`/campaigns/${id}`, 'POST', { action: 'launch', reviewed: true })
+  assert.equal(response.code, 409)
+  assert.match(response.body.error, /phone-side/)
+  assert.equal(calls.length, 0)
+})
+test('pause and suppression remain available without recent reauthentication; resume does not', async () => {
+  const { request, calls } = harness()
+  assert.equal((await request('/emergency-pause', 'POST', {}, 'stale')).code, 200)
+  assert.equal((await request(`/campaigns/${id}`, 'POST', { action: 'pause' }, 'stale')).code, 200)
+  assert.equal(
+    (await request(`/campaigns/${id}`, 'POST', { action: 'resume', reviewed: true }, 'stale')).code,
+    428
+  )
+  assert.equal(
+    (
+      await request(
+        '/suppressions',
+        'POST',
+        { phone: '3065550100', reason: 'Recipient request' },
+        'stale'
+      )
+    ).code,
+    200
+  )
+  assert.equal(calls.find((c) => c[0] === 'suppress')[1], '+13065550100')
+})
+test('imports require reviewed bounded rows and explicit evidence; source paths are allowlisted', async () => {
+  const { request, calls } = harness()
+  const row = {
+    row: 1,
+    name: 'Test',
+    phone: '3065550100',
+    source: 'Synthetic',
+    tags: [],
+    consent: { status: 'express', evidence: 'Synthetic consent' }
+  }
+  assert.equal(
+    (await request('/imports', 'POST', { importId: id, chunk: 0, reviewed: true, rows: [row] }))
+      .code,
+    200
+  )
+  assert.equal(
+    (
+      await request('/imports', 'POST', {
+        importId: id,
+        chunk: 0,
+        reviewed: true,
+        rows: [row, row]
+      })
+    ).code,
+    400
+  )
+  assert.equal(
+    (
+      await request('/imports', 'POST', {
+        importId: id,
+        chunk: 0,
+        reviewed: true,
+        rows: [{ ...row, consent: { status: 'express' } }]
+      })
+    ).code,
+    400
+  )
+  assert.equal(
+    (await request('/firebase-source', 'POST', { source: 'sms_desk/private' })).code,
+    400
+  )
+  assert.equal(
+    (await request('/firebase-source', 'POST', { source: 'participants_2027' })).code,
+    200
+  )
+  assert.equal(calls.filter((c) => c[0] === 'importChunk').length, 1)
+})
+test('invalid routes and pagination cursors are rejected explicitly', async () => {
+  const { request } = harness()
+  assert.equal((await request('/contacts?cursor=bad')).code, 400)
+  assert.equal((await request('/unknown')).code, 404)
+  assert.equal((await request(`/campaigns/${id}`, 'POST', { action: 'skip-limits' })).code, 400)
+})

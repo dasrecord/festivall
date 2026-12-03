@@ -1,5 +1,5 @@
 {
-  "_comment": "Manually-curated shows that were missing from the Google Calendar CSV export. Merged into shows.json by scripts/parse-show-history.js. Skipped: '2023-07-09 Prasenjit Das and Jimi' (Google Meet 1:1, not a show) and '2023-07-09 Bitcoin Consultation (tentative)' (coffee-shop meeting). For multi-day events, list only Day 1 and set 'days': N.",
+  "_comment": "Curated additions and corrections merged into shows.json by scripts/parse-show-history.js. For multi-day events, list only Day 1 and set 'days': N. A matching entry with replaceTime updates its time without changing other metadata.",
   "shows": [
     {
       "date": "2023-08-13",
@@ -66,6 +66,74 @@
       "venue": "The Beaumont Studios, 316 W 5th Ave, Vancouver, BC, Canada",
       "time": "22:00 – 03:00",
       "days": 2
+    },
+    {
+      "date": "2025-02-15",
+      "title": "BPES Music Show",
+      "time": "18:00 – 00:00",
+      "replaceTime": true
+    },
+    {
+      "date": "2025-04-26",
+      "title": "Haven Residency",
+      "venue": "Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",
+      "time": "23:00 – 03:00",
+      "days": 2,
+      "tags": ["gig", "residency"]
+    },
+    {
+      "date": "2025-05-10",
+      "title": "Haven Residency ft. Kris Jones",
+      "venue": "Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",
+      "time": "23:00 – 03:00",
+      "days": 2,
+      "tags": ["gig", "residency"]
+    },
+    {
+      "date": "2025-05-24",
+      "title": "Haven Residency ft. Joiboi",
+      "venue": "Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",
+      "time": "23:00 – 03:00",
+      "days": 2,
+      "tags": ["gig", "residency"]
+    },
+    {
+      "date": "2025-06-07",
+      "title": "Haven Residency ft. Kris Jones",
+      "venue": "Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",
+      "time": "23:00 – 03:00",
+      "days": 2,
+      "tags": ["gig", "residency"]
+    },
+    {
+      "date": "2025-06-20",
+      "title": "Haven Residency ft. DJ Kade",
+      "venue": "Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",
+      "time": "23:00 – 03:00",
+      "days": 2,
+      "tags": ["gig", "residency"]
+    },
+    {
+      "date": "2025-07-05",
+      "title": "Haven Residency ft. Mr. Fudge",
+      "venue": "Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",
+      "time": "23:00 – 03:00",
+      "days": 2,
+      "tags": ["gig", "residency"]
+    },
+    {
+      "date": "2025-07-19",
+      "title": "Haven Residency ft. Snakeman",
+      "venue": "Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",
+      "time": "23:00 – 03:00",
+      "days": 2,
+      "tags": ["gig", "residency"]
+    },
+    {
+      "date": "2026-03-07",
+      "title": "Midnight Oil / Birthday Jam",
+      "time": "20:00 – 00:00",
+      "replaceTime": true
     }
   ]
 }

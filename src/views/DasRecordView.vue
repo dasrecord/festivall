@@ -42,6 +42,9 @@
             class="section-link"
             >artistic repertoire</a
           >
+          <RouterLink to="/dasrecord/performances" class="section-link">
+            performances &amp; bookings
+          </RouterLink>
         </div>
       </div>
     </div>
@@ -136,7 +139,7 @@ export default {
 }
 .section-link {
   display: inline-block;
-  margin-top: 20px;
+  margin: 12px 4px 0;
   padding: 10px 20px;
   background: white;
   color: black;

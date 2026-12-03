@@ -1,0 +1,22 @@
+[Unit]
+Description=Reunion SMS gateway monitor (no live dispatch)
+Wants=network-online.target tailscaled.service
+After=network-online.target tailscaled.service
+
+[Service]
+Type=simple
+User=reunion-sms
+WorkingDirectory=/opt/festivall
+Environment=NODE_ENV=production
+Environment=SMS_WORKER_ENV_FILE=/etc/reunion-sms/worker.env
+ExecStart=/usr/bin/node /opt/festivall/scripts/sms-worker.js
+Restart=on-failure
+RestartSec=15
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
