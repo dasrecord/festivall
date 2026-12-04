@@ -718,6 +718,12 @@ const routes = [
     meta: { requiresAuth: true, showHeader: false }
   },
   {
+    path: '/admin/email-desk',
+    name: 'email-desk',
+    component: () => import('@/views/AdminEmailDeskView.vue'),
+    meta: { requiresAuth: true, showHeader: false }
+  },
+  {
     path: '/songrequest',
     name: 'songrequest',
     component: SongRequestView,

@@ -11,6 +11,10 @@
     ],
     "rewrites": [
       {
+        "source": "/api/email-desk/**",
+        "function": { "functionId": "festivallEmailDesk", "region": "us-central1" }
+      },
+      {
         "source": "/api/reunion-sms-webhook",
         "function": { "functionId": "reunionSmsWebhook", "region": "us-central1" }
       },

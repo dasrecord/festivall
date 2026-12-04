@@ -4,10 +4,15 @@ import { pathToFileURL } from 'node:url'
 import dotenv from 'dotenv'
 import { GoogleAuth } from 'google-auth-library'
 
-export function gatewayConfig(env) {
+export function gatewayConnectionConfig(env) {
   if (!env.SMS_GATEWAY_URL)
     throw new Error('SMS_GATEWAY_URL is required; use the phone Tailscale origin.')
-  const url = new URL(env.SMS_GATEWAY_URL)
+  let url
+  try {
+    url = new URL(env.SMS_GATEWAY_URL)
+  } catch {
+    throw new Error('SMS_GATEWAY_URL must be a valid private Tailscale origin.')
+  }
   const octets = url.hostname.split('.').map(Number)
   const tailscaleIp =
     octets.length === 4 &&
@@ -31,6 +36,14 @@ export function gatewayConfig(env) {
     throw new Error(
       'Gateway username and password must be supplied through the private worker environment.'
     )
+  return {
+    origin: url.origin,
+    authorization: `Basic ${Buffer.from(`${env.SMS_GATEWAY_USERNAME}:${env.SMS_GATEWAY_PASSWORD}`).toString('base64')}`
+  }
+}
+
+export function gatewayConfig(env) {
+  const config = gatewayConnectionConfig(env)
   if (!env.SMS_WORKER_ENDPOINT)
     throw new Error(
       'SMS_WORKER_ENDPOINT is required; deploy the IAM-private heartbeat function first.'
@@ -48,10 +61,7 @@ export function gatewayConfig(env) {
     throw new Error(
       'SMS_WORKER_ENDPOINT must be your IAM-private reunionSmsWorker HTTPS function URL.'
     )
-  return {
-    origin: url.origin,
-    authorization: `Basic ${Buffer.from(`${env.SMS_GATEWAY_USERNAME}:${env.SMS_GATEWAY_PASSWORD}`).toString('base64')}`
-  }
+  return config
 }
 
 export async function checkGateway(config, fetcher = fetch) {

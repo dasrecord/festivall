@@ -1,10 +1,10 @@
 {
   "stats": {
-    "total": 217,
-    "uniqueVenues": 69,
-    "uniqueCities": 11,
+    "total": 220,
+    "uniqueVenues": 70,
+    "uniqueCities": 12,
     "yearRange": "2015–2026",
-    "generated": "2026-12-03T20:06:36.411Z"
+    "generated": "2026-12-04T18:57:56.528Z"
   },
   "shows": [
     {
@@ -2129,6 +2129,20 @@
       "tags": []
     },
     {
+      "date": "2024-08-24",
+      "displayDate": "Aug 24, 2024",
+      "title": "Vibestown Festival",
+      "venue": "56010 Range Road 152",
+      "city": "Yellowhead County, AB",
+      "fullVenue": "56010 Range Road 152, Yellowhead County, AB",
+      "time": "",
+      "days": 1,
+      "tags": [
+        "gig",
+        "festival"
+      ]
+    },
+    {
       "date": "2024-11-02",
       "displayDate": "Nov 2, 2024",
       "title": "Bokeh On the Plaza",
@@ -2408,6 +2422,20 @@
       ]
     },
     {
+      "date": "2025-07-12",
+      "displayDate": "Jul 12, 2025",
+      "title": "Vibestown Festival",
+      "venue": "56010 Range Road 152",
+      "city": "Yellowhead County, AB",
+      "fullVenue": "56010 Range Road 152, Yellowhead County, AB",
+      "time": "",
+      "days": 1,
+      "tags": [
+        "gig",
+        "festival"
+      ]
+    },
+    {
       "date": "2025-07-18",
       "displayDate": "Jul 18, 2025",
       "title": "Finns",
@@ -2614,6 +2642,22 @@
       "days": 1,
       "tags": [
         "gig"
+      ]
+    },
+    {
+      "date": "2026-07-12",
+      "displayDate": "Jul 12, 2026",
+      "title": "Vibestown Festival",
+      "venue": "56010 Range Road 152",
+      "city": "Yellowhead County, AB",
+      "fullVenue": "56010 Range Road 152, Yellowhead County, AB",
+      "time": "",
+      "days": 1,
+      "tags": [
+        "gig",
+        "festival",
+        "headline",
+        "closing"
       ]
     },
     {

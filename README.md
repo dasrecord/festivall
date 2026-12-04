@@ -61,7 +61,7 @@ with the active team cards in the team page.
 
 ### Festivall admin theme
 
-Short Links, Livestream Artist Intake, and Reunion SMS Desk share the Budget-inspired dark tool
+Short Links, Livestream Artist Intake, Festivall Email Desk, and Reunion SMS Desk share the Budget-inspired dark tool
 theme in [`src/assets/festivall-admin.css`](src/assets/festivall-admin.css).
 Styles and semantic `--admin-*` tokens are contained by `.festivall-admin`, so
 public festival pages and the artist-facing intake form retain their own styling.
@@ -71,6 +71,39 @@ Festivall brand without introducing Reunion-specific styling into these tools.
 Budget itself is unchanged.
 
 ### Reunion SMS Desk
+
+#### Festivall Email Desk (preview foundation)
+
+The email desk is at `/admin/email-desk` and is limited server-side to the same
+single operator as the SMS desk. It supports manually reviewed contacts and
+local CSV mapping, per-purpose email consent for artist outreach or promotions,
+manual email-wide suppressions, and eligibility previews. Its separate Festivall
+Firestore namespace is `email_desk/festivall/{contacts,suppressions,audit}`;
+contact IDs are hashes, not anonymization. Phone/SMS consent does not grant email
+consent. Imports run in chunks of 50; on failure some rows may already be saved,
+so refresh and review before retrying. Suppressions survive reimports.
+
+The backend, `festivallEmailDesk`, has not been deployed. Shared storage defaults
+to blocked (`EMAIL_DATA_ACCESS_APPROVED=false`) until Festivall Firestore rules,
+IAM and privacy review are verified. The merge-only
+[`functions/email-firestore.rules`](functions/email-firestore.rules) is **not**
+a complete ruleset; overlapping broad allows must also be restricted and tested.
+The same trusted `SMS_DESK_API_ORIGIN` Vite proxy setting routes the email API.
+The email desk has no persistent campaign history, unsubscribe link, delivery
+worker, rate enforcement or live sending. Do not treat previews as permission
+or proof of deliverability. Existing email relay flows do not use these suppressions.
+
+The separate, not-yet-connected IFTTT email adapter in
+[`functions/ifttt-email.js`](functions/ifttt-email.js) accepts **plain-text**
+message bodies and creates a simple HTML fragment: blank lines become paragraphs,
+single line breaks become `<br>`, and HTML characters are escaped. Raw HTML is not
+accepted as formatting. Configure the Gmail action body as `{{Value3}}`, and
+verify rendering with a message to your own address before using it: IFTTT's
+[Gmail action](https://ifttt.com/gmail/actions/send_an_email) states that only
+"some HTML" is supported. URLs are plain text and may or may not be linkified by
+the email client; campaign unsubscribe links still need implementation. IFTTT
+acceptance is not confirmation of delivery. The adapter is not yet exposed by a
+deployed endpoint, and the email campaign and opt-out workflows are not implemented.
 
 The mobile-first desk is at `/admin/reunion-sms`, linked from the dashboard for
 the single operator UID in [`functions/admin-uids.js`](functions/admin-uids.js).
@@ -166,6 +199,20 @@ back to a local contact store or simulated send success. With no backend configu
 shared operations show an explicit error while local CSV parsing remains available.
 
 #### Linux server and Tailscale
+
+For a read-only connectivity test before deploying Firebase, install Node 22 and
+run `npm ci` on Linux. Create a private environment file containing
+`SMS_GATEWAY_URL`, `SMS_GATEWAY_USERNAME`, and `SMS_GATEWAY_PASSWORD` as shown
+below, and restrict it to your Linux user (`chmod 600`); no Firebase endpoint or
+Google credentials are needed for this check:
+
+```sh
+SMS_WORKER_ENV_FILE=/path/to/private-worker.env npm run check-sms-gateway
+```
+
+The command only performs the authenticated gateway health GET and never sends
+an SMS. `npm run test-email-adapter` runs synthetic email adapter tests without
+calling IFTTT or sending email. The email campaign workflow is not yet runnable.
 
 [`scripts/sms-worker.js`](scripts/sms-worker.js) currently performs only authenticated,
 read-only gateway health checks. It never calls a send endpoint and never reads

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { gatewayConfig, checkGateway } from './sms-worker.js'
+import { gatewayConfig, gatewayConnectionConfig, checkGateway } from './sms-worker.js'
 
 const env = {
   SMS_GATEWAY_URL: 'http://100.100.100.100:8080',
@@ -33,6 +33,7 @@ test('worker health checks are authenticated, read-only, bounded and never send 
     assert.ok(options.signal)
     return { ok: true, json: async () => ({ status: 'ok' }) }
   })
+
   assert.equal(heartbeat.mode, 'monitor-only')
   assert.equal(heartbeat.reachable, true)
   await assert.rejects(
@@ -42,5 +43,19 @@ test('worker health checks are authenticated, read-only, bounded and never send 
   await assert.rejects(
     checkGateway(config, async () => ({ ok: true, json: async () => ({ status: 'unexpected' }) })),
     /unexpected/
+  )
+})
+
+test('standalone connectivity configuration does not require the Firebase worker endpoint', () => {
+  const localEnv = { ...env, SMS_WORKER_ENDPOINT: '' }
+  assert.equal(gatewayConnectionConfig(localEnv).origin, env.SMS_GATEWAY_URL)
+  assert.throws(() => gatewayConfig(localEnv), /SMS_WORKER_ENDPOINT/)
+  assert.throws(
+    () => gatewayConnectionConfig({ ...localEnv, SMS_GATEWAY_URL: 'http://example.com' }),
+    /Tailscale/
+  )
+  assert.throws(
+    () => gatewayConnectionConfig({ ...localEnv, SMS_GATEWAY_URL: 'invalid-private-secret' }),
+    (error) => !error.message.includes('invalid-private-secret') && /Tailscale/.test(error.message)
   )
 })

@@ -172,6 +172,9 @@
         <RouterLink v-if="smsDeskAllowed" to="/admin/reunion-sms" class="scanner-link">
           Reunion SMS Desk
         </RouterLink>
+        <RouterLink v-if="smsDeskAllowed" to="/admin/email-desk" class="scanner-link">
+          Festivall Email Desk
+        </RouterLink>
 
         <RouterLink to="/reunionreceipttracker" class="scanner-link">
           <img :src="receipt_icon" alt="Receipt Tracker" class="action-icon" style="width: 30px" />

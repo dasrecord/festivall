@@ -23,11 +23,11 @@ const smsUnavailablePlugin: Plugin = {
   name: 'reunion-sms-api-unavailable',
   configureServer(server) {
     server.middlewares.use((req, res, next) => {
-      if (!req.url?.startsWith('/api/reunion-sms')) return next()
+      if (!req.url?.startsWith('/api/reunion-sms') && !req.url?.startsWith('/api/email-desk')) return next()
       res.statusCode = 503
       res.setHeader('Cache-Control', 'no-store')
       res.setHeader('Content-Type', 'application/json')
-      res.end(JSON.stringify({ error: 'Set SMS_DESK_API_ORIGIN to your deployed Festivall Hosting HTTPS origin and restart Vite. Shared SMS records require the deployed backend; local CSV parsing does not.' }))
+      res.end(JSON.stringify({ error: 'Set SMS_DESK_API_ORIGIN to your deployed Festivall Hosting HTTPS origin and restart Vite. Shared desk records require the deployed backend; local CSV parsing does not.' }))
     })
   }
 }
@@ -47,7 +47,10 @@ export default defineConfig({
     }
   },
   server: {
-    proxy: smsOrigin ? { '/api/reunion-sms': { target: smsOrigin, changeOrigin: true } } : undefined,
+    proxy: smsOrigin ? {
+      '/api/reunion-sms': { target: smsOrigin, changeOrigin: true },
+      '/api/email-desk': { target: smsOrigin, changeOrigin: true }
+    } : undefined,
     port: 5173,
     host: 'localhost'
   }

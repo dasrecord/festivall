@@ -2,6 +2,24 @@
   "_comment": "Curated additions and corrections merged into shows.json by scripts/parse-show-history.js. For multi-day events, list only Day 1 and set 'days': N. A matching entry with replaceTime updates its time without changing other metadata.",
   "shows": [
     {
+      "date": "2024-08-24",
+      "title": "Vibestown Festival",
+      "venue": "56010 Range Road 152, Yellowhead County, AB",
+      "tags": ["gig", "festival"]
+    },
+    {
+      "date": "2025-07-12",
+      "title": "Vibestown Festival",
+      "venue": "56010 Range Road 152, Yellowhead County, AB",
+      "tags": ["gig", "festival"]
+    },
+    {
+      "date": "2026-07-12",
+      "title": "Vibestown Festival",
+      "venue": "56010 Range Road 152, Yellowhead County, AB",
+      "tags": ["gig", "festival", "headline", "closing"]
+    },
+    {
       "date": "2023-08-13",
       "title": "Bacchus Lounge",
       "venue": "Earls Kitchen + Bar, 610 2nd Ave N, Saskatoon, SK S7K 2C7, Canada",

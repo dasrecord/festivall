@@ -1,4 +1,4 @@
-Avg Hr/Set,3.8, Running Total (Hrs),D/M/Y,Start Time,End Time,Duration,Venue,City,Province
+Avg Hr/Set,3.7, Running Total (Hrs),D/M/Y,Start Time,End Time,Duration,Venue,City,Province
 ,,  4.00 ,11/01/2014,22:00:00,2:00:00,4.0,"Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",Saskatoon,SK
 ,,  8.00 ,12/05/2014,22:00:00,2:00:00,4.0,"Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",Saskatoon,SK
 ,,  12.00 ,12/06/2014,22:00:00,2:00:00,4.0,"Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",Saskatoon,SK
@@ -195,51 +195,55 @@ Avg Hr/Set,3.8, Running Total (Hrs),D/M/Y,Start Time,End Time,Duration,Venue,Cit
 ,,  722.80 ,16/06/2023,16:00:00,18:00:00,2.0,"5716 Morris Rd, Telkwa, BC V0J 2X3",Telkwa,BC
 ,,  725.80 ,17/06/2023,21:00:00,00:00:00,3.0,"Bulkley Valley Brewery, 3860 1 Ave, Smithers, BC V0J 2N2, Canada",Smithers,BC
 ,,  729.80 ,01/07/2023,22:00:00,02:00:00,4.0,"Corduroy Restaurant, 1943 Cornwall Ave, Vancouver, BC V6J 1C8, Canada",Vancouver,BC
-,,  801.80 ,04/08/2023,00:00:00,00:00:00,72.0,"Vibes Festival, 56010 Range Rd 152, Yellowhead County, AB T7E 3R7",Edmonton,AB
-,,  807.80 ,11/08/2023,21:00:00,03:00:00,6.0,"3902 Millar Ave #20, Saskatoon, SK S7P 0B1, Canada",Saskatoon,SK
-,,  811.80 ,12/08/2023,22:00:00,02:00:00,4.0,"Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",Saskatoon,SK
-,,  814.80 ,13/08/2023,14:00:00,17:00:00,3.0,"Earls Patio 310 2nd Ave N, Saskatoon, SK S7K 2C7, Canada",Saskatoon,SK
-,,  817.80 ,18/08/2023,21:00:00,00:00:00,3.0,"Bokeh on the Plaza, 480 2 Ave S, Saskatoon, SK S7K 5R4, Canada",Saskatoon,SK
-,,  823.80 ,26/08/2023,17:00:00,23:00:00,6.0,"1303 Fletcher Rd, Saskatoon, SK S7M 5H5, Canada",Saskatoon,SK
-,,  827.80 ,18/11/2023,20:00:00,00:00:00,4.0,"316 W 5th Ave, Vancouver, BC, V5Y3K4",Vancouver,BC
-,,  830.80 ,26/11/2023,14:00:00,17:00:00,3.0,"Corduroy Restaurant, 1943 Cornwall Ave, Vancouver, BC V6J 1C8, Canada",Vancouver,BC
-,,  833.80 ,10/02/2024,21:00:00,00:00:00,3.0,"Bokeh on the Plaza, 480 2 Ave S, Saskatoon, SK S7K 5R4, Canada",Saskatoon,SK
-,,  836.80 ,06/08/2016,21:00:00,00:00:00,3.0,"The Grazing Goat, 210 20 Street West, Saskatoon, SK S7M 0W9, Canada",Saskatoon,SK
-,,  839.80 ,02/11/2024,21:00:00,00:00:00,3.0,"Bokeh on the Plaza, 480 2 Ave S, Saskatoon, SK S7K 5R4, Canada",Saskatoon,SK
-,,  845.80 ,15/02/2025,18:00:00,00:00:00,6.0,"Lakeview Church, 19 Glazier Rd, Saskatoon, SK S7K 3J8, Canada",Saskatoon,SK
-,,  848.80 ,21/02/2025,20:30:00,23:30:00,3.0,"Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",Saskatoon,SK
-,,  853.80 ,08/03/2025,16:30:00,21:30:00,5.0,"Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",Saskatoon,SK
-,,  857.80 ,26/04/2025,23:00:00,03:00:00,4.0,"Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",Saskatoon,SK
-,,  861.80 ,10/05/2025,23:00:00,03:00:00,4.0,"Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",Saskatoon,SK
-,,  865.80 ,24/05/2025,23:00:00,03:00:00,4.0,"Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",Saskatoon,SK
-,,  868.80 ,30/05/2025,21:00:00,00:00:00,3.0,"Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",Saskatoon,SK
-,,  871.80 ,31/05/2025,21:00:00,00:00:00,3.0,"Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",Saskatoon,SK
-,,  875.80 ,01/06/2025,13:00:00,17:00:00,4.0,"Gather Local Market, 414 Avenue B S, Saskatoon, SK S7M 5G9, Canada",Saskatoon,SK
-,,  879.80 ,07/06/2025,23:00:00,03:00:00,4.0,"Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",Saskatoon,SK
-,,  883.80 ,13/06/2025,20:00:00,00:00:00,4.0,"Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",Saskatoon,SK
-,,  887.80 ,14/06/2025,20:00:00,00:00:00,4.0,"Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",Saskatoon,SK
-,,  891.80 ,20/06/2025,20:00:00,00:00:00,4.0,"Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",Saskatoon,SK
-,,  895.80 ,20/06/2025,23:00:00,03:00:00,4.0,"Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",Saskatoon,SK
-,,  899.80 ,21/06/2025,20:00:00,00:00:00,4.0,"Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",Saskatoon,SK
-,,  903.80 ,27/06/2025,20:00:00,00:00:00,4.0,"Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",Saskatoon,SK
-,,  906.80 ,27/06/2025,21:00:00,00:00:00,3.0,"Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",Saskatoon,SK
-,,  910.80 ,28/06/2025,20:00:00,00:00:00,4.0,"Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",Saskatoon,SK
-,,  913.80 ,28/06/2025,21:00:00,00:00:00,3.0,"Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",Saskatoon,SK
-,,  917.80 ,05/07/2025,23:00:00,03:00:00,4.0,"Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",Saskatoon,SK
-,,  920.80 ,18/07/2025,21:00:00,00:00:00,3.0,"Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",Saskatoon,SK
-,,  923.80 ,19/07/2025,21:00:00,00:00:00,3.0,"Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",Saskatoon,SK
-,,  927.80 ,19/07/2025,23:00:00,03:00:00,4.0,"Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",Saskatoon,SK
-,,  931.80 ,25/07/2025,20:00:00,00:00:00,4.0,"Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",Saskatoon,SK
-,,  935.80 ,26/07/2025,20:00:00,00:00:00,4.0,"Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",Saskatoon,SK
-,,  938.80 ,02/08/2025,21:00:00,00:00:00,3.0,"Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",Saskatoon,SK
-,,  941.80 ,08/08/2025,22:00:00,01:00:00,3.0,"Night Market YXE, 251 3 Ave S, Saskatoon, SK S7K 1M4, Canada",Saskatoon,SK
-,,  944.80 ,16/08/2025,21:00:00,00:00:00,3.0,"Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",Saskatoon,SK
-,,  946.30 ,21/08/2025,21:30:00,23:00:00,1.5,"Lakeview Church, 19 Glazier Rd, Saskatoon, SK S7K 3J8, Canada",Saskatoon,SK
-,,  949.30 ,22/08/2025,21:00:00,00:00:00,3.0,"Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",Saskatoon,SK
-,,  952.30 ,13/09/2025,21:00:00,00:00:00,3.0,"Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",Saskatoon,SK
-,,  954.30 ,17/10/2025,21:00:00,23:00:00,2.0,"Green Room, 243 2 Ave S, Saskatoon, SK S7K 1K8, Canada",Saskatoon,SK
-,,  958.30 ,07/03/2026,20:00:00,00:00:00,4.0,"The Midnight Oil, 204 3 Ave S, Saskatoon, SK S7K 1M1, Canada",Saskatoon,SK
-,,  962.30 ,20/04/2026,13:00:00,17:00:00,4.0,"The Green Moon - Curated Cannabis, 610 Duchess St, Saskatoon, SK S7K 0R1, Canada",Saskatoon,SK
-,,  969.30 ,06/06/2026,18:00:00,01:00:00,7.0,"Holy Cross High School, 2115 Mceown Ave, Saskatoon, SK S7J 3K8, Canada",Saskatoon,SK
-,,  973.30 ,20/06/2026,18:00:00,22:00:00,4.0,Unknown,,
-,,  973.30 ,30/07/2026,,,0.0,"Emotion Festival, Besant Campground, SK-1, Caron No. 162, SK S0H 3E0, Canada",Caron No. 162,SK
+,,  731.80 ,04/08/2023,00:00:00,00:00:00,2.0,"Vibes Festival, 56010 Range Rd 152, Yellowhead County, AB T7E 3R7",Edmonton,AB
+,,  737.80 ,11/08/2023,21:00:00,03:00:00,6.0,"3902 Millar Ave #20, Saskatoon, SK S7P 0B1, Canada",Saskatoon,SK
+,,  741.80 ,12/08/2023,22:00:00,02:00:00,4.0,"Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",Saskatoon,SK
+,,  744.80 ,13/08/2023,14:00:00,17:00:00,3.0,"Earls Patio 310 2nd Ave N, Saskatoon, SK S7K 2C7, Canada",Saskatoon,SK
+,,  747.80 ,18/08/2023,21:00:00,00:00:00,3.0,"Bokeh on the Plaza, 480 2 Ave S, Saskatoon, SK S7K 5R4, Canada",Saskatoon,SK
+,,  753.80 ,26/08/2023,17:00:00,23:00:00,6.0,"1303 Fletcher Rd, Saskatoon, SK S7M 5H5, Canada",Saskatoon,SK
+,,  757.80 ,18/11/2023,20:00:00,00:00:00,4.0,"316 W 5th Ave, Vancouver, BC, V5Y3K4",Vancouver,BC
+,,  760.80 ,26/11/2023,14:00:00,17:00:00,3.0,"Corduroy Restaurant, 1943 Cornwall Ave, Vancouver, BC V6J 1C8, Canada",Vancouver,BC
+,,  763.80 ,10/02/2024,21:00:00,00:00:00,3.0,"Bokeh on the Plaza, 480 2 Ave S, Saskatoon, SK S7K 5R4, Canada",Saskatoon,SK
+,,  766.80 ,06/08/2016,21:00:00,00:00:00,3.0,"The Grazing Goat, 210 20 Street West, Saskatoon, SK S7M 0W9, Canada",Saskatoon,SK
+,,  769.80 ,02/11/2024,21:00:00,00:00:00,3.0,"Bokeh on the Plaza, 480 2 Ave S, Saskatoon, SK S7K 5R4, Canada",Saskatoon,SK
+,,  775.80 ,15/02/2025,18:00:00,00:00:00,6.0,"Lakeview Church, 19 Glazier Rd, Saskatoon, SK S7K 3J8, Canada",Saskatoon,SK
+,,  778.80 ,21/02/2025,20:30:00,23:30:00,3.0,"Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",Saskatoon,SK
+,,  783.80 ,08/03/2025,16:30:00,21:30:00,5.0,"Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",Saskatoon,SK
+,,  787.80 ,26/04/2025,23:00:00,03:00:00,4.0,"Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",Saskatoon,SK
+,,  791.80 ,10/05/2025,23:00:00,03:00:00,4.0,"Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",Saskatoon,SK
+,,  795.80 ,24/05/2025,23:00:00,03:00:00,4.0,"Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",Saskatoon,SK
+,,  798.80 ,30/05/2025,21:00:00,00:00:00,3.0,"Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",Saskatoon,SK
+,,  801.80 ,31/05/2025,21:00:00,00:00:00,3.0,"Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",Saskatoon,SK
+,,  805.80 ,01/06/2025,13:00:00,17:00:00,4.0,"Gather Local Market, 414 Avenue B S, Saskatoon, SK S7M 5G9, Canada",Saskatoon,SK
+,,  809.80 ,07/06/2025,23:00:00,03:00:00,4.0,"Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",Saskatoon,SK
+,,  813.80 ,13/06/2025,20:00:00,00:00:00,4.0,"Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",Saskatoon,SK
+,,  817.80 ,14/06/2025,20:00:00,00:00:00,4.0,"Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",Saskatoon,SK
+,,  821.80 ,20/06/2025,20:00:00,00:00:00,4.0,"Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",Saskatoon,SK
+,,  825.80 ,20/06/2025,23:00:00,03:00:00,4.0,"Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",Saskatoon,SK
+,,  829.80 ,21/06/2025,20:00:00,00:00:00,4.0,"Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",Saskatoon,SK
+,,  833.80 ,27/06/2025,20:00:00,00:00:00,4.0,"Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",Saskatoon,SK
+,,  836.80 ,27/06/2025,21:00:00,00:00:00,3.0,"Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",Saskatoon,SK
+,,  840.80 ,28/06/2025,20:00:00,00:00:00,4.0,"Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",Saskatoon,SK
+,,  843.80 ,28/06/2025,21:00:00,00:00:00,3.0,"Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",Saskatoon,SK
+,,  847.80 ,05/07/2025,23:00:00,03:00:00,4.0,"Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",Saskatoon,SK
+,,  850.80 ,18/07/2025,21:00:00,00:00:00,3.0,"Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",Saskatoon,SK
+,,  853.80 ,19/07/2025,21:00:00,00:00:00,3.0,"Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",Saskatoon,SK
+,,  857.80 ,19/07/2025,23:00:00,03:00:00,4.0,"Haven, 105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",Saskatoon,SK
+,,  861.80 ,25/07/2025,20:00:00,00:00:00,4.0,"Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",Saskatoon,SK
+,,  865.80 ,26/07/2025,20:00:00,00:00:00,4.0,"Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",Saskatoon,SK
+,,  868.80 ,02/08/2025,21:00:00,00:00:00,3.0,"Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",Saskatoon,SK
+,,  871.80 ,08/08/2025,22:00:00,01:00:00,3.0,"Night Market YXE, 251 3 Ave S, Saskatoon, SK S7K 1M4, Canada",Saskatoon,SK
+,,  874.80 ,16/08/2025,21:00:00,00:00:00,3.0,"Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",Saskatoon,SK
+,,  876.30 ,21/08/2025,21:30:00,23:00:00,1.5,"Lakeview Church, 19 Glazier Rd, Saskatoon, SK S7K 3J8, Canada",Saskatoon,SK
+,,  879.30 ,22/08/2025,21:00:00,00:00:00,3.0,"Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",Saskatoon,SK
+,,  882.30 ,13/09/2025,21:00:00,00:00:00,3.0,"Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",Saskatoon,SK
+,,  884.30 ,17/10/2025,21:00:00,23:00:00,2.0,"Green Room, 243 2 Ave S, Saskatoon, SK S7K 1K8, Canada",Saskatoon,SK
+,,  888.30 ,07/03/2026,20:00:00,00:00:00,4.0,"The Midnight Oil, 204 3 Ave S, Saskatoon, SK S7K 1M1, Canada",Saskatoon,SK
+,,  892.30 ,20/04/2026,13:00:00,17:00:00,4.0,"The Green Moon - Curated Cannabis, 610 Duchess St, Saskatoon, SK S7K 0R1, Canada",Saskatoon,SK
+,,  899.30 ,06/06/2026,18:00:00,01:00:00,7.0,"Holy Cross High School, 2115 Mceown Ave, Saskatoon, SK S7J 3K8, Canada",Saskatoon,SK
+,,  903.30 ,30/07/2026,,,0.0,"Emotion Festival, Besant Campground, SK-1, Caron No. 162, SK S0H 3E0, Canada",Caron No. 162,SK
+,,  905.30 ,24/08/2024,,,2.0,"Vibestown Festival, 56010 Range Road 152, Yellowhead County, Alberta",Yellowhead County,AB
+,,  907.30 ,12/07/2025,,,2.0,"Vibestown Festival, 56010 Range Road 152, Yellowhead County, Alberta",Yellowhead County,AB
+,,  911.30 ,12/07/2026,,,4.0,"Vibestown Festival, 56010 Range Road 152, Yellowhead County, Alberta",Yellowhead County,AB
+,,  917.30 ,16/02/2025,18:00:00,0:00:00,6.0,"Lakeview Church, 19 Glazier Rd, Saskatoon, SK S7K 3J8, Canada",Saskatoon,SK
+,,  920.30 ,09/08/2025,22:00:00,1:00:00,3.0,"Night Market YXE, 251 3 Ave S, Saskatoon, SK S7K 1M4, Canada",Saskatoon,SK

@@ -1,0 +1,5 @@
+// Merge into the existing Festivall Firestore rules; do not deploy as a complete ruleset.
+// Overlapping allow rules must also be restricted: Firestore combines matching allows with OR.
+match /email_desk/{document=**} {
+  allow read, write: if false;
+}

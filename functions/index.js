@@ -13,6 +13,8 @@ import { createLivestreamStore } from './livestream-store.js'
 import { createSmsStore } from './sms-store.js'
 import { createSmsHandler, createSmsHeartbeatHandler } from './sms-handler.js'
 import { createSmsWebhookHandler } from './sms-webhook.js'
+import { createEmailHandler } from './email-handler.js'
+import { createEmailStore } from './email-store.js'
 
 const app = initializeApp()
 const festivallProject = defineString('FESTIVALL_AUTH_PROJECT_ID', { default: 'festivall-6969' })
@@ -21,11 +23,22 @@ const reunionProject = defineString('SMS_REUNION_PROJECT_ID', { default: 'reunio
 const smsDevice = defineString('SMS_GATEWAY_DEVICE_ID', { default: '' })
 const smsWebhookSecret = 'SMS_WEBHOOK_SIGNING_KEY'
 const smsDataApproved = defineBoolean('SMS_DATA_ACCESS_APPROVED', { default: false })
+const emailDataApproved = defineBoolean('EMAIL_DATA_ACCESS_APPROVED', { default: false })
 let smsApp
 function smsStore() {
   if (!smsApp) smsApp = initializeApp({ projectId: reunionProject.value() }, 'sms-reunion')
   return createSmsStore(getFirestore(smsApp))
 }
+
+export const festivallEmailDesk = onRequest(
+  { region: 'us-central1', invoker: 'public', maxInstances: 2 },
+  createEmailHandler({
+    verifyToken: (token) => getAuth(app).verifyIdToken(token, true),
+    store: createEmailStore(getFirestore(app)),
+    dataReady: () => emailDataApproved.value(),
+    logError: (error) => console.error('Email desk request failed:', error)
+  })
+)
 
 export const reunionSmsDesk = onRequest(
   { region: 'us-central1', invoker: 'public', timeoutSeconds: 300, maxInstances: 2 },
