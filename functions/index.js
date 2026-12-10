@@ -21,6 +21,9 @@ const festivallProject = defineString('FESTIVALL_AUTH_PROJECT_ID', { default: 'f
 const adminSecret = 'LIVE_BRIDGE_ADMIN_SECRET'
 const reunionProject = defineString('SMS_REUNION_PROJECT_ID', { default: 'reunionfestivall' })
 const smsDevice = defineString('SMS_GATEWAY_DEVICE_ID', { default: '' })
+const smsHeartbeatServiceAccount = defineString('SMS_HEARTBEAT_SERVICE_ACCOUNT', {
+  default: 'sms-heartbeat@festivall-6969.iam.gserviceaccount.com'
+})
 const smsWebhookSecret = 'SMS_WEBHOOK_SIGNING_KEY'
 const smsDataApproved = defineBoolean('SMS_DATA_ACCESS_APPROVED', { default: false })
 const emailDataApproved = defineBoolean('EMAIL_DATA_ACCESS_APPROVED', { default: false })
@@ -62,7 +65,7 @@ export const reunionSmsWebhook = onRequest(
 )
 
 export const reunionSmsWorker = onRequest(
-  { region: 'us-central1', invoker: 'private', maxInstances: 1 },
+  { region: 'us-central1', invoker: 'private', maxInstances: 1, serviceAccount: smsHeartbeatServiceAccount },
   (req, res) => createSmsHeartbeatHandler({
     store: smsStore(),
     dataReady: () => smsDataApproved.value(),

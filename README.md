@@ -186,11 +186,15 @@ directly read/write any SMS data. Admin SDK access bypasses rules and is governe
 by IAM. Emulator/rules verification and production connectivity remain deployment
 steps; the unit store tests use a transaction double, not live Firestore.
 Shared APIs, worker storage, and inbound webhook persistence default to disabled
-(`SMS_DATA_ACCESS_APPROVED=false`). After verifying rules/IAM and the privacy
-review, set the server-side deployment parameter to `true` and redeploy the SMS
-functions. This is a human deployment sign-off, not automatic proof of valid rules.
-Do not enable it before that verification. Live sending remains blocked regardless
-of this parameter.
+in code (`SMS_DATA_ACCESS_APPROVED=false`). The checked-in Festivall deployment
+parameter was set to `true` for the private heartbeat after the operator approved
+SMS namespace isolation on 2026-12-10; it also applies to the Desk and webhook
+when those functions are deployed. **Other Reunion collections remain publicly
+readable and writable under the existing rules and need a separate urgent review.**
+The gate is a human deployment sign-off, not automatic proof of privacy, consent,
+or safe rules. Reassess the rules, IAM and privacy before importing contacts or
+deploying additional SMS functions. Live sending remains blocked regardless of
+this parameter.
 
 For local UI development, set `SMS_DESK_API_ORIGIN=https://festivall.ca` in your
 private environment and restart Vite **after deploying** the backend. Vite
@@ -223,6 +227,25 @@ underlying second-generation Cloud Run service), not Firestore or project-admin
 permissions. Use ADC/workload identity where possible; if a service-account key
 is necessary, keep it outside the repository, restrict it to the worker user,
 and rotate it.
+
+The Festivall deployment uses `sms-heartbeat@festivall-6969.iam.gserviceaccount.com`
+as the **function runtime** with `roles/datastore.user` in the Reunion project
+(which grants Firestore access beyond the SMS namespace). The Linux worker uses
+the separate `sms-gateway@festivall-6969.iam.gserviceaccount.com` identity, which
+has only service-level invocation permission. Firebase deployment may reset the
+Cloud Run invoker policy: after each deployment verify the binding and restore it
+if needed, without making the service public:
+
+```sh
+gcloud run services add-iam-policy-binding reunionsmsworker \
+  --project festivall-6969 --region us-central1 \
+  --member=serviceAccount:sms-gateway@festivall-6969.iam.gserviceaccount.com \
+  --role=roles/run.invoker
+```
+
+The worker's identity must be available as ADC on Linux; the IAM binding by itself
+does not install credentials there. The function URL below remains the worker's
+configured audience even if the deploy command also prints a Cloud Run URL.
 
 Private worker environment, for example `/etc/reunion-sms/worker.env`:
 
