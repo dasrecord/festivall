@@ -85,7 +85,12 @@ export const reunionSmsWebhook = onRequest(
 )
 
 export const reunionSmsWorker = onRequest(
-  { region: 'us-central1', invoker: 'private', maxInstances: 1, serviceAccount: smsHeartbeatServiceAccount },
+  {
+    region: 'us-central1',
+    invoker: ['sms-gateway@festivall-6969.iam.gserviceaccount.com'],
+    maxInstances: 1,
+    serviceAccount: smsHeartbeatServiceAccount
+  },
   (req, res) => createSmsHeartbeatHandler({
     store: smsStore(),
     dataReady: () => smsDataApproved.value(),

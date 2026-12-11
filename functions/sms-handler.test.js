@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createSmsHandler, createSmsHeartbeatHandler } from './sms-handler.js'
 import { SMS_ADMIN_UID, DEFAULT_PACING } from './sms-policy.js'
+import { reunionSmsWorker } from './index.js'
 
 const id = '12345678-1234-4234-8234-123456789abc'
 const current = Date.now()
@@ -14,6 +15,11 @@ const input = {
   batchSize: 25,
   startsAt: new Date(current).toISOString()
 }
+test('worker deployment grants invocation only to the gateway identity', () => {
+  assert.deepEqual(reunionSmsWorker.__endpoint.httpsTrigger.invoker, [
+    'sms-gateway@festivall-6969.iam.gserviceaccount.com'
+  ])
+})
 test('shared data and worker storage fail closed until deployment approval', async () => {
   const response = {
     code: 200,

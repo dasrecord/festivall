@@ -204,6 +204,9 @@ The Desk uses `SMS_DESK_SERVICE_ACCOUNT` (default
 `sms-desk@festivall-6969.iam.gserviceaccount.com`); its deployed
 `roles/datastore.user` and `roles/firebaseauth.viewer` grants apply to the
 Reunion database and Festivall Auth users respectively, not just SMS records.
+The worker's private invoker is explicitly restricted in code to
+`sms-gateway@festivall-6969.iam.gserviceaccount.com`, so redeployment retains
+its access. Change that principal in `functions/index.js` if using another worker identity.
 
 **Rules must be checked before uploading contacts.** No deployed Reunion rules
 are tracked in this repository. Merge
