@@ -522,6 +522,22 @@ test('final authorization blocks a STOP, pause or cancellation after a claim', a
   await assert.rejects(live.store.authorize(message, at(120)), /no longer current/)
 })
 
+test('a recipient blocked by pause can be retried after resuming', async () => {
+  for (const action of ['pause', 'emergency']) {
+    const live = await liveCampaign(1)
+    const { message } = await live.store.claim(at(0))
+    if (action === 'pause') await live.store.campaignAction(live.id, 'pause', 'admin')
+    else await live.store.emergencyPause('admin')
+    assert.deepEqual(await live.store.authorize(message, at(1)), { allowed: false })
+    if (action === 'pause') await live.store.campaignAction(live.id, 'resume', 'admin')
+    else await live.store.clearEmergencyPause('admin')
+    const retried = await live.store.claim(at(61))
+    assert.equal(retried.message.phone, message.phone)
+    await live.report(retried.message, 'accepted')
+    assert.equal((await live.store.claim(at(122))).reason, 'completed')
+  }
+})
+
 test('an outstanding claim blocks all workers even after its pacing delay elapses', async () => {
   const { store, db, report } = await liveCampaign(2)
   const { message } = await store.claim(at(0))

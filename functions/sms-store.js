@@ -91,6 +91,7 @@ export function createSmsStore(db) {
         if (recipient.get('status') === 'sending' && recipient.get('claimId') === lease.claimId) {
           tx.update(recipientRef, { status: 'unknown', runsDone: campaign.get('runs') })
           tx.update(campaignRef, {
+            recipientCursor: recipient.id,
             unknownCount: (campaign.get('unknownCount') || 0) + 1,
             ...(campaign.get('status') === 'running'
               ? {
@@ -237,7 +238,6 @@ export function createSmsStore(db) {
             claimedAt: now(),
             leaseUntil: new Date(atMs + LEASE_MS).toISOString()
           })
-          tx.update(doc.ref, { recipientCursor: recipient.id, updatedAt: now() })
           tx.set(rateRef, {
             ...state,
             day: today,
@@ -311,6 +311,7 @@ export function createSmsStore(db) {
       const stop =
         campaign.get('status') === 'running' && (outcome === 'unknown' || failures >= FAILURE_LIMIT)
       tx.update(campaignRef, {
+        recipientCursor: recipient.id,
         [counter]: (campaign.get(counter) || 0) + 1,
         lastSentAt: outcome === 'accepted' ? now() : campaign.get('lastSentAt') || '',
         ...(stop
@@ -372,6 +373,7 @@ export function createSmsStore(db) {
       })
       if (blocked)
         tx.update(campaignRef, {
+          recipientCursor: recipient.id,
           skippedCount: (campaign.get('skippedCount') || 0) + 1,
           updatedAt: now()
         })
