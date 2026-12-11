@@ -95,6 +95,25 @@ test('batch and individual inbound events share the same deduplication key', () 
   assert.equal(webhookEvents(event, device)[0].key, webhookEvents(batch, device)[0].key)
   assert.throws(() => webhookEvents({ ...event, payload: {} }, device), /ID/)
 })
+test('documented sender field identifies STOP senders for individual and batch events', () => {
+  const event = received()
+  delete event.payload.phoneNumber
+  event.payload.sender = '+13065550100'
+  event.payload.recipient = '+13065550199'
+  const individual = webhookEvents(event, device)[0]
+  const batch = webhookEvents(
+    { ...event, event: 'sms:batch:received', payload: { messages: [event.payload] } },
+    device
+  )[0]
+  assert.equal(individual.phone, '+13065550100')
+  assert.equal(individual.keyword, 'STOP')
+  assert.equal(batch.key, individual.key)
+  const both = webhookEvents(
+    { ...event, payload: { ...event.payload, phoneNumber: '+13065550199' } },
+    device
+  )[0]
+  assert.equal(both.phone, '+13065550100')
+})
 test('receiver persists STOP before other batch messages and returns errors on failed persistence', async () => {
   const calls = []
   const body = [

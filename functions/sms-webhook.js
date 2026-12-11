@@ -51,8 +51,13 @@ export function webhookEvents(body, deviceId) {
       const messageId = incoming ? payload.messageId : payload.messageId || envelope.id
       if (typeof messageId !== 'string' || !messageId || messageId.length > 100)
         throw new SmsError('Event requires a bounded message/event ID.')
-      const sender =
-        incoming && typeof payload.phoneNumber === 'string' ? payload.phoneNumber.trim() : ''
+      const sender = incoming
+        ? typeof payload.sender === 'string'
+          ? payload.sender.trim()
+          : typeof payload.phoneNumber === 'string'
+            ? payload.phoneNumber.trim()
+            : ''
+        : ''
       const phone = incoming ? normalizePhone(sender) : null
       if (
         incoming &&
