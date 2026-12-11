@@ -233,6 +233,9 @@ private environment and restart Vite **after deploying** the backend. Vite
 proxies authenticated requests to your shared Hosting origin; it never falls
 back to a local contact store or simulated send success. With no backend configured,
 shared operations show an explicit error while local CSV parsing remains available.
+If the Hosting rewrite is not deployed, set `SMS_DESK_API_ORIGIN` instead to
+`https://us-central1-festivall-6969.cloudfunctions.net` to proxy SMS requests
+directly to the deployed Desk function without changing the website.
 
 #### Linux server and Tailscale
 

@@ -11,14 +11,16 @@ import process from 'node:process'
 
 dotenv.config({path: resolve(__dirname, '.env.festivall')})
 const smsOrigin = process.env.SMS_DESK_API_ORIGIN
+const smsFunctionOrigin = 'https://us-central1-festivall-6969.cloudfunctions.net'
 const smsOrigins = new Set([
   'https://festivall.ca',
   'https://www.festivall.ca',
   'https://festivall-6969.web.app',
-  'https://festivall-6969.firebaseapp.com'
+  'https://festivall-6969.firebaseapp.com',
+  smsFunctionOrigin
 ])
 if (smsOrigin && !smsOrigins.has(smsOrigin))
-  throw new Error('SMS_DESK_API_ORIGIN must be a trusted Festivall Hosting HTTPS origin, without a path or credentials.')
+  throw new Error('SMS_DESK_API_ORIGIN must be a trusted Festivall Hosting or Functions HTTPS origin, without a path or credentials.')
 const smsUnavailablePlugin: Plugin = {
   name: 'reunion-sms-api-unavailable',
   configureServer(server) {
@@ -48,8 +50,17 @@ export default defineConfig({
   },
   server: {
     proxy: smsOrigin ? {
-      '/api/reunion-sms': { target: smsOrigin, changeOrigin: true },
-      '/api/email-desk': { target: smsOrigin, changeOrigin: true }
+      '/api/reunion-sms': {
+        target: smsOrigin,
+        changeOrigin: true,
+        ...(smsOrigin === smsFunctionOrigin
+          ? { rewrite: (path: string) => `/reunionSmsDesk${path}` }
+          : {})
+      },
+      '/api/email-desk': {
+        target: smsOrigin === smsFunctionOrigin ? 'https://festivall.ca' : smsOrigin,
+        changeOrigin: true
+      }
     } : undefined,
     port: 5173,
     host: 'localhost'
