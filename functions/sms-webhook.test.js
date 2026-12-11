@@ -114,7 +114,7 @@ test('documented sender field identifies STOP senders for individual and batch e
   )[0]
   assert.equal(both.phone, '+13065550100')
 })
-test('receiver persists STOP before other batch messages and returns errors on failed persistence', async () => {
+test('receiver persists only STOP messages and returns errors on failed persistence', async () => {
   const calls = []
   const body = [
     received('HELP'),
@@ -149,6 +149,7 @@ test('receiver persists STOP before other batch messages and returns errors on f
     res
   )
   assert.equal(res.code, 200)
+  assert.equal(calls.length, 1)
   assert.equal(calls[0].keyword, 'STOP')
   const failed = createSmsWebhookHandler({
     dataReady: () => true,

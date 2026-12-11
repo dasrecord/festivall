@@ -117,9 +117,9 @@ export function createSmsWebhookHandler({
     if (req.rawBody.length > 1024 * 1024)
       return res.status(413).json({ error: 'Webhook exceeds 1 MiB.' })
     try {
-      const events = webhookEvents(req.body, deviceId())
-      // Persist STOP first within a signed batch before acknowledging any event.
-      events.sort((a, b) => Number(b.keyword === 'STOP') - Number(a.keyword === 'STOP'))
+      const events = webhookEvents(req.body, deviceId()).filter(
+        (event) => event.type === 'sms:received' && event.keyword === 'STOP'
+      )
       for (const event of events) await store.recordWebhook(event)
       return res.json({ ok: true })
     } catch (error) {

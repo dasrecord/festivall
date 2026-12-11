@@ -306,35 +306,32 @@ as well. The gateway needs power and appropriate Android battery/background
 settings. The Linux server stays on independently of laptops; gateway availability
 still depends on the phone service being started.
 
-#### Signed inbound webhooks and keyword drafts
+#### Private inbound STOP handling
 
 Set a strong, unique `SMS_WEBHOOK_SIGNING_KEY` in Festivall Secret Manager, configure
-the same signing key in Android **local-mode** webhook settings, and set
+the same signing key in Android **local-mode** webhook settings and in a private
+Linux file readable by the inbound service, and set
 `SMS_GATEWAY_DEVICE_ID` in the ignored `functions/.env` file on the deployment
 machine to the gateway's actual local device identifier. The webhook rejects
-events when it is unset. Deploy
-`functions:reunionSmsWebhook` separately after creating its secret. Register
-webhooks through the private gateway API to
-`https://festivall.ca/api/reunion-sms-webhook` for received/batch-received,
-sent/delivered/failed/cancelled, app-started, and heartbeat events. Test against
-the installed app version: this implementation uses the inspected checkout's
-device ID and payload schema.
+events when it is unset. Deploy `functions:reunionSmsWebhook` separately after
+creating its secret. Run `scripts/sms-inbound.js` as an always-on Linux service,
+with `SMS_GATEWAY_DEVICE_ID` and `SMS_WEBHOOK_SIGNING_KEY_FILE` set. It listens
+only on loopback port 18991. Publish its `/sms-inbound` path via HTTPS on the
+tailnet, and register the phone's `sms:received` webhook to that private URL.
+Do not register the phone directly to the Firebase endpoint.
 
 The webhook runs as `SMS_WEBHOOK_SERVICE_ACCOUNT` (default
 `sms-webhook@festivall-6969.iam.gserviceaccount.com`). Its identity requires
 access to the signing secret and Reunion Firestore. The deployed
 `roles/datastore.user` grant applies to the whole Reunion database, not just SMS.
 
-The phone initiates outbound HTTPS; no inbound phone ports are exposed.
-The receiver verifies the gateway's hex HMAC-SHA256 over **raw body + timestamp**
-(`X-Signature`, `X-Timestamp`), permits five minutes of clock skew, validates device
-and payload, persists before acknowledgment, and deduplicates individual/batch
-SMS by device, message ID and phone. STOP and common unsubscribe aliases create
-shared suppressions immediately, including for unknown contacts. Other
-TICKETS/MAP/VOLUNTEER/HELP actions generate public-link reply drafts for human review.
-Shortcode/alphanumeric senders are retained as non-addressable inbox entries,
-not imported as sendable contacts; they do not invalidate a valid STOP elsewhere
-in a gateway batch.
+The Linux filter verifies the gateway's HMAC-SHA256 over **raw body + timestamp**
+and inspects messages in memory. It discards non-STOP messages without forwarding
+or saving them. Only normalized STOP information is sent to Firebase. The Firebase
+receiver independently checks the signature and device, ignores other events, and
+persists suppressions before acknowledgment. If forwarding fails, Linux returns an
+error so the gateway can retry. A separate worker heartbeat does not prove that the
+inbound filter is healthy; verify the filter and gateway webhook before sending.
 Replies and STOP acknowledgments are **not sent** in this release. Do not substitute
 a third-party webhook inspection service with real contact data.
 
