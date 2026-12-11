@@ -200,6 +200,10 @@ identity needs Reunion Firestore access (for example, `roles/datastore.user`) an
 Festivall Auth token revocation/user lookup permissions. Confirm the actual
 runtime service account and project configuration; do not grant browser users
 these IAM roles. These services may incur charges.
+The Desk uses `SMS_DESK_SERVICE_ACCOUNT` (default
+`sms-desk@festivall-6969.iam.gserviceaccount.com`); its deployed
+`roles/datastore.user` and `roles/firebaseauth.viewer` grants apply to the
+Reunion database and Festivall Auth users respectively, not just SMS records.
 
 **Rules must be checked before uploading contacts.** No deployed Reunion rules
 are tracked in this repository. Merge

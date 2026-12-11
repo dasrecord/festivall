@@ -21,6 +21,7 @@ export async function forwardStopEvents(raw, timestamp, signature, config, fetch
     throw error
   }
   const events = webhookEvents(body, config.deviceId)
+  let forwardedCount = 0
   for (const event of events) {
     if (event.type !== 'sms:received' || event.keyword !== 'STOP') continue
     const forwarded = Buffer.from(
@@ -52,7 +53,9 @@ export async function forwardStopEvents(raw, timestamp, signature, config, fetch
       redirect: 'error'
     })
     if (!response.ok) throw new Error(`STOP receiver returned HTTP ${response.status}.`)
+    forwardedCount++
   }
+  return forwardedCount
 }
 
 export function createInboundServer(config, fetcher = fetch) {
@@ -67,13 +70,15 @@ export function createInboundServer(config, fetcher = fetch) {
         if (size > maxBytes) throw new SmsError('Webhook exceeds 1 MiB.', 413)
         chunks.push(chunk)
       }
-      await forwardStopEvents(
+      const forwardedCount = await forwardStopEvents(
         Buffer.concat(chunks),
         req.headers['x-timestamp'],
         req.headers['x-signature'],
         config,
         fetcher
       )
+      if (forwardedCount) console.log(`Saved ${forwardedCount} STOP request(s).`)
+      else console.log('Inbound event inspected locally; nothing forwarded.')
       res.writeHead(200).end()
     } catch (error) {
       const status = error instanceof SmsError ? error.status : 502

@@ -24,6 +24,9 @@ const smsDevice = defineString('SMS_GATEWAY_DEVICE_ID', { default: '' })
 const smsHeartbeatServiceAccount = defineString('SMS_HEARTBEAT_SERVICE_ACCOUNT', {
   default: 'sms-heartbeat@festivall-6969.iam.gserviceaccount.com'
 })
+const smsDeskServiceAccount = defineString('SMS_DESK_SERVICE_ACCOUNT', {
+  default: 'sms-desk@festivall-6969.iam.gserviceaccount.com'
+})
 const smsWebhookServiceAccount = defineString('SMS_WEBHOOK_SERVICE_ACCOUNT', {
   default: 'sms-webhook@festivall-6969.iam.gserviceaccount.com'
 })
@@ -48,7 +51,13 @@ export const festivallEmailDesk = onRequest(
 )
 
 export const reunionSmsDesk = onRequest(
-  { region: 'us-central1', invoker: 'public', timeoutSeconds: 300, maxInstances: 2 },
+  {
+    region: 'us-central1',
+    invoker: 'public',
+    timeoutSeconds: 300,
+    maxInstances: 2,
+    serviceAccount: smsDeskServiceAccount
+  },
   (req, res) => createSmsHandler({
     verifyToken: (token) => getAuth(initializeFestivallAuth()).verifyIdToken(token, true),
     dataReady: () => smsDataApproved.value(),
