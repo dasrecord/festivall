@@ -82,6 +82,25 @@ export async function checkGateway(config, fetcher = fetch, dispatch = false) {
   }
 }
 
+export async function postWorker(client, endpoint, data, fetcher = fetch) {
+  const headers = await client.getRequestHeaders(endpoint)
+  headers.set('Content-Type', 'application/json')
+  const response = await fetcher(endpoint, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(data),
+    signal: AbortSignal.timeout(15000),
+    redirect: 'error'
+  })
+  if (!response.ok) throw new Error(`Worker backend returned HTTP ${response.status}.`)
+  try {
+    return await response.json()
+  } catch (error) {
+    if (error instanceof SyntaxError) throw new Error('Worker backend returned invalid JSON.')
+    throw error
+  }
+}
+
 // A transport failure is "unknown", not "failed": the phone may already have queued the message,
 // so the backend must never resend it automatically.
 export async function sendViaGateway(config, message, fetcher = fetch) {
@@ -156,14 +175,7 @@ export async function runSmsWorker(env = process.env) {
   const mode = dispatch ? 'dispatch' : 'monitor-only'
   const client = await new GoogleAuth().getIdTokenClient(env.SMS_WORKER_ENDPOINT)
   async function post(data) {
-    const response = await client.request({
-      url: env.SMS_WORKER_ENDPOINT,
-      method: 'POST',
-      data,
-      timeout: 15000,
-      retry: false
-    })
-    return response.data
+    return postWorker(client, env.SMS_WORKER_ENDPOINT, data)
   }
   async function publish(heartbeat) {
     if ((await post(heartbeat))?.ok !== true)

@@ -4,6 +4,7 @@ import {
   gatewayConfig,
   gatewayConnectionConfig,
   checkGateway,
+  postWorker,
   sendViaGateway,
   dispatchOnce
 } from './sms-worker.js'
@@ -63,6 +64,34 @@ test('standalone connectivity configuration does not require the Firebase worker
   assert.throws(
     () => gatewayConnectionConfig({ ...localEnv, SMS_GATEWAY_URL: 'invalid-private-secret' }),
     (error) => !error.message.includes('invalid-private-secret') && /Tailscale/.test(error.message)
+  )
+})
+
+test('worker requests send identity headers and surface backend failures', async () => {
+  const client = {
+    getRequestHeaders: async (url) => {
+      assert.equal(url, env.SMS_WORKER_ENDPOINT)
+      const values = { authorization: 'Bearer synthetic-token' }
+      return {
+        set: (name, value) => (values[name.toLowerCase()] = value),
+        get: (name) => values[name.toLowerCase()]
+      }
+    }
+  }
+  const data = { action: 'claim' }
+  const result = await postWorker(client, env.SMS_WORKER_ENDPOINT, data, async (url, options) => {
+    assert.equal(url, env.SMS_WORKER_ENDPOINT)
+    assert.equal(options.headers.get('authorization'), 'Bearer synthetic-token')
+    assert.equal(options.headers.get('content-type'), 'application/json')
+    assert.equal(options.body, JSON.stringify(data))
+    assert.equal(options.redirect, 'error')
+    assert.ok(options.signal)
+    return { ok: true, json: async () => ({ reason: 'live-disabled' }) }
+  })
+  assert.equal(result.reason, 'live-disabled')
+  await assert.rejects(
+    postWorker(client, env.SMS_WORKER_ENDPOINT, data, async () => ({ ok: false, status: 403 })),
+    /HTTP 403/
   )
 })
 
