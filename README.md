@@ -310,13 +310,20 @@ still depends on the phone service being started.
 
 Set a strong, unique `SMS_WEBHOOK_SIGNING_KEY` in Festivall Secret Manager, configure
 the same signing key in Android **local-mode** webhook settings, and set
-`SMS_GATEWAY_DEVICE_ID` to the gateway's actual local device identifier. Deploy
+`SMS_GATEWAY_DEVICE_ID` in the ignored `functions/.env` file on the deployment
+machine to the gateway's actual local device identifier. The webhook rejects
+events when it is unset. Deploy
 `functions:reunionSmsWebhook` separately after creating its secret. Register
 webhooks through the private gateway API to
 `https://festivall.ca/api/reunion-sms-webhook` for received/batch-received,
 sent/delivered/failed/cancelled, app-started, and heartbeat events. Test against
 the installed app version: this implementation uses the inspected checkout's
 device ID and payload schema.
+
+The webhook runs as `SMS_WEBHOOK_SERVICE_ACCOUNT` (default
+`sms-webhook@festivall-6969.iam.gserviceaccount.com`). Its identity requires
+access to the signing secret and Reunion Firestore. The deployed
+`roles/datastore.user` grant applies to the whole Reunion database, not just SMS.
 
 The phone initiates outbound HTTPS; no inbound phone ports are exposed.
 The receiver verifies the gateway's hex HMAC-SHA256 over **raw body + timestamp**

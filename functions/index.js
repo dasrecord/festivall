@@ -24,6 +24,9 @@ const smsDevice = defineString('SMS_GATEWAY_DEVICE_ID', { default: '' })
 const smsHeartbeatServiceAccount = defineString('SMS_HEARTBEAT_SERVICE_ACCOUNT', {
   default: 'sms-heartbeat@festivall-6969.iam.gserviceaccount.com'
 })
+const smsWebhookServiceAccount = defineString('SMS_WEBHOOK_SERVICE_ACCOUNT', {
+  default: 'sms-webhook@festivall-6969.iam.gserviceaccount.com'
+})
 const smsWebhookSecret = 'SMS_WEBHOOK_SIGNING_KEY'
 const smsDataApproved = defineBoolean('SMS_DATA_ACCESS_APPROVED', { default: false })
 const smsLiveApproved = defineBoolean('SMS_LIVE_SENDING_APPROVED', { default: false })
@@ -56,7 +59,13 @@ export const reunionSmsDesk = onRequest(
 )
 
 export const reunionSmsWebhook = onRequest(
-  { region: 'us-central1', invoker: 'public', secrets: [smsWebhookSecret], maxInstances: 2 },
+  {
+    region: 'us-central1',
+    invoker: 'public',
+    secrets: [smsWebhookSecret],
+    maxInstances: 2,
+    serviceAccount: smsWebhookServiceAccount
+  },
   (req, res) => createSmsWebhookHandler({
     store: smsStore(),
     signingKey: () => process.env[smsWebhookSecret],
