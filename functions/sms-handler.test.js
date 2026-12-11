@@ -93,7 +93,7 @@ test('private worker handler accepts only monitor status and persists server-sid
     gatewayStatus: 'online; monitoring only'
   })
 })
-function harness() {
+function harness(live = false) {
   const calls = []
   const logs = []
   const store = Object.fromEntries(
@@ -108,6 +108,8 @@ function harness() {
       'campaignDetails',
       'campaignAction',
       'emergencyPause',
+      'clearEmergencyPause',
+      'launch',
       'suppress',
       'reviewConsent',
       'reviewInbox'
@@ -121,6 +123,7 @@ function harness() {
   )
   const handler = createSmsHandler({
     dataReady: () => true,
+    liveReady: () => live,
     store,
     clock: () => current,
     logError: (e) => logs.push(e),
@@ -187,12 +190,80 @@ test('dry runs require recent sign-in, explicit review and an explicit dry-run m
   assert.equal((await request('/campaigns', 'POST', body)).code, 201)
   assert.equal(calls.filter((c) => c[0] === 'createDryRun').length, 1)
 })
-test('live launch is blocked server-side, including crafted requests', async () => {
+test('live launch is blocked server-side unless live sending is approved, including crafted requests', async () => {
   const { request, calls } = harness()
   const response = await request(`/campaigns/${id}`, 'POST', { action: 'launch', reviewed: true })
   assert.equal(response.code, 409)
-  assert.match(response.body.error, /phone-side/)
+  assert.match(response.body.error, /SMS_LIVE_SENDING_APPROVED/)
   assert.equal(calls.length, 0)
+})
+test('approved launch needs recent sign-in and review; clearing the emergency pause does too', async () => {
+  const { request, calls } = harness(true)
+  const launch = (body, token) => request(`/campaigns/${id}`, 'POST', body, token)
+  assert.equal((await launch({ action: 'launch', reviewed: true }, 'stale')).code, 428)
+  assert.equal((await launch({ action: 'launch', reviewed: false })).code, 400)
+  assert.equal((await launch({ action: 'launch', reviewed: true })).code, 200)
+  assert.deepEqual(calls.at(-1), ['launch', id, SMS_ADMIN_UID])
+  assert.equal((await request('/emergency-pause', 'POST', { clear: true }, 'stale')).code, 428)
+  assert.equal(calls.filter((c) => c[0] === 'clearEmergencyPause').length, 0)
+  assert.equal(
+    (await request('/emergency-pause', 'POST', { clear: true, reviewed: true })).code,
+    200
+  )
+  assert.equal(calls.at(-1)[0], 'clearEmergencyPause')
+  assert.equal((await request('')).body.liveEnabled, true)
+})
+test('worker claim and report actions are inert until live sending is approved and validate reports', async () => {
+  const calls = []
+  const store = {
+    claim: async () => (calls.push('claim'), { message: { phone: '+13065550100' } }),
+    report: async (data) => (calls.push(data), { ok: true })
+  }
+  const send = async (live, body) => {
+    const res = {
+      code: 200,
+      set() {},
+      status(code) {
+        this.code = code
+        return this
+      },
+      json(data) {
+        this.body = data
+        return this
+      }
+    }
+    await createSmsHeartbeatHandler({
+      dataReady: () => true,
+      liveReady: () => live,
+      store,
+      logError: (error) => assert.fail(error.message)
+    })({ method: 'POST', body }, res)
+    return res
+  }
+  assert.deepEqual((await send(false, { action: 'claim' })).body, {
+    wait: 60,
+    reason: 'live-disabled'
+  })
+  assert.equal((await send(false, { action: 'report' })).code, 400)
+  assert.equal(
+    (await send(false, { reachable: true, mode: 'dispatch', gatewayStatus: 'online; dispatching' }))
+      .code,
+    400
+  )
+  assert.equal(calls.length, 0)
+  assert.ok((await send(true, { action: 'claim' })).body.message)
+  const report = {
+    action: 'report',
+    campaignId: id,
+    recipientId: 'a'.repeat(64),
+    claimId: id,
+    outcome: 'accepted',
+    gatewayMessageId: 'x'.repeat(500)
+  }
+  assert.equal((await send(true, { ...report, outcome: 'delivered' })).code, 400)
+  assert.equal((await send(true, { ...report, recipientId: 'short' })).code, 400)
+  assert.equal((await send(true, report)).code, 200)
+  assert.equal(calls.at(-1).gatewayMessageId.length, 200)
 })
 test('pause and suppression remain available without recent reauthentication; resume does not', async () => {
   const { request, calls } = harness()

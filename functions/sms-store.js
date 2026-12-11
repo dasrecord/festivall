@@ -1,11 +1,27 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { FieldPath } from 'firebase-admin/firestore'
-import { SmsError, normalizePhone, validateConsent, planCampaign } from './sms-policy.js'
+import {
+  SmsError,
+  SMS_DAILY_LIMIT_MAX,
+  SMS_RATE_TIME_ZONE,
+  eligibility,
+  normalizePhone,
+  planCampaign,
+  renderMessage,
+  smsSegments,
+  validateCampaign,
+  validateConsent,
+  withinHours
+} from './sms-policy.js'
 
 export const phoneKey = (phone) => createHash('sha256').update(phone).digest('hex')
 const digest = (data) => createHash('sha256').update(JSON.stringify(data)).digest('hex')
 const now = () => new Date().toISOString()
 const unpack = (snapshot) => (snapshot.exists ? { ...snapshot.data(), id: snapshot.id } : null)
+const LEASE_MS = 120000
+const FAILURE_LIMIT = 5
+const localDay = (ms, zone) => new Intl.DateTimeFormat('en-CA', { timeZone: zone }).format(ms)
+const between = (min, max) => min + Math.random() * (max - min)
 
 export function createSmsStore(db) {
   const root = db.collection('sms_desk').doc('reunion')
@@ -15,6 +31,8 @@ export function createSmsStore(db) {
   const inbox = root.collection('inbox')
   const audit = root.collection('audit')
   const status = root.collection('system').doc('worker')
+  const controlRef = root.collection('system').doc('control')
+  const rateRef = root.collection('system').doc('rate')
   async function readContacts(ids) {
     const results = []
     for (let i = 0; i < ids.length; i += 100) {
@@ -57,19 +75,409 @@ export function createSmsStore(db) {
       tx.create(audit.doc(), { action: 'suppress', contactId: id, actor: uid, at: now(), reason })
     })
   }
+  async function claim(atMs) {
+    return db.runTransaction(async (tx) => {
+      const control = await tx.get(controlRef)
+      const rate = await tx.get(rateRef)
+      const state = rate.exists ? rate.data() : {}
+      // Only one outstanding claim across every campaign and worker process.
+      if (state.inFlight) {
+        const lease = state.inFlight
+        if (Date.parse(lease.until) > atMs) return { wait: 10, reason: 'awaiting-report' }
+        const campaignRef = campaigns.doc(lease.campaignId)
+        const recipientRef = campaignRef.collection('recipients').doc(lease.recipientId)
+        const campaign = await tx.get(campaignRef)
+        const recipient = await tx.get(recipientRef)
+        if (recipient.get('status') === 'sending' && recipient.get('claimId') === lease.claimId) {
+          tx.update(recipientRef, { status: 'unknown', runsDone: campaign.get('runs') })
+          tx.update(campaignRef, {
+            unknownCount: (campaign.get('unknownCount') || 0) + 1,
+            ...(campaign.get('status') === 'running'
+              ? {
+                  status: 'paused',
+                  pauseReason:
+                    'A send had an unknown outcome (the worker stopped mid-send). Check the phone, then resume.'
+                }
+              : {}),
+            updatedAt: now()
+          })
+        }
+        tx.set(rateRef, { ...state, inFlight: null })
+        return { wait: 1, reason: 'expired-claim' }
+      }
+      if (control.get('paused') === true) return { wait: 60, reason: 'paused' }
+      if (state.nextAt && Date.parse(state.nextAt) > atMs)
+        return { wait: Math.ceil((Date.parse(state.nextAt) - atMs) / 1000), reason: 'pacing' }
+      const live = (await tx.get(campaigns.where('status', '==', 'running').limit(10))).docs.sort(
+        (a, b) => String(a.get('createdAt')).localeCompare(String(b.get('createdAt')))
+      )
+      let wait = 60
+      let reason = 'idle'
+      const hold = (seconds, why) => {
+        if (reason === 'idle' || seconds < wait) {
+          wait = Math.max(1, Math.ceil(seconds))
+          reason = why
+        }
+      }
+      for (const doc of live) {
+        const campaign = doc.data()
+        const { pacing } = campaign
+        const startsIn = Date.parse(campaign.nextRunAt) - atMs
+        if (startsIn > 0) {
+          hold(Math.min(60, startsIn / 1000), 'scheduled')
+          continue
+        }
+        const today = localDay(atMs, SMS_RATE_TIME_ZONE)
+        const sentToday = state.day === today ? state.count : 0
+        const recent = (state.recent || []).filter((r) => r.t > atMs - pacing.windowMinutes * 60000)
+        let candidateQuery = doc.ref
+          .collection('recipients')
+          .where('runsDone', '==', campaign.currentRun - 1)
+          .orderBy(FieldPath.documentId())
+        if (campaign.recipientCursor) candidateQuery = candidateQuery.startAfter(campaign.recipientCursor)
+        const candidates = (await tx.get(candidateQuery.limit(1))).docs
+        if (!candidates.length) {
+          const waiting = (
+            await tx.get(doc.ref.collection('recipients').where('status', '==', 'sending').limit(1))
+          ).size
+          if (waiting) {
+            hold(10, 'awaiting-report')
+            continue
+          }
+          const finished = campaign.currentRun >= campaign.runs
+          tx.update(
+            doc.ref,
+            finished
+              ? { status: 'completed', completedAt: now(), updatedAt: now() }
+              : {
+                  currentRun: campaign.currentRun + 1,
+                  recipientCursor: null,
+                  nextRunAt: new Date(atMs + campaign.runGapHours * 3600000).toISOString(),
+                  updatedAt: now()
+                }
+          )
+          tx.create(audit.doc(), {
+            action: finished ? 'campaign-completed' : 'run-completed',
+            campaignId: doc.id,
+            run: campaign.currentRun,
+            actor: 'worker',
+            at: now()
+          })
+          return { wait: 1, reason: finished ? 'completed' : 'run-completed' }
+        }
+        if (!withinHours(atMs, pacing)) {
+          hold(60, 'outside-hours')
+          continue
+        }
+        if (sentToday >= Math.min(pacing.dailyLimit, SMS_DAILY_LIMIT_MAX)) {
+          hold(60, 'daily-limit')
+          continue
+        }
+        if (recent.length >= pacing.maxMessages) {
+          hold((recent[0].t + pacing.windowMinutes * 60000 - atMs) / 1000, 'window-limit')
+          continue
+        }
+        for (const recipient of candidates) {
+          const contact = await tx.get(contacts.doc(recipient.get('contactId')))
+          const suppression = contact.exists
+            ? await tx.get(suppressions.doc(phoneKey(contact.get('phone'))))
+            : null
+          const blocked = !contact.exists
+            ? 'missing-contact'
+            : eligibility(contact.data(), suppression.exists)
+          if (blocked) {
+            tx.update(recipient.ref, {
+              status: 'skipped',
+              skipReason: blocked,
+              runsDone: campaign.runs
+            })
+            tx.update(doc.ref, {
+              recipientCursor: recipient.id,
+              skippedCount: (campaign.skippedCount || 0) + 1,
+              updatedAt: now()
+            })
+            return { wait: 0, reason: 'skipped' }
+          }
+          if (!withinHours(atMs, pacing, recipient.get('timeZone') || pacing.timeZone)) {
+            hold(60, 'recipient-hours')
+            continue
+          }
+          const index =
+            (recipient.get('variantIndex') + campaign.currentRun - 1) % campaign.variants.length
+          const text = renderMessage(
+            campaign.variants[index],
+            { name: recipient.get('name') },
+            campaign.footer
+          )
+          const segments = smsSegments(text).segments
+          if (segments > pacing.maxSegments)
+            throw new SmsError(
+              'A message exceeds the segment window limit. End and revise this campaign.',
+              409
+            )
+          const used = recent.reduce((n, r) => n + r.s, 0)
+          if (used + segments > pacing.maxSegments) {
+            hold(
+              ((recent[0]?.t ?? atMs) + pacing.windowMinutes * 60000 - atMs) / 1000,
+              'segment-limit'
+            )
+            break
+          }
+          const daySegments = state.day === today ? state.segments || 0 : 0
+          if (daySegments + segments > SMS_DAILY_LIMIT_MAX) {
+            hold(60, 'daily-segment-limit')
+            continue
+          }
+          const claimId = randomUUID()
+          tx.update(recipient.ref, {
+            status: 'sending',
+            claimId,
+            message: text,
+            segments,
+            claimedAt: now(),
+            leaseUntil: new Date(atMs + LEASE_MS).toISOString()
+          })
+          tx.update(doc.ref, { recipientCursor: recipient.id, updatedAt: now() })
+          tx.set(rateRef, {
+            ...state,
+            day: today,
+            count: sentToday + 1,
+            segments: daySegments + segments,
+            recent: [
+              ...(state.recent || []).filter((r) => r.t > atMs - 86400000),
+              { t: atMs, s: segments }
+            ],
+            inFlight: {
+              campaignId: doc.id,
+              recipientId: recipient.id,
+              claimId,
+              until: new Date(atMs + LEASE_MS).toISOString()
+            },
+            nextAt: new Date(
+              atMs + between(pacing.minDelaySeconds, pacing.maxDelaySeconds) * 1000
+            ).toISOString(),
+            updatedAt: now()
+          })
+          return {
+            message: {
+              campaignId: doc.id,
+              recipientId: recipient.id,
+              claimId,
+              phone: recipient.get('phone'),
+              text
+            }
+          }
+        }
+      }
+      return { wait, reason }
+    })
+  }
+  async function report({ campaignId, recipientId, claimId, outcome, gatewayMessageId, detail }) {
+    return db.runTransaction(async (tx) => {
+      const campaignRef = campaigns.doc(campaignId)
+      const recipientRef = campaignRef.collection('recipients').doc(recipientId)
+      const recipient = await tx.get(recipientRef)
+      const campaign = await tx.get(campaignRef)
+      const rate = await tx.get(rateRef)
+      if (
+        recipient.exists &&
+        recipient.get('status') !== 'sending' &&
+        recipient.get('claimId') === claimId &&
+        recipient.get('reportedOutcome') === outcome &&
+        recipient.get('gatewayMessageId') === (gatewayMessageId || '') &&
+        recipient.get('detail') === (detail || '')
+      )
+        return { ok: true }
+      if (
+        !recipient.exists ||
+        !campaign.exists ||
+        recipient.get('status') !== 'sending' ||
+        recipient.get('claimId') !== claimId
+      )
+        throw new SmsError('This send claim is no longer current.', 409)
+      const failed = outcome !== 'accepted'
+      const failures = failed ? (rate.get('consecutiveFailures') || 0) + 1 : 0
+      const counter = { accepted: 'sentCount', rejected: 'failedCount', unknown: 'unknownCount' }[
+        outcome
+      ]
+      tx.update(recipientRef, {
+        status: { accepted: 'sent', rejected: 'rejected', unknown: 'unknown' }[outcome],
+        runsDone: outcome === 'unknown' ? campaign.get('runs') : campaign.get('currentRun'),
+        reportedAt: now(),
+        reportedOutcome: outcome,
+        gatewayMessageId: gatewayMessageId || '',
+        detail: detail || ''
+      })
+      const stop =
+        campaign.get('status') === 'running' && (outcome === 'unknown' || failures >= FAILURE_LIMIT)
+      tx.update(campaignRef, {
+        [counter]: (campaign.get(counter) || 0) + 1,
+        lastSentAt: outcome === 'accepted' ? now() : campaign.get('lastSentAt') || '',
+        ...(stop
+          ? {
+              status: 'paused',
+              pauseReason:
+                outcome === 'unknown'
+                  ? 'The gateway did not confirm a send. Check the phone, then resume.'
+                  : `Auto-paused after ${FAILURE_LIMIT} consecutive gateway failures.`
+            }
+          : {}),
+        updatedAt: now()
+      })
+      tx.set(rateRef, {
+        ...(rate.exists ? rate.data() : {}),
+        consecutiveFailures: failures,
+        ...(rate.get('inFlight.claimId') === claimId ? { inFlight: null } : {})
+      })
+      return { ok: true }
+    })
+  }
+  async function authorize({ campaignId, recipientId, claimId }, atMs) {
+    return db.runTransaction(async (tx) => {
+      const campaignRef = campaigns.doc(campaignId)
+      const recipientRef = campaignRef.collection('recipients').doc(recipientId)
+      const campaign = await tx.get(campaignRef)
+      const recipient = await tx.get(recipientRef)
+      const control = await tx.get(controlRef)
+      const rate = await tx.get(rateRef)
+      if (
+        !campaign.exists ||
+        recipient.get('status') !== 'sending' ||
+        recipient.get('claimId') !== claimId ||
+        rate.get('inFlight.claimId') !== claimId ||
+        Date.parse(recipient.get('leaseUntil')) <= atMs
+      )
+        throw new SmsError('This send claim is no longer current.', 409)
+      const contact = await tx.get(contacts.doc(recipient.get('contactId')))
+      const suppression = await tx.get(suppressions.doc(phoneKey(recipient.get('phone'))))
+      const blocked = !contact.exists
+        ? 'missing-contact'
+        : contact.get('phone') !== recipient.get('phone')
+          ? 'changed-number'
+          : eligibility(contact.data(), suppression.exists)
+      const allowed =
+        !blocked &&
+        control.get('paused') !== true &&
+        campaign.get('status') === 'running' &&
+        withinHours(atMs, campaign.get('pacing')) &&
+        withinHours(
+          atMs,
+          campaign.get('pacing'),
+          recipient.get('timeZone') || campaign.get('pacing.timeZone')
+        )
+      if (allowed) return { allowed: true }
+      tx.update(recipientRef, {
+        status: blocked ? 'skipped' : 'pending',
+        ...(blocked ? { skipReason: blocked, runsDone: campaign.get('runs') } : {})
+      })
+      if (blocked)
+        tx.update(campaignRef, {
+          skippedCount: (campaign.get('skippedCount') || 0) + 1,
+          updatedAt: now()
+        })
+      tx.set(rateRef, { ...rate.data(), inFlight: null })
+      return { allowed: false }
+    })
+  }
+  async function launch(id, uid) {
+    const ref = campaigns.doc(id)
+    await db.runTransaction(async (tx) => {
+      const snapshot = await tx.get(ref)
+      const control = await tx.get(controlRef)
+      if (!snapshot.exists) throw new SmsError('Campaign not found.', 404)
+      if (control.get('paused') === true)
+        throw new SmsError('The emergency pause is active. Clear it before launching.', 409)
+      const current = snapshot.get('status')
+      if (!['dry-run-complete', 'launching'].includes(current))
+        throw new SmsError(`Cannot launch a ${current} campaign.`, 409)
+      if (!(snapshot.get('eligibleCount') > 0)) throw new SmsError('No eligible recipients.', 409)
+      validateCampaign(snapshot.data())
+      if (!snapshot.get('runs') || !snapshot.get('runGapHours'))
+        throw new SmsError(
+          'This review predates live sequences. Save a new review before launching.',
+          409
+        )
+      if (current === 'dry-run-complete') {
+        tx.update(ref, {
+          status: 'launching',
+          mode: 'live',
+          launchedBy: uid,
+          launchedAt: now(),
+          updatedAt: now()
+        })
+        tx.create(audit.doc(), { action: 'launch', campaignId: id, actor: uid, at: now() })
+      }
+    })
+    // Conversion is resumable: a retried launch only touches recipients still marked preview-only.
+    for (;;) {
+      const page = await ref
+        .collection('recipients')
+        .where('status', '==', 'preview-only')
+        .limit(400)
+        .get()
+      if (!page.size) break
+      const batch = db.batch()
+      page.docs.forEach((doc) => batch.update(doc.ref, { status: 'pending', runsDone: 0 }))
+      await batch.commit()
+    }
+    await db.runTransaction(async (tx) => {
+      const snapshot = await tx.get(ref)
+      if (snapshot.get('status') !== 'launching')
+        throw new SmsError('Campaign changed while launching.', 409)
+      const running = await tx.get(campaigns.where('status', '==', 'running').limit(10))
+      if (running.size >= 10)
+        throw new SmsError(
+          'Ten sequences are already running. Pause or end one before retrying launch.',
+          409
+        )
+      tx.update(ref, {
+        status: 'running',
+        mode: 'live',
+        currentRun: 1,
+        recipientCursor: null,
+        nextRunAt: snapshot.get('startsAt'),
+        sentCount: 0,
+        failedCount: 0,
+        skippedCount: 0,
+        unknownCount: 0,
+        pauseReason: '',
+        updatedAt: now()
+      })
+    })
+  }
   return {
+    claim,
+    report,
+    authorize,
+    launch,
     plan,
     suppress,
     summary: async () => {
-      const [campaignList, inboxList, worker] = await Promise.all([
+      const [campaignList, inboxList, worker, rate, activeLists] = await Promise.all([
         campaigns.orderBy('createdAt', 'desc').limit(50).get(),
         inbox.orderBy('receivedAt', 'desc').limit(100).get(),
-        status.get()
+        status.get(),
+        rateRef.get(),
+        Promise.all(
+          ['running', 'paused', 'launching'].map((state) =>
+            campaigns.where('status', '==', state).limit(50).get()
+          )
+        )
       ])
       return {
-        campaigns: campaignList.docs.map(unpack),
+        campaigns: [
+          ...new Map(
+            [...campaignList.docs, ...activeLists.flatMap((list) => list.docs)].map((doc) => [
+              doc.id,
+              unpack(doc)
+            ])
+          ).values()
+        ].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))),
         inbox: inboxList.docs.map(unpack),
-        worker: unpack(worker)
+        worker: unpack(worker),
+        rate: rate.exists
+          ? { day: rate.get('day'), count: rate.get('count'), nextAt: rate.get('nextAt') }
+          : null
       }
     },
     listContacts: async (cursor) => {
@@ -339,25 +747,37 @@ export function createSmsStore(db) {
         const snapshot = await tx.get(ref)
         if (!snapshot.exists) throw new SmsError('Campaign not found.', 404)
         const current = snapshot.get('status')
+        const live = snapshot.get('mode') === 'live'
         const transitions = {
-          pause: { 'dry-run-complete': 'paused' },
-          resume: { paused: 'dry-run-complete' },
-          cancel: { building: 'cancelled', paused: 'cancelled', 'dry-run-complete': 'cancelled' }
+          pause: live ? { running: 'paused' } : { 'dry-run-complete': 'paused' },
+          resume: live ? { paused: 'running' } : { paused: 'dry-run-complete' },
+          cancel: {
+            building: 'cancelled',
+            paused: 'cancelled',
+            'dry-run-complete': 'cancelled',
+            launching: 'cancelled',
+            running: 'cancelled'
+          }
         }
         const next = transitions[action]?.[current]
         if (!next) throw new SmsError(`Cannot ${action} a ${current} campaign.`, 409)
-        tx.update(ref, { status: next, updatedAt: now() })
+        tx.update(ref, {
+          status: next,
+          updatedAt: now(),
+          ...(action === 'resume' ? { pauseReason: '' } : {})
+        })
         tx.create(audit.doc(), { action, campaignId: id, actor: uid, at: now() })
       })
     },
     emergencyPause: async (uid) => {
-      await root
-        .collection('system')
-        .doc('control')
-        .set({ paused: true, pausedBy: uid, pausedAt: now() })
+      await controlRef.set({ paused: true, pausedBy: uid, pausedAt: now() })
       await audit.add({ action: 'emergency-pause', actor: uid, at: now() })
     },
-    control: async () => unpack(await root.collection('system').doc('control').get()),
+    clearEmergencyPause: async (uid) => {
+      await controlRef.set({ paused: false, clearedBy: uid, clearedAt: now() })
+      await audit.add({ action: 'emergency-pause-cleared', actor: uid, at: now() })
+    },
+    control: async () => unpack(await controlRef.get()),
     heartbeat: async (data) => status.set({ ...data, checkedAt: now() }),
     recordWebhook: async (event) => {
       const ref = root.collection('events').doc(event.key)

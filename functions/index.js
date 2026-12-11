@@ -26,6 +26,7 @@ const smsHeartbeatServiceAccount = defineString('SMS_HEARTBEAT_SERVICE_ACCOUNT',
 })
 const smsWebhookSecret = 'SMS_WEBHOOK_SIGNING_KEY'
 const smsDataApproved = defineBoolean('SMS_DATA_ACCESS_APPROVED', { default: false })
+const smsLiveApproved = defineBoolean('SMS_LIVE_SENDING_APPROVED', { default: false })
 const emailDataApproved = defineBoolean('EMAIL_DATA_ACCESS_APPROVED', { default: false })
 let smsApp
 function smsStore() {
@@ -48,6 +49,7 @@ export const reunionSmsDesk = onRequest(
   (req, res) => createSmsHandler({
     verifyToken: (token) => getAuth(initializeFestivallAuth()).verifyIdToken(token, true),
     dataReady: () => smsDataApproved.value(),
+    liveReady: () => smsLiveApproved.value(),
     store: smsStore(),
     logError: (error) => console.error('Reunion SMS Desk failed:', error)
   })(req, res)
@@ -69,6 +71,7 @@ export const reunionSmsWorker = onRequest(
   (req, res) => createSmsHeartbeatHandler({
     store: smsStore(),
     dataReady: () => smsDataApproved.value(),
+    liveReady: () => smsLiveApproved.value(),
     logError: (error) => console.error('Reunion SMS worker heartbeat failed:', error)
   })(req, res)
 )

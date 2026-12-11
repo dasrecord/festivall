@@ -10,9 +10,20 @@ import {
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const contactId = /^[a-f0-9]{64}$/
+const gatewayStatuses = [
+  'online; monitoring only',
+  'online; dispatching',
+  'offline or authentication failed',
+  'worker stopped'
+]
 
 // Mounted only on the IAM-private worker function, not the browser API.
-export function createSmsHeartbeatHandler({ store, logError, dataReady = () => false }) {
+export function createSmsHeartbeatHandler({
+  store,
+  logError,
+  dataReady = () => false,
+  liveReady = () => false
+}) {
   return async (req, res) => {
     res.set('Cache-Control', 'no-store')
     if (req.method !== 'POST') return res.status(405).json({ error: 'POST required.' })
@@ -21,25 +32,60 @@ export function createSmsHeartbeatHandler({ store, logError, dataReady = () => f
         .status(503)
         .json({ error: 'Shared SMS storage awaits deployed rules/IAM approval.' })
     const body = req.body
-    if (
-      !body ||
-      typeof body.reachable !== 'boolean' ||
-      body.mode !== 'monitor-only' ||
-      !['online; monitoring only', 'offline or authentication failed', 'worker stopped'].includes(
-        body.gatewayStatus
-      )
-    )
-      return res.status(400).json({ error: 'Invalid monitor heartbeat.' })
     try {
+      if (body?.action === 'claim') {
+        if (!liveReady()) return res.json({ wait: 60, reason: 'live-disabled' })
+        return res.json(await store.claim(Date.now()))
+      }
+      if (body?.action === 'authorize') {
+        if (
+          !uuid.test(body.campaignId) ||
+          !contactId.test(body.recipientId) ||
+          !uuid.test(body.claimId)
+        )
+          return res.status(400).json({ error: 'Invalid send authorization.' })
+        if (!liveReady()) return res.json({ allowed: false })
+        return res.json(await store.authorize(body, Date.now()))
+      }
+      if (body?.action === 'report') {
+        if (
+          !liveReady() ||
+          !uuid.test(body.campaignId) ||
+          !contactId.test(body.recipientId) ||
+          !uuid.test(body.claimId) ||
+          !['accepted', 'rejected', 'unknown'].includes(body.outcome)
+        )
+          return res.status(400).json({ error: 'Invalid send report.' })
+        const text = (value) => (typeof value === 'string' ? value.slice(0, 200) : '')
+        return res.json(
+          await store.report({
+            campaignId: body.campaignId,
+            recipientId: body.recipientId,
+            claimId: body.claimId,
+            outcome: body.outcome,
+            gatewayMessageId: text(body.gatewayMessageId),
+            detail: text(body.detail)
+          })
+        )
+      }
+      if (
+        !body ||
+        typeof body.reachable !== 'boolean' ||
+        !['monitor-only', 'dispatch'].includes(body.mode) ||
+        (body.mode === 'dispatch' && !liveReady()) ||
+        !gatewayStatuses.includes(body.gatewayStatus)
+      )
+        return res.status(400).json({ error: 'Invalid monitor heartbeat.' })
       await store.heartbeat({
         reachable: body.reachable,
-        mode: 'monitor-only',
+        mode: body.mode,
         gatewayStatus: body.gatewayStatus
       })
       return res.json({ ok: true })
     } catch (error) {
+      if (error instanceof SmsError) return res.status(error.status).json({ error: error.message })
       logError(error)
-      return res.status(500).json({ error: 'Worker heartbeat was not persisted.' })
+      return res.status(500).json({ error: 'Worker request was not persisted.' })
     }
   }
 }
@@ -49,7 +95,8 @@ export function createSmsHandler({
   store,
   logError,
   clock = Date.now,
-  dataReady = () => false
+  dataReady = () => false,
+  liveReady = () => false
 }) {
   return async (req, res) => {
     res.set('Cache-Control', 'no-store')
@@ -101,8 +148,8 @@ export function createSmsHandler({
         return res.json({
           ...(await store.summary()),
           control: await store.control(),
-          liveEnabled: false,
-          liveBlockers: SMS_LIVE_BLOCKERS
+          liveEnabled: liveReady(),
+          liveBlockers: liveReady() ? [] : SMS_LIVE_BLOCKERS
         })
       if (path === '/contacts' && req.method === 'GET') {
         const cursor = req.query?.cursor
@@ -171,7 +218,9 @@ export function createSmsHandler({
         if (req.method === 'POST') {
           if (body.action === 'launch') {
             recentReview()
-            throw new SmsError(SMS_LIVE_BLOCKERS.join(' '), 409)
+            if (!liveReady()) throw new SmsError(SMS_LIVE_BLOCKERS.join(' '), 409)
+            await store.launch(match[1], user.uid)
+            return res.json({ ok: true })
           }
           if (!['pause', 'resume', 'cancel'].includes(body.action))
             throw new SmsError('Choose pause, resume, or cancel.')
@@ -181,7 +230,10 @@ export function createSmsHandler({
         }
       }
       if (path === '/emergency-pause' && req.method === 'POST') {
-        await store.emergencyPause(user.uid)
+        if (body.clear === true) {
+          recentReview()
+          await store.clearEmergencyPause(user.uid)
+        } else await store.emergencyPause(user.uid)
         return res.json({ ok: true })
       }
       if (path === '/suppressions' && req.method === 'POST') {

@@ -31,6 +31,7 @@ export interface SmsPacing {
   maxMessages: number
   maxSegments: number
   windowMinutes: number
+  dailyLimit: number
   days: number[]
   startHour: number
   endHour: number
@@ -57,6 +58,8 @@ export interface SmsPlan {
   pacing: SmsPacing
   batchSize: number
   startsAt: string
+  runs: number
+  runGapHours: number
   recipients: SmsRecipient[]
   excluded: { id: string; reason: string }[]
   selectedCount: number
@@ -72,6 +75,13 @@ export interface SmsCampaign extends Omit<SmsPlan, 'recipients'> {
   status: string
   mode: string
   sentCount: number
+  failedCount?: number
+  skippedCount?: number
+  unknownCount?: number
+  currentRun?: number
+  nextRunAt?: string
+  lastSentAt?: string
+  pauseReason?: string
   createdAt: string
 }
 export interface SmsInboxEntry {
@@ -104,6 +114,7 @@ interface SmsResponse {
   liveBlockers?: string[]
   worker?: { checkedAt: string; reachable: boolean; gatewayStatus: string; mode: string } | null
   control?: { paused: boolean } | null
+  rate?: { day: string; count: number; nextAt: string } | null
   ok?: boolean
   error?: string
 }

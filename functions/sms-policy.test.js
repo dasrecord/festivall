@@ -5,6 +5,7 @@ import {
   normalizePhone,
   smsSegments,
   validateConsent,
+  validateCampaign,
   validateContact,
   validatePacing,
   planCampaign,
@@ -56,7 +57,8 @@ test('consent requires evidence and cannot claim a future date', () => {
 test('contacts and pacing reject malformed inputs rather than accepting silent defaults', () => {
   assert.throws(() => validateContact({ phone: '123' }), /Invalid phone/)
   assert.throws(() => validatePacing({ ...DEFAULT_PACING, minDelaySeconds: 0 }), /integer/)
-  assert.throws(() => validatePacing({ ...DEFAULT_PACING, maxDelaySeconds: 59 }), /Maximum delay/)
+  assert.throws(() => validatePacing({ ...DEFAULT_PACING, maxDelaySeconds: 29 }), /Maximum delay/)
+  assert.throws(() => validatePacing({ ...DEFAULT_PACING, dailyLimit: 501 }), /dailyLimit/)
   assert.throws(() => validatePacing({ ...DEFAULT_PACING, days: [] }), /sending day/)
   assert.throws(() => validatePacing({ ...DEFAULT_PACING, timeZone: 'guess' }), /IANA/)
   assert.throws(
@@ -128,8 +130,26 @@ test('428 contacts have exact batch counts, segment totals and rolling-window co
   assert.equal(plan.recipients[25].batch, 2)
   assert.equal(plan.recipients[427].variantIndex, 1)
   assert.equal(plan.segmentCount, 428)
-  assert.equal(plan.estimatedEarliest, '2026-12-09T21:07:00.000Z')
-  assert.equal(plan.estimatedLatest, '2026-12-09T21:14:00.000Z')
+  assert.equal(plan.estimatedEarliest, '2026-12-07T23:03:30.000Z')
+  assert.equal(plan.estimatedLatest, '2026-12-08T16:40:30.000Z')
+})
+
+test('the daily limit and multi-run settings are enforced and drive the estimate', () => {
+  const list = Array.from({ length: 6 }, (_, i) => contact(i))
+  const limited = planCampaign(
+    input(list, {
+      pacing: { ...DEFAULT_PACING, dailyLimit: 4, minDelaySeconds: 60, maxDelaySeconds: 60 }
+    }),
+    list,
+    new Set(),
+    start
+  )
+  // Four sends on Monday, then the remaining two when Tuesday's window opens at 10:00 Regina.
+  assert.equal(limited.estimatedEarliest, '2026-12-08T16:01:00.000Z')
+  assert.equal(validateCampaign(input(list)).runs, 1)
+  assert.equal(validateCampaign(input(list, { runs: 3, runGapHours: 48 })).runGapHours, 48)
+  assert.throws(() => validateCampaign(input(list, { runs: 11 })), /Runs/)
+  assert.throws(() => validateCampaign(input(list, { runs: 2, runGapHours: 0 })), /Hours between/)
 })
 
 test('segment limits, weekend quiet hours and recipient zones govern estimates', () => {
@@ -143,7 +163,7 @@ test('segment limits, weekend quiet hours and recipient zones govern estimates',
   assert.equal(plan.estimatedEarliest, '2026-12-07T17:00:00.000Z')
   assert.equal(withinHours(Date.parse('2026-12-06T18:00:00Z'), DEFAULT_PACING), false)
   const eastern = [contact(0, { timeZone: 'America/Toronto' })]
-  const fridayLate = Date.parse('2026-12-11T23:30:00Z')
+  const fridayLate = Date.parse('2026-12-12T01:30:00Z')
   const moved = planCampaign(
     input(eastern, { startsAt: new Date(fridayLate).toISOString() }),
     eastern,

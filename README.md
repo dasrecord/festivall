@@ -115,13 +115,39 @@ and sign-in within 10 minutes. The desk supports Firebase password reauthenticat
 other providers can use the login page. Suppression and emergency pause do not
 require a fresh sign-in.
 
-**This release is dry-run-only.** Saving a campaign freezes its reviewed variants,
-personalized recipients, exclusions, pacing, segment counts, and estimates, with
-zero sends. A server-generated preview fingerprint detects changed contacts or
-suppressions between preview and save. Live launch is rejected by the backend,
-even for crafted requests. Pause/resume manage the saved review, not a live queue.
-An emergency pause persists a global safety latch; clearing it is intentionally
-unavailable until live sending is implemented and reviewed.
+**Saving a campaign never sends.** It freezes the reviewed variants, personalized
+recipients, exclusions, pacing, runs, segment counts, and estimates. A
+server-generated preview fingerprint detects changed contacts or suppressions
+between preview and save.
+
+**Live sending is off by default.** The backend rejects launch, worker claims and
+dispatch heartbeats unless the `SMS_LIVE_SENDING_APPROVED=true` Firebase parameter is
+deployed. When enabled, the Status tab's **Start sending** (recent sign-in and
+explicit review required) turns a saved review into a running sequence. The private
+worker then claims one message at a time. It uses SMS Gateway for Android's
+documented `POST /messages` endpoint with delivery reports requested. The gateway's
+202 response confirms queue acceptance, not carrier delivery; delivery status needs
+the gateway webhook to be correlated with campaign recipients. The upstream project
+warns that batch sending is not recommended because mobile operators may restrict it.
+The backend, not the worker, enforces
+quiet hours, the daily message cap, a hard 500 SMS-segment/day cap across sequences
+(midnight in America/Regina), the rolling window, per-message delay and the pause
+latch. Attempts reserve quota even if the gateway later rejects the message. All
+workers share one outstanding claim; another claim is not released until its
+report arrives or its lease expires. A final authorization checks current consent,
+suppression, sending hours and pause/cancel state before the gateway call. Pause
+and **End sequence** stop new releases. An already-authorized or phone-queued
+message may still send and cannot be recalled.
+Several runs resend to the audience after a gap, rotating variants. The gateway's
+send outcome is reported back: if it is unconfirmed (worker or network failure) the
+message is never resent automatically, and the sequence pauses for review. Five
+consecutive gateway rejections auto-pause it. The emergency pause latch can be
+cleared with a recent sign-in. A valid gateway message ID confirms acceptance into
+its queue, not delivery; missing/malformed receipts and server errors are treated
+as unknown outcomes. Reports are idempotent so retries cannot double-count a send.
+Preview estimates cover the first run and do not include other running sequences.
+No TELUS daily bulk-SMS allowance has been verified; the defaults are operator
+settings, not TELUS-approved limits.
 
 #### Contacts and imports
 
@@ -193,8 +219,10 @@ when those functions are deployed. **Other Reunion collections remain publicly
 readable and writable under the existing rules and need a separate urgent review.**
 The gate is a human deployment sign-off, not automatic proof of privacy, consent,
 or safe rules. Reassess the rules, IAM and privacy before importing contacts or
-deploying additional SMS functions. Live sending remains blocked regardless of
-this parameter.
+deploying additional SMS functions. Live launch additionally requires
+`SMS_LIVE_SENDING_APPROVED=true`; dispatch additionally requires
+`SMS_WORKER_DISPATCH=true` on the Linux service. Keep both off until a reviewed
+test to an operator-controlled number is explicitly planned.
 
 For local UI development, set `SMS_DESK_API_ORIGIN=https://festivall.ca` in your
 private environment and restart Vite **after deploying** the backend. Vite
@@ -218,9 +246,12 @@ The command only performs the authenticated gateway health GET and never sends
 an SMS. `npm run test-email-adapter` runs synthetic email adapter tests without
 calling IFTTT or sending email. The email campaign workflow is not yet runnable.
 
-[`scripts/sms-worker.js`](scripts/sms-worker.js) currently performs only authenticated,
-read-only gateway health checks. It never calls a send endpoint and never reads
-contacts. It publishes status through the IAM-private `reunionSmsWorker` function,
+[`scripts/sms-worker.js`](scripts/sms-worker.js) performs authenticated, read-only
+gateway health checks by default and never reads contacts. With
+`SMS_WORKER_DISPATCH=true` it additionally asks the backend for one released message
+at a time and sends only that message through the phone gateway's documented
+`POST /messages` endpoint, then reports the outcome. It publishes status through
+the IAM-private `reunionSmsWorker` function,
 not direct Firestore credentials. Create a dedicated worker service account with
 only invocation access to that private function (`roles/run.invoker` on its
 underlying second-generation Cloud Run service), not Firestore or project-admin

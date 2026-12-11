@@ -4,7 +4,12 @@ import { EmailAuthProvider, reauthenticateWithCredential } from 'firebase/auth'
 import { festivall_auth } from '@/firebase'
 import { useReunionAdmin } from '@/composables/useReunionAdmin'
 import { REUNION_FESTIVAL } from '@/config/festivalConfig'
-import { DEFAULT_PACING, SMS_ADMIN_UID, smsSegments } from '../../functions/sms-policy.js'
+import {
+  DEFAULT_PACING,
+  SMS_ADMIN_UID,
+  SMS_RATE_TIME_ZONE,
+  smsSegments
+} from '../../functions/sms-policy.js'
 import { parseSmsCsv, reviewSmsCandidates, MAX_CSV_BYTES, MAX_CSV_ROWS } from '@/utils/smsCsv'
 import {
   requestSms,
@@ -37,6 +42,8 @@ const worker = ref<{
   mode: string
 } | null>(null)
 const blockers = ref<string[]>([])
+const liveEnabled = ref(false)
+const rate = ref<{ day: string; count: number; nextAt: string } | null>(null)
 const globallyPaused = ref(false)
 const selected = ref<string[]>([])
 const sourceFilter = ref('')
@@ -154,6 +161,8 @@ const title = ref('')
 const variants = ref(['Hi {first_name}, Reunion updates are at https://festivall.ca/reunion'])
 const footer = ref('Reunion / Festivall — https://festivall.ca. Reply STOP to stop SMS.')
 const batchSize = ref(25)
+const runs = ref(1)
+const runGapHours = ref(24)
 const startsAt = ref(new Date().toISOString().slice(0, 16))
 const pacing = ref({ ...DEFAULT_PACING, days: [...DEFAULT_PACING.days] })
 const plan = ref<SmsPlan>()
@@ -169,6 +178,18 @@ const replyReviewed = ref(false)
 const workerFresh = computed(
   () => !!worker.value && Date.now() - Date.parse(worker.value.checkedAt) < 90000
 )
+const activeSequences = computed(() =>
+  campaigns.value.filter(
+    (c) => c.mode === 'live' && ['launching', 'running', 'paused'].includes(c.status)
+  )
+)
+function progress(campaign: SmsCampaign) {
+  return `Run ${campaign.currentRun || 1} of ${campaign.runs || 1}; ${campaign.eligibleCount} recipients per run`
+}
+function sentToday() {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: SMS_RATE_TIME_ZONE }).format()
+  return rate.value?.day === today ? rate.value.count : 0
+}
 
 function splitTags(value: string) {
   return [
@@ -224,6 +245,8 @@ async function loadSummary() {
   campaigns.value = response.campaigns
   inbox.value = response.inbox
   blockers.value = response.liveBlockers
+  liveEnabled.value = response.liveEnabled === true
+  rate.value = response.rate || null
   worker.value = response.worker || null
   globallyPaused.value = response.control?.paused === true
 }
@@ -387,6 +410,8 @@ function campaignInput() {
     contactIds: selected.value,
     batchSize: batchSize.value,
     startsAt: new Date(`${startsAt.value}:00Z`).toISOString(),
+    runs: runs.value,
+    runGapHours: runGapHours.value,
     pacing: pacing.value
   }
 }
@@ -420,7 +445,9 @@ async function dryRun() {
     await loadSummary()
     await openCampaign(response.campaign.id)
     tab.value = 'status'
-    notice.value = 'Shared dry-run history saved. Zero SMS sent. Live sending remains disabled.'
+    notice.value = liveEnabled.value
+      ? 'Review saved. Zero SMS sent yet. Press Start sending when you are ready.'
+      : 'Shared dry-run history saved. Zero SMS sent. Live sending remains disabled.'
   })
 }
 async function openCampaign(id: string) {
@@ -440,18 +467,46 @@ async function moreRecipients() {
   activeRecipients.value.push(...response.recipients)
   recipientCursor.value = response.nextCursor || null
 }
-async function campaignAction(action: string) {
-  const campaign = activeCampaign.value
-  if (!campaign) return
+async function campaignAction(action: string, id = activeCampaign.value?.id) {
+  if (!id) return
+  if (
+    action === 'cancel' &&
+    liveEnabled.value &&
+    !window.confirm(
+      'End this sequence? No further messages will be sent. Messages already sent cannot be recalled.'
+    )
+  )
+    return
   await operation(async () => {
-    if (!(await requestSms(`/campaigns/${campaign.id}`, 'POST', { action, reviewed: true })).ok)
+    if (!(await requestSms(`/campaigns/${id}`, 'POST', { action, reviewed: true })).ok)
       throw new Error('Campaign action was not confirmed.')
     await loadSummary()
-    await openCampaign(campaign.id)
+    if (activeCampaign.value?.id === id) await openCampaign(id)
     notice.value =
       action === 'resume'
-        ? 'Dry-run review resumed. No sending was enabled.'
+        ? campaigns.value.find((c) => c.id === id)?.mode === 'live'
+          ? 'Sequence resumed.'
+          : 'Dry-run review resumed. No sending was enabled.'
         : `Campaign ${action} recorded.`
+  })
+}
+async function launchCampaign(id = activeCampaign.value?.id) {
+  if (!id) return
+  await operation(async () => {
+    if (!(await requestSms(`/campaigns/${id}`, 'POST', { action: 'launch', reviewed: true })).ok)
+      throw new Error('Launch was not confirmed. Refresh before retrying.')
+    await loadSummary()
+    if (activeCampaign.value?.id === id) await openCampaign(id)
+    notice.value =
+      'Sequence started. The home-server worker releases one message at a time under your pacing limits.'
+  })
+}
+async function clearPause() {
+  await operation(async () => {
+    if (!(await requestSms('/emergency-pause', 'POST', { clear: true, reviewed: true })).ok)
+      throw new Error('Clearing the pause was not confirmed.')
+    globallyPaused.value = false
+    notice.value = 'Global pause cleared. Running sequences resume under their pacing limits.'
   })
 }
 async function emergencyPause() {
@@ -575,13 +630,16 @@ watch(
   },
   { immediate: true }
 )
+let ticks = 0
 const timer = setInterval(() => {
+  // Poll faster only while a sequence is running; each refresh reads the latest 50 campaigns.
+  if (ticks++ % 2 && !activeSequences.value.length) return
   if (allowed.value && !busy.value && tab.value === 'status')
     void operation(async () => {
       await loadSummary()
       if (activeCampaign.value) await openCampaign(activeCampaign.value.id)
     })
-}, 30000)
+}, 15000)
 onUnmounted(() => {
   clearInterval(timer)
   password.value = ''
@@ -604,16 +662,22 @@ onUnmounted(() => {
       </p>
       <template v-else>
         <div class="sms-safety">
-          <span>DRY RUN ONLY · No live SMS dispatch</span>
+          <span>{{
+            liveEnabled
+              ? 'LIVE SENDING ON · only launched, reviewed campaigns send'
+              : 'DRY RUN ONLY · No live SMS dispatch'
+          }}</span>
           <button class="button--danger" @click="emergencyPause">Emergency pause</button>
         </div>
         <p v-if="globallyPaused" class="notice notice--info">
-          Global pause is active. Dry-run previews are still available. Clearing this safety latch
-          is not enabled in this release.
+          Global pause is active. Nothing is sent while it is on, but previews and reviews still
+          work.
+          <button v-if="liveEnabled" :disabled="busy" @click="clearPause">Clear pause</button>
         </p>
         <p class="intro">
-          Choose contacts, review consent and personalized text, then save a dry run. Shared records
-          live in Reunion Firebase, not this device.
+          Choose contacts, review consent and personalized text, then save a review
+          {{ liveEnabled ? 'and start sending from the Status tab' : '(dry run only)' }}. Shared
+          records live in Reunion Firebase, not this device.
         </p>
         <p v-if="error" role="alert" class="notice notice--error">{{ error }}</p>
         <p v-if="notice" role="status" class="notice notice--success">{{ notice }}</p>
@@ -945,8 +1009,24 @@ onUnmounted(() => {
                   type="number"
                   min="1"
                   max="500" /></label
-              ><label>Start time (UTC)<input v-model="startsAt" type="datetime-local" /></label>
+              ><label>Start time (UTC)<input v-model="startsAt" type="datetime-local" /></label
+              ><label
+                >Number of runs<input v-model.number="runs" type="number" min="1" max="10"
+              /></label>
+              <label
+                >Hours between runs<input
+                  v-model.number="runGapHours"
+                  type="number"
+                  min="1"
+                  max="720"
+                  :disabled="runs < 2"
+              /></label>
             </div>
+            <p>
+              A run is one pass through the audience. With several runs each person gets the message
+              again after the gap, rotating through your variants. A STOP at any point ends their
+              messages.
+            </p>
             <p>
               Personalization: <code>{name}</code> and <code>{first_name}</code>. Missing names use
               “friend”. Variants rotate deterministically, not to avoid carrier limits.
@@ -1012,6 +1092,13 @@ onUnmounted(() => {
                   type="number"
                   min="1"
                   max="1000"
+              /></label>
+              <label
+                >Maximum messages / day<input
+                  v-model.number="pacing.dailyLimit"
+                  type="number"
+                  min="1"
+                  max="500"
               /></label>
               <label
                 >Window (minutes)<input
@@ -1127,29 +1214,71 @@ onUnmounted(() => {
                   @click="dryRun"
                 >
                   Save shared dry run — 0 SMS</button
-                ><button disabled title="Live sending is blocked server-side">
-                  Launch live SMS (disabled)
-                </button>
+                ><span v-if="liveEnabled"
+                  >Saving sends nothing. Start sending from the Status tab.</span
+                >
               </div>
             </section>
           </section>
 
           <section v-if="tab === 'status'" class="panel">
             <h2>Campaign status</h2>
+            <section v-if="liveEnabled" class="panel" aria-label="Active sequences">
+              <h3>Active sequences · {{ activeSequences.length }}</h3>
+              <p v-if="!activeSequences.length">No sequence is running.</p>
+              <ul class="sms-cards">
+                <li v-for="campaign in activeSequences" :key="campaign.id">
+                  <strong>{{ campaign.title }} · {{ campaign.status }}</strong>
+                  <span>{{ progress(campaign) }}</span>
+                  <small
+                    >{{ campaign.sentCount }} gateway-accepted ·
+                    {{ campaign.failedCount || 0 }} rejected ·
+                    {{ campaign.skippedCount || 0 }} skipped (opt-out) ·
+                    {{ campaign.unknownCount || 0 }} unconfirmed · {{ sentToday() }} of
+                    {{ campaign.pacing.dailyLimit }} attempts today (all sequences, Regina time) ·
+                    last acceptance {{ date(campaign.lastSentAt) }}</small
+                  >
+                  <small v-if="campaign.pauseReason" role="alert">{{ campaign.pauseReason }}</small>
+                  <div class="actions">
+                    <button
+                      v-if="campaign.status === 'running'"
+                      :disabled="busy"
+                      @click="campaignAction('pause', campaign.id)"
+                    >
+                      Pause sequence
+                    </button>
+                    <button
+                      v-if="campaign.status === 'paused'"
+                      :disabled="busy"
+                      @click="campaignAction('resume', campaign.id)"
+                    >
+                      Resume sequence
+                    </button>
+                    <button
+                      class="button--danger"
+                      :disabled="busy"
+                      @click="campaignAction('cancel', campaign.id)"
+                    >
+                      End sequence
+                    </button>
+                  </div>
+                </li>
+              </ul>
+            </section>
             <p>
               Worker: {{ workerFresh ? worker?.gatewayStatus : 'offline / heartbeat stale' }} ·
               {{ worker?.mode || 'not configured' }}<br />Last check: {{ date(worker?.checkedAt) }}.
               Status refreshes every 30 seconds while this screen is open.
             </p>
-            <details>
+            <details v-if="!liveEnabled">
               <summary>Live-send readiness blockers</summary>
               <ul>
                 <li v-for="blocker in blockers" :key="blocker">{{ blocker }}</li>
               </ul>
             </details>
             <p>
-              Latest 50 campaigns. A completed dry run means previews were saved, not that SMS were
-              sent.
+              Latest 50 campaigns plus active sequences. A completed dry run means previews were
+              saved, not that SMS were sent.
             </p>
             <ul class="sms-cards">
               <li v-for="campaign in campaigns" :key="campaign.id">
@@ -1167,29 +1296,42 @@ onUnmounted(() => {
               <p>
                 {{ activeCampaign.mode }} · {{ activeCampaign.sentCount }} sent ·
                 {{ activeCampaign.segmentCount }} planned segments ·
-                {{ activeCampaign.excluded.length }} excluded
+                {{ activeCampaign.excluded.length }} excluded · {{ activeCampaign.runs || 1 }}
+                run(s)
               </p>
               <div class="actions">
                 <button
-                  :disabled="busy || activeCampaign.status !== 'dry-run-complete'"
+                  v-if="
+                    ['dry-run-complete', 'launching'].includes(activeCampaign.status) && liveEnabled
+                  "
+                  class="button--primary"
+                  :disabled="busy || globallyPaused"
+                  @click="launchCampaign()"
+                >
+                  Start sending
+                </button>
+                <button
+                  :disabled="
+                    busy || !['dry-run-complete', 'running'].includes(activeCampaign.status)
+                  "
                   @click="campaignAction('pause')"
                 >
-                  Pause review
+                  {{ activeCampaign.mode === 'live' ? 'Pause sequence' : 'Pause review' }}
                 </button>
                 <button
                   :disabled="busy || activeCampaign.status !== 'paused'"
                   @click="campaignAction('resume')"
                 >
-                  Resume dry-run review
+                  {{ activeCampaign.mode === 'live' ? 'Resume sequence' : 'Resume dry-run review' }}
                 </button>
                 <button
                   class="button--danger"
-                  :disabled="busy || activeCampaign.status === 'cancelled'"
+                  :disabled="busy || ['cancelled', 'completed'].includes(activeCampaign.status)"
                   @click="campaignAction('cancel')"
                 >
                   Cancel campaign
                 </button>
-                <button disabled>Live sending disabled</button>
+                <button v-if="!liveEnabled" disabled>Live sending disabled</button>
               </div>
               <ul class="sms-cards">
                 <li v-for="recipient in activeRecipients" :key="recipient.contactId">

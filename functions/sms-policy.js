@@ -2,21 +2,21 @@ import { parsePhoneNumberFromString } from 'libphonenumber-js/max'
 
 export { SMS_ADMIN_UID } from './admin-uids.js'
 export const SMS_LIVE_BLOCKERS = [
-  'Live sending is not enabled in this release.',
-  'Verify deployed Reunion Firestore rules and worker permissions.',
-  'Confirm TELUS permits this use and record its message/segment limits.',
-  'Install and verify a phone-side consent/STOP guard before actual SMS transmission.',
-  'Review sender identification, consent evidence, and all legacy SMS suppression pathways.'
+  'Live sending is disabled on the server. Set SMS_LIVE_SENDING_APPROVED=true and redeploy to enable it.'
 ]
+export const SMS_DAILY_LIMIT_MAX = 500
+export const SMS_RATE_TIME_ZONE = 'America/Regina'
+export const SMS_MAX_RUNS = 10
 export const DEFAULT_PACING = {
-  minDelaySeconds: 60,
-  maxDelaySeconds: 120,
-  maxMessages: 20,
-  maxSegments: 40,
+  minDelaySeconds: 30,
+  maxDelaySeconds: 90,
+  maxMessages: 60,
+  maxSegments: 120,
   windowMinutes: 60,
+  dailyLimit: SMS_DAILY_LIMIT_MAX,
   days: [1, 2, 3, 4, 5],
   startHour: 10,
-  endHour: 18,
+  endHour: 20,
   timeZone: 'America/Regina'
 }
 
@@ -103,6 +103,7 @@ export function validatePacing(input) {
     maxMessages: [1, 500],
     maxSegments: [1, 1000],
     windowMinutes: [1, 1440],
+    dailyLimit: [1, SMS_DAILY_LIMIT_MAX],
     startHour: [0, 23],
     endHour: [1, 24]
   }
@@ -220,6 +221,12 @@ export function validateCampaign(input) {
     throw new SmsError('Batch size must be from 1 to 500.')
   const startsAt = text(input.startsAt, 'Start time', 40)
   if (!Number.isFinite(Date.parse(startsAt))) throw new SmsError('Invalid start time.')
+  const runs = input.runs ?? 1
+  const runGapHours = input.runGapHours ?? 24
+  if (!Number.isInteger(runs) || runs < 1 || runs > SMS_MAX_RUNS)
+    throw new SmsError(`Runs must be a whole number from 1 to ${SMS_MAX_RUNS}.`)
+  if (!Number.isInteger(runGapHours) || runGapHours < 1 || runGapHours > 720)
+    throw new SmsError('Hours between runs must be a whole number from 1 to 720.')
   return {
     title,
     contactIds: [...new Set(input.contactIds)],
@@ -227,6 +234,8 @@ export function validateCampaign(input) {
     footer,
     batchSize: input.batchSize,
     startsAt,
+    runs,
+    runGapHours,
     pacing: validatePacing(input.pacing)
   }
 }
@@ -257,6 +266,9 @@ export function estimateTimeline(recipients, pacing, start, delaySeconds) {
   let head = 0
   let segmentTotal = 0
   const formatters = new Map()
+  const dayFormat = new Intl.DateTimeFormat('en-CA', { timeZone: SMS_RATE_TIME_ZONE })
+  const dayCounts = new Map()
+  const daySegments = new Map()
   function allowed(ms, zone) {
     if (!formatters.has(zone))
       formatters.set(
@@ -289,6 +301,14 @@ export function estimateTimeline(recipients, pacing, start, delaySeconds) {
         time = history[head].time + windowMs
         continue
       }
+      const day = dayFormat.format(time)
+      if (
+        (dayCounts.get(day) || 0) >= pacing.dailyLimit ||
+        (daySegments.get(day) || 0) + recipient.segments > SMS_DAILY_LIMIT_MAX
+      ) {
+        time = Math.floor(time / 60000) * 60000 + 60000
+        continue
+      }
       if (allowed(time, pacing.timeZone) && allowed(time, recipient.timeZone || pacing.timeZone))
         break
       time = Math.floor(time / 60000) * 60000 + 60000
@@ -298,6 +318,9 @@ export function estimateTimeline(recipients, pacing, start, delaySeconds) {
         'No overlapping sending hours for a contact time zone. Review the schedule.'
       )
     history.push({ time, segments: recipient.segments })
+    const day = dayFormat.format(time)
+    dayCounts.set(day, (dayCounts.get(day) || 0) + 1)
+    daySegments.set(day, (daySegments.get(day) || 0) + recipient.segments)
     segmentTotal += recipient.segments
     time += delaySeconds * 1000
   }

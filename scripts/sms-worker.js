@@ -64,7 +64,7 @@ export function gatewayConfig(env) {
   return config
 }
 
-export async function checkGateway(config, fetcher = fetch) {
+export async function checkGateway(config, fetcher = fetch, dispatch = false) {
   // Read-only authenticated endpoint verifies connectivity and credentials. Never enqueue messages.
   const response = await fetcher(`${config.origin}/`, {
     headers: { Authorization: config.authorization },
@@ -76,24 +76,97 @@ export async function checkGateway(config, fetcher = fetch) {
   if (body?.status !== 'ok') throw new Error('Gateway returned an unexpected health response.')
   return {
     reachable: true,
-    gatewayStatus: 'online; monitoring only',
+    gatewayStatus: dispatch ? 'online; dispatching' : 'online; monitoring only',
     checkedAt: new Date().toISOString(),
-    mode: 'monitor-only'
+    mode: dispatch ? 'dispatch' : 'monitor-only'
   }
+}
+
+// A transport failure is "unknown", not "failed": the phone may already have queued the message,
+// so the backend must never resend it automatically.
+export async function sendViaGateway(config, message, fetcher = fetch) {
+  let response
+  try {
+    response = await fetcher(`${config.origin}/messages`, {
+      method: 'POST',
+      headers: { Authorization: config.authorization, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        textMessage: { text: message.text },
+        phoneNumbers: [message.phone],
+        withDeliveryReport: true
+      }),
+      signal: AbortSignal.timeout(15000),
+      redirect: 'error'
+    })
+  } catch (error) {
+    return { outcome: 'unknown', detail: `No response from gateway: ${error.message}` }
+  }
+  if (!response.ok)
+    return {
+      outcome: response.status >= 400 && response.status < 500 ? 'rejected' : 'unknown',
+      detail: `Gateway HTTP ${response.status}`
+    }
+  let body
+  try {
+    body = await response.json()
+  } catch (error) {
+    return { outcome: 'unknown', detail: `Unreadable gateway receipt: ${error.message}` }
+  }
+  if (typeof body?.id !== 'string' || !body.id.trim() || body.id.length > 200)
+    return { outcome: 'unknown', detail: 'Gateway did not return a valid message receipt.' }
+  return { outcome: 'accepted', gatewayMessageId: body.id }
+}
+
+export async function dispatchOnce({
+  config,
+  post,
+  fetcher = fetch,
+  pause = (ms) => new Promise((r) => setTimeout(r, ms))
+}) {
+  const claimed = await post({ action: 'claim' })
+  if (!claimed?.message) {
+    if (!Number.isFinite(claimed?.wait) || claimed.wait < 0 || typeof claimed.reason !== 'string')
+      throw new Error('The backend returned an invalid claim response.')
+    return { sent: false, wait: claimed.wait, reason: claimed.reason }
+  }
+  const { campaignId, recipientId, claimId } = claimed.message
+  const authorized = await post({ action: 'authorize', campaignId, recipientId, claimId })
+  if (authorized?.allowed === false) return { sent: false, wait: 1, reason: 'send-blocked' }
+  if (authorized?.allowed !== true) throw new Error('The backend did not authorize the send.')
+  const result = await sendViaGateway(config, claimed.message, fetcher)
+  // The report is what keeps the backend from treating an accepted send as unknown, so retry it.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      if (
+        (await post({ action: 'report', campaignId, recipientId, claimId, ...result }))?.ok !== true
+      )
+        throw new Error('The backend did not confirm the send report.')
+      break
+    } catch (error) {
+      if (attempt === 3) throw error
+      await pause(2000 * attempt)
+    }
+  }
+  return { sent: true, wait: 0, outcome: result.outcome }
 }
 
 export async function runSmsWorker(env = process.env) {
   const config = gatewayConfig(env)
+  const dispatch = env.SMS_WORKER_DISPATCH === 'true'
+  const mode = dispatch ? 'dispatch' : 'monitor-only'
   const client = await new GoogleAuth().getIdTokenClient(env.SMS_WORKER_ENDPOINT)
-  async function publish(heartbeat) {
+  async function post(data) {
     const response = await client.request({
       url: env.SMS_WORKER_ENDPOINT,
       method: 'POST',
-      data: heartbeat,
-      timeout: 10000,
+      data,
+      timeout: 15000,
       retry: false
     })
-    if (response.data?.ok !== true)
+    return response.data
+  }
+  async function publish(heartbeat) {
+    if ((await post(heartbeat))?.ok !== true)
       throw new Error('The backend did not confirm the worker heartbeat.')
   }
   let stopping = false
@@ -102,31 +175,51 @@ export async function runSmsWorker(env = process.env) {
   }
   process.once('SIGINT', stop)
   process.once('SIGTERM', stop)
-  console.log('Reunion SMS worker started in MONITOR-ONLY mode. No SMS will be dispatched.')
+  console.log(
+    dispatch
+      ? 'Reunion SMS worker started in DISPATCH mode. It sends only what the backend releases.'
+      : 'Reunion SMS worker started in MONITOR-ONLY mode. No SMS will be dispatched.'
+  )
+  let reachable = false
+  let nextHeartbeat = 0
+  let nextClaim = 0
   try {
     while (!stopping) {
-      let heartbeat
-      try {
-        heartbeat = await checkGateway(config)
-      } catch (error) {
-        console.error('Gateway check failed:', error.message)
-        heartbeat = {
-          reachable: false,
-          gatewayStatus: 'offline or authentication failed',
-          checkedAt: new Date().toISOString(),
-          mode: 'monitor-only'
+      if (Date.now() >= nextHeartbeat) {
+        let heartbeat
+        try {
+          heartbeat = await checkGateway(config, fetch, dispatch)
+        } catch (error) {
+          console.error('Gateway check failed:', error.message)
+          heartbeat = {
+            reachable: false,
+            gatewayStatus: 'offline or authentication failed',
+            checkedAt: new Date().toISOString(),
+            mode
+          }
+        }
+        reachable = heartbeat.reachable
+        // A failed shared-state write is fatal: systemd restarts; never report a healthy stale worker.
+        await publish(heartbeat)
+        nextHeartbeat = Date.now() + 30000
+      }
+      if (dispatch && reachable && Date.now() >= nextClaim) {
+        try {
+          const result = await dispatchOnce({ config, post })
+          if (result.sent) console.log(`Message ${result.outcome}.`)
+          nextClaim = Date.now() + Math.min(Math.max(result.wait, 0), 60) * 1000
+        } catch (error) {
+          console.error('Dispatch failed:', error.message)
+          nextClaim = Date.now() + 60000
         }
       }
-      // A failed shared-state write is fatal: systemd restarts; never report a healthy stale worker.
-      await publish(heartbeat)
-      for (let seconds = 0; seconds < 30 && !stopping; seconds++)
-        await new Promise((resolve) => setTimeout(resolve, 1000))
+      await new Promise((resolve) => setTimeout(resolve, 1000))
     }
     await publish({
       reachable: false,
       gatewayStatus: 'worker stopped',
       checkedAt: new Date().toISOString(),
-      mode: 'monitor-only'
+      mode
     })
   } finally {
     process.removeListener('SIGINT', stop)

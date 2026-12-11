@@ -46,3 +46,6 @@ public/build-id
 
 scripts/serviceAccount.json
 reunionfestivall-firebase-adminsdk-jbazw-c56c32ab39.json
+
+# private SMS worker credentials
+.env.sms-worker
