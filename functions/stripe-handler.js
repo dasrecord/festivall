@@ -68,6 +68,7 @@ export function createStripeCheckoutHandler({ createSession, store, getSiteUrl, 
           client_reference_id: idCode,
           metadata: { kind: 'ticket', id_code: idCode },
           customer_email: customerEmail,
+          billing_address_collection: 'required',
           ...returnUrls(siteUrl, 'ticket', idCode)
         })
 
@@ -95,6 +96,7 @@ export function createStripeCheckoutHandler({ createSession, store, getSiteUrl, 
         client_reference_id: idCode,
         metadata: { kind: 'meal', id_code: idCode, meal_quantity: String(mealQuantity) },
         customer_email: customerEmail,
+        billing_address_collection: 'required',
         ...returnUrls(siteUrl, 'meal', idCode)
       })
 
