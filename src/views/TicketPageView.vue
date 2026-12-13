@@ -750,7 +750,7 @@
             <input
               type="text"
               v-model="transferForm.recipientIdCode"
-              placeholder="e.g. abc12"
+              placeholder="e.g. a2c4e"
               style="width:100%;padding:0.5rem;border-radius:8px;border:1px solid var(--reunion-frog-green);background:#111;color:white;font-size:1rem;margin-bottom:0.75rem;"
             />
             <label style="color:white;font-size:0.9rem;display:block;margin-bottom:4px;">Number of Tickets to Transfer:</label>
