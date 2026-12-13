@@ -61,6 +61,8 @@ export const REUNION_FESTIVAL = {
     cashSurchargeWeekend: 30,   // admin fee per Weekend Pass for cash payment
     cashSurchargeDayPass: 15,   // admin fee per Day Pass for cash payment
     mealAdHocPrice: 15,         // à la carte meal price for ad hoc purchases
+    cardFeePercent: 0.029,      // Stripe card rate; mirrored in functions/reunion-pricing.js
+    cardFeeFixed: 0.3,
   },
 
   // Ages info
@@ -308,6 +310,14 @@ export const REUNION_FESTIVAL = {
     durationMinutes: 180,
     timeZone: 'America/Regina',
   }
+}
+
+// Grosses up a base price so the card fee is covered, rounded up to the cent.
+// Mirrors withCardFee in functions/reunion-pricing.js; keep the two in sync.
+export const withCardFee = (baseCad) => {
+  const { cardFeePercent, cardFeeFixed } = REUNION_FESTIVAL.pricing
+  const gross = (baseCad + cardFeeFixed) / (1 - cardFeePercent)
+  return Math.ceil(Math.round(gross * 1e6) / 1e4) / 100
 }
 
 // Budget targets per category — update each year once planning is confirmed

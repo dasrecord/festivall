@@ -30,6 +30,7 @@ coverage
 *.tsbuildinfo
 .env
 .env.festivall
+functions/.secret.local
 /public/qr_codes
 scripts/referral-debug.txt
 .gitignore

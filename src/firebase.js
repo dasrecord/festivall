@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app'
 import { getAuth } from 'firebase/auth'
-import { getFirestore } from 'firebase/firestore'
+import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore'
 import { getAnalytics } from 'firebase/analytics'
 import { getStorage } from 'firebase/storage'
 
@@ -37,6 +37,10 @@ setLivestreamIntakePrivacy(window.location.pathname)
 
 const reunion_app = initializeApp(ReunionConfig, 'reunion')
 const reunion_db = getFirestore(reunion_app)
+// Local testing: write to the Firestore emulator, never live data.
+if (['localhost', '127.0.0.1'].includes(window.location.hostname)) {
+  connectFirestoreEmulator(reunion_db, '127.0.0.1', 8080)
+}
 const reunion_storage = getStorage(reunion_app)
 const reunion_auth = getAuth(reunion_app)
 const reunion_analytics = getAnalytics(reunion_app)

@@ -2,6 +2,17 @@
   "functions": {
     "source": "functions"
   },
+  "emulators": {
+    "functions": {
+      "port": 5051
+    },
+    "firestore": {
+      "port": 8080
+    },
+    "hosting": {
+      "port": 5080
+    }
+  },
   "hosting": {
     "public": "dist",
     "ignore": [
@@ -42,6 +53,20 @@
         "source": "/api/short-links",
         "function": {
           "functionId": "shortLinks",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/api/stripe/checkout",
+        "function": {
+          "functionId": "stripeCheckout",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/api/stripe/webhook",
+        "function": {
+          "functionId": "stripeWebhook",
           "region": "us-central1"
         }
       },

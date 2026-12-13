@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vue-router'
 import ExternalRedirect from '../components/ExternalRedirect.vue'
 import HomeView from '../views/HomeView.vue'
 import FuseCollectiveView from '@/views/FuseCollectiveView.vue'
@@ -45,6 +45,8 @@ import ReunionWorkshopResponsibilities from '@/views/ReunionWorkshopResponsibili
 import ReunionVendorResponsibilities from '@/views/ReunionVendorResponsibilitiesView.vue'
 import ReunionSlack from '@/views/ReunionSlack.vue'
 import TicketPageView from '@/views/TicketPageView.vue'
+import ReunionStripeSuccessView from '@/views/ReunionStripeSuccessView.vue'
+import ReunionStripeFailureView from '@/views/ReunionStripeFailureView.vue'
 import ReunionVolunteerWelcome from '@/views/ReunionVolunteerWelcomeView.vue'
 import ReunionVolunteerSignupView from '@/views/ReunionVolunteerSignupView.vue'
 import ReunionArtInstallationResponsibilitiesView from '@/views/ReunionArtInstallationResponsibilitiesView.vue'
@@ -258,6 +260,24 @@ const routes = [
     path: '/reunionticket/:id_code',
     name: 'TicketPage',
     component: TicketPageView
+  },
+  {
+    path: '/reunion-stripe-success',
+    name: 'reunion-stripe-success',
+    component: ReunionStripeSuccessView
+  },
+  {
+    path: '/reunion-stripe-failure',
+    name: 'reunion-stripe-failure',
+    component: ReunionStripeFailureView
+  },
+  {
+    // Checkout sessions created before the split still use the old URL.
+    path: '/reunion-stripe-return',
+    redirect: (to: RouteLocationNormalized) => ({
+      path: to.query.status === 'success' ? '/reunion-stripe-success' : '/reunion-stripe-failure',
+      query: { kind: to.query.kind, id_code: to.query.id_code }
+    })
   },
   { path : '/dasbuttons',
     name : 'dasbuttons',

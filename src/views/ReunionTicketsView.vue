@@ -12,7 +12,7 @@ import axios from 'axios'
 import { reunion_db } from '@/firebase'
 import { collection, getDoc, getDocs, doc, setDoc } from 'firebase/firestore'
 import { v4 as uuidv4 } from 'uuid'
-import { REUNION_FESTIVAL } from '@/config/festivalConfig'
+import { REUNION_FESTIVAL, withCardFee } from '@/config/festivalConfig'
 import {
   DEFAULT_SEASONAL_PROMOS,
   seasonalPromoFromData
@@ -141,6 +141,9 @@ const getDiscountSummary = () => {
 const getCheckoutFiatTotal = () => {
   const { subtotal, discount } = getDiscountSummary()
   let total = subtotal - discount
+  if (form.value.payment_type === 'stripe') {
+    return withCardFee(Number(total.toFixed(2)))
+  }
   if (form.value.payment_type === 'cash') {
     const { cashSurchargeWeekend, cashSurchargeDayPass } = REUNION_FESTIVAL.pricing
     const surcharge =
@@ -318,7 +321,7 @@ const validateReferralID = async (referral_id_code) => {
       })
 
       alert(
-        `This Festivall ID_CODE is valid!\n Thanks for supporting your friend ${docSnap.data().fullname} at Reunion ${new Date().getFullYear()}.`
+        `This Festivall ID_CODE is valid!\n Thanks for supporting your friend ${docSnap.data().fullname} at Reunion ${REUNION_FESTIVAL.year}.`
       )
       return
     }
@@ -687,7 +690,8 @@ const submitForm = async () => {
     }
 
     // 7. Check for user interactions (mouse/keyboard)
-    if (mouseMovements.value < 5 || keyboardInteractions.value < 10) {
+    const isLocalDev = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+    if (!isLocalDev && (mouseMovements.value < 5 || keyboardInteractions.value < 10)) {
       console.log('Suspicious: Low user interaction detected')
       alert('Please interact with the form naturally before submitting.')
       isSubmitting.value = false
@@ -737,6 +741,22 @@ const submitForm = async () => {
     calculateTotalPrice()
     calculateMealTickets()
     generatePaymentInstructions()
+
+    if (form.value.payment_type === 'stripe') {
+      // The server recomputes the card total from the saved order before creating the session.
+      await addOrder()
+      const checkout = await axios.post(
+        '/api/stripe/checkout',
+        { kind: 'ticket', id_code: form.value.id_code },
+        { headers: { 'Content-Type': 'application/json' } }
+      )
+      if (!checkout.data?.url) {
+        throw new Error('Stripe checkout did not return a URL.')
+      }
+      localStorage.setItem('lastTicketSubmission', Date.now().toString())
+      window.location.href = checkout.data.url
+      return
+    }
 
     // Write to database FIRST
     await addOrder()
@@ -1196,6 +1216,7 @@ onMounted(() => {
           >
             <option value="" disabled>Choose a payment method.</option>
             <option value="etransfer">E-transfer</option>
+            <option value="stripe">Credit / debit card (includes card processing fee)</option>
             <option value="bitcoin">Bitcoin (25% off)</option>
             <option value="cash">Cash at the door (+admin fee)</option>
           </select>
@@ -1210,6 +1231,9 @@ onMounted(() => {
               <a class="highlight" href="https://festivall.ca/bitcoinmeetup">Click here</a> to book
               a free workshop with us.
             </span>
+          </div>
+          <div v-else-if="form.payment_type === 'stripe'">
+            Total Card Price: ${{ form.total_price }} CAD (includes card processing fee)
           </div>
           <div v-else-if="form.payment_type === 'bitcoin'">
             Total Price: {{ form.total_price }} BTC

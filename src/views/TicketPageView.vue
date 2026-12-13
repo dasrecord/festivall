@@ -810,6 +810,7 @@
             >
               <option value="" disabled>Choose a payment method</option>
               <option value="etransfer">E-transfer</option>
+              <option value="stripe">Credit / debit card (includes card processing fee)</option>
               <option value="bitcoin">Bitcoin (25% off)</option>
               <option value="cash">Cash at the Food Station</option>
             </select>
@@ -1025,6 +1026,20 @@
 
     <img class="footer" :src="poster_footer" style="width: 100%" alt="Poster Footer" />
   </div>
+  <div v-else-if="pendingCardOrder" class="ticket-page">
+    <div class="ticket-header">
+      <img :src="festivall_emblem_black" style="height: 38px; width: auto" alt="Festivall Emblem" />
+      <div class="ticket-title">
+        <h1>Reunion Festival</h1>
+      </div>
+    </div>
+    <h3>Your ticket order is not paid yet.</h3>
+    <p>Your order is saved. Pay by card to activate your ticket.</p>
+    <button class="card-payment-button" :disabled="isResumingCard" @click="resumeCardPayment">
+      {{ isResumingCard ? 'Opening payment...' : 'Pay by card' }}
+    </button>
+    <p v-if="cardPaymentError" class="card-payment-error">{{ cardPaymentError }}</p>
+  </div>
   <div v-else>
     <p>Loading...</p>
   </div>
@@ -1082,7 +1097,7 @@ import OsIcon from '@/components/offseason/OsIcon.vue'
 import WaiverAcceptanceModal from '@/components/WaiverAcceptanceModal.vue'
 import { useLineupState } from '@/composables/useLineupState'
 import { useWaiverStatus } from '@/composables/useWaiverStatus'
-import { REUNION_FESTIVAL } from '@/config/festivalConfig.js'
+import { REUNION_FESTIVAL, withCardFee } from '@/config/festivalConfig.js'
 
 export default {
   name: 'TicketPageView',
@@ -1131,6 +1146,27 @@ export default {
     const { currentAct } = useLineupState()
     const order = ref(null)
     const orderUnsubscribe = ref(null)
+    const pendingCardOrder = ref(null)
+    const isResumingCard = ref(false)
+    const cardPaymentError = ref('')
+
+    const resumeCardPayment = async () => {
+      if (!pendingCardOrder.value) return
+      isResumingCard.value = true
+      cardPaymentError.value = ''
+      try {
+        const checkout = await axios.post(
+          '/api/stripe/checkout',
+          { kind: 'ticket', id_code: pendingCardOrder.value.id_code },
+          { headers: { 'Content-Type': 'application/json' } }
+        )
+        if (!checkout.data?.url) throw new Error('Stripe checkout did not return a URL.')
+        window.location.href = checkout.data.url
+      } catch (e) {
+        cardPaymentError.value = e.response?.data?.error || 'Could not open card payment. Please try again.'
+        isResumingCard.value = false
+      }
+    }
       // Holds the merged slots with up-to-date active status
       const mergedClaimedSlots = ref([])
     const qrCanvas = ref(null)
@@ -1202,6 +1238,8 @@ export default {
       const total = qty * mealAdHocPrice
       if (adHocMealForm.value.payment_type === 'bitcoin') {
         adHocMealForm.value.total_price = ((total * 0.75) / btcRate.value).toFixed(8)
+      } else if (adHocMealForm.value.payment_type === 'stripe') {
+        adHocMealForm.value.total_price = withCardFee(total)
       } else {
         adHocMealForm.value.total_price = total
       }
@@ -1235,6 +1273,21 @@ export default {
       try {
         isAdHocSubmitting.value = true
         calculateAdHocMealPrice()
+
+        if (payment_type === 'stripe') {
+          // The server computes the card total and writes the pending meal entry.
+          const checkout = await axios.post('/api/stripe/checkout', {
+            kind: 'meal',
+            id_code: order.value.id_code,
+            meal_quantity: Number(meal_quantity)
+          }, { headers: { 'Content-Type': 'application/json' } })
+          if (!checkout.data?.url) {
+            throw new Error('Stripe checkout did not return a URL.')
+          }
+          window.location.href = checkout.data.url
+          return
+        }
+
         const instructions = generateAdHocPaymentInstructions()
         const { total_price } = adHocMealForm.value
 
@@ -1458,6 +1511,13 @@ export default {
             // Check if participant has a valid ticket (either purchased or earned through contract)
             const hasValidOrder = p.order && p.order.paid === true
             const hasSignedContract = p.contract && p.contract.signed === true
+
+            // Unpaid card orders can resume checkout instead of being rejected
+            if (!hasValidOrder && !hasSignedContract && p.order?.payment_type === 'stripe') {
+              order.value = null
+              pendingCardOrder.value = { id_code: p.id_code }
+              return
+            }
 
             if (!hasValidOrder && !hasSignedContract) {
               alert(
@@ -1957,6 +2017,10 @@ export default {
       festivall_emblem_black,
       poster_footer,
       order,
+      pendingCardOrder,
+      isResumingCard,
+      cardPaymentError,
+      resumeCardPayment,
       isOffSeason,
       hasOneOffEventTicket,
       qrCanvas,
@@ -2044,6 +2108,27 @@ export default {
 </script>
 
 <style scoped>
+.card-payment-button {
+  margin-top: 1rem;
+  padding: 0.75rem 1.5rem;
+  background-color: var(--reunion-frog-green);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.card-payment-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.card-payment-error {
+  color: #b00020;
+  margin-top: 1rem;
+}
+
 * {
   font-family: 'Helvetica', sans-serif;
   /* border: 1px solid lime; */

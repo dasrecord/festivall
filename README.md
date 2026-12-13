@@ -306,3 +306,34 @@ stream. Set `startsAt` with the correct UTC offset, `durationMinutes`, `timeZone
 and downloadable calendar event use this schedule and the configured Twitch
 channel. The event includes display reminders one day and four hours before the
 start; calendar apps may handle imported reminders differently.
+
+### Stripe card payments (Reunion tickets and meals)
+
+Card checkout uses Stripe-hosted Checkout. The Cloud Functions in `functions/`
+recompute every amount from the saved order, so browser totals are never trusted.
+Card totals add the Stripe fee gross-up (`withCardFee`), which must match in
+`src/config/festivalConfig.js` and `functions/reunion-pricing.js`. Update both
+together if Stripe's rate changes.
+
+Set these before deploying the functions:
+
+- `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` (Firebase secrets, `firebase functions:secrets:set`).
+- `REUNION_PROJECT_ID`: the Reunion Firebase project ID, since participant data lives there.
+- `SITE_URL` (optional, defaults to `https://festivall.ca`), used for Checkout return URLs.
+- `REUNION_NOTIFICATIONS_ENABLED` (defaults to `false`). Set it to `true` in production only. While it's `false`, card payments still mark orders paid, but no Slack or email messages are sent. Those are logged instead, so test-mode payments stay quiet.
+
+Grant the functions service account access to the Reunion project (for example,
+the Cloud Datastore User role) so the functions can read and write participant
+orders.
+
+In the Stripe dashboard, add a webhook endpoint at `https://festivall.ca/api/stripe/webhook`
+for the `checkout.session.completed` event, and put its signing secret in `STRIPE_WEBHOOK_SECRET`.
+
+Test locally in Stripe test mode with the Stripe CLI:
+
+```sh
+stripe listen --forward-to localhost:5051/festivall-6969/us-central1/stripeWebhook
+```
+
+Use the printed `whsec_` value for `STRIPE_WEBHOOK_SECRET` in the local emulator.
+Test cards are listed in Stripe's documentation.
