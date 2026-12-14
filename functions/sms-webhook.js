@@ -12,6 +12,8 @@ const replies = {
 const supported = new Set([
   'sms:received',
   'sms:batch:received',
+  'mms:downloaded',
+  'mms:batch:downloaded',
   'sms:sent',
   'sms:delivered',
   'sms:failed',
@@ -19,6 +21,31 @@ const supported = new Set([
   'system:ping',
   'app:started'
 ])
+
+const STOP_ALONE = new Set(['cancel', 'end', 'quit', 'revoke', 'optout', 'opt out', 'remove', 'no more'])
+const STOP_LEAD = new Set(['stop', 'stopall', 'unsubscribe', 'unsub', 'optout'])
+const STOP_PHRASE =
+  /\b(unsubscribe|opt ?out|stop (texting|messaging|sending|contacting)|remove me|take me off|do not (text|contact)|dont (text|contact))\b/
+
+// Opting out errs on the side of honouring the request: any casing, #tags, punctuation and
+// short follow-ups ("Stop please!", "#STOP", "opt-out") count. Everyday words like "end" or
+// "cancel" only count when sent on their own.
+export function isStopRequest(message) {
+  if (typeof message !== 'string') return false
+  const words = message
+    .toLowerCase()
+    .replace(/[\u2019']/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+  if (!words) return false
+  const list = words.split(' ')
+  if (/#\s*(stop|stopall|unsubscribe|unsub|opt-?out)\b/i.test(message)) return true
+  return (
+    STOP_ALONE.has(words) ||
+    (STOP_LEAD.has(list[0]) && list.length <= 6) ||
+    STOP_PHRASE.test(words)
+  )
+}
 
 export function verifyWebhook(raw, timestamp, signature, key, clock = Date.now()) {
   if (
@@ -41,14 +68,24 @@ export function webhookEvents(body, deviceId) {
     if (!envelope || envelope.deviceId !== deviceId || !supported.has(envelope.event))
       throw new SmsError('Unrecognized gateway or event.')
     const type = envelope.event
-    const payloads = type === 'sms:batch:received' ? envelope.payload?.messages : [envelope.payload]
+    const batch = type === 'sms:batch:received' || type === 'mms:batch:downloaded'
+    const mms = type === 'mms:downloaded' || type === 'mms:batch:downloaded'
+    const payloads = batch ? envelope.payload?.messages : [envelope.payload]
     if (!Array.isArray(payloads) || !payloads.length || payloads.length > 500)
       throw new SmsError('Invalid event payload.')
     for (const payload of payloads) {
       if (!payload || typeof payload !== 'object') throw new SmsError('Invalid event payload.')
-      const incoming = type === 'sms:received' || type === 'sms:batch:received'
+      const incoming = type === 'sms:received' || batch || mms
       const eventType = incoming ? 'sms:received' : type
-      const messageId = incoming ? payload.messageId : payload.messageId || envelope.id
+      // MMS IDs are device-local row numbers, so namespace them away from SMS IDs.
+      const rawId = Number.isInteger(payload.messageId) ? String(payload.messageId) : payload.messageId
+      const messageId = !incoming
+        ? payload.messageId || envelope.id
+        : mms && typeof rawId === 'string' && rawId
+          ? `mms-${rawId}`
+          : mms
+            ? null
+            : payload.messageId
       if (typeof messageId !== 'string' || !messageId || messageId.length > 100)
         throw new SmsError('Event requires a bounded message/event ID.')
       const sender = incoming
@@ -59,18 +96,20 @@ export function webhookEvents(body, deviceId) {
             : ''
         : ''
       const phone = incoming ? normalizePhone(sender) : null
+      // An MMS text lives in `body` and is null for attachment-only messages.
+      const text = mms ? (payload.body ?? '') : payload.message
       if (
         incoming &&
         (!sender ||
           sender.length > 60 ||
-          typeof payload.message !== 'string' ||
-          payload.message.length > 10000 ||
+          typeof text !== 'string' ||
+          text.length > 10000 ||
           !Number.isFinite(Date.parse(payload.receivedAt)))
       )
         throw new SmsError('Invalid received SMS.')
-      const message = incoming ? payload.message : ''
+      const message = incoming ? text : ''
       const trimmed = message.trim().toUpperCase()
-      const keyword = /^(STOP|STOPALL|UNSUBSCRIBE|CANCEL|END|QUIT)[.!]?$/i.test(trimmed)
+      const keyword = isStopRequest(message)
         ? 'STOP'
         : Object.hasOwn(replies, trimmed)
           ? trimmed

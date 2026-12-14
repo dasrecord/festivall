@@ -17,7 +17,8 @@ import {
 } from './sms-keywords.js'
 
 const endpoint = 'https://us-central1-festivall-6969.cloudfunctions.net/reunionSmsWebhook'
-const maxBytes = 1024 * 1024
+// MMS downloads include base64 attachments, which are ignored but must be accepted.
+const maxBytes = 16 * 1024 * 1024
 
 export function verifiedEvents(raw, timestamp, signature, config) {
   if (!verifyWebhook(raw, timestamp, signature, config.signingKey))
@@ -85,7 +86,7 @@ export function createInboundServer(config, fetcher = fetch, respond = null) {
       let size = 0
       for await (const chunk of req) {
         size += chunk.length
-        if (size > maxBytes) throw new SmsError('Webhook exceeds 1 MiB.', 413)
+        if (size > maxBytes) throw new SmsError('Webhook exceeds 16 MiB.', 413)
         chunks.push(chunk)
       }
       const events = verifiedEvents(

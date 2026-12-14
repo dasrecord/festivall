@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHmac } from 'node:crypto'
 import { Buffer } from 'node:buffer'
-import { createSmsWebhookHandler, verifyWebhook, webhookEvents } from './sms-webhook.js'
+import { createSmsWebhookHandler, isStopRequest, verifyWebhook, webhookEvents } from './sms-webhook.js'
 
 const key = 'synthetic-key-used-only-for-tests-123456'
 const device = 'synthetic-device'
@@ -172,4 +172,41 @@ test('receiver persists only STOP messages and returns errors on failed persiste
     res
   )
   assert.equal(res.code, 500)
+})
+
+test('downloaded MMS texts are read from body, with namespaced IDs and STOP detection', () => {
+  const mms = (messages) => ({ event: 'mms:batch:downloaded', deviceId: 'device', payload: { messages } })
+  const base = { sender: '+13065550100', receivedAt: '2026-12-14T14:38:05.000-06:00', attachments: [] }
+  const [keyword, stop, imageOnly] = webhookEvents(
+    mms([
+      { ...base, messageId: 42, body: '#nextevent' },
+      { ...base, messageId: '43', body: 'Stop' },
+      { ...base, messageId: 44, body: null }
+    ]),
+    'device'
+  )
+  assert.equal(keyword.type, 'sms:received')
+  assert.equal(keyword.messageId, 'mms-42')
+  assert.equal(keyword.message, '#nextevent')
+  assert.equal(stop.keyword, 'STOP')
+  assert.equal(imageOnly.message, '')
+  assert.throws(
+    () => webhookEvents({ event: 'mms:downloaded', deviceId: 'device', payload: { ...base, body: 'x' } }, 'device'),
+    /message\/event ID/
+  )
+})
+
+test('STOP requests match any casing, #tags, punctuation and short follow-ups', () => {
+  for (const message of [
+    'STOP', 'stop', 'Stop.', '#stop', '#STOP', '# Stop', 'stop!!!', 'Stop please', 'STOP ALL',
+    'stop texting me', 'Please stop messaging me', 'unsubscribe', 'Unsub', '#unsubscribe',
+    'opt out', 'Opt-out', 'optout', 'remove me from this list', 'take me off your list',
+    "don't text me", 'END', 'cancel', 'Quit!', 'no more'
+  ])
+    assert.equal(isStopRequest(message), true, message)
+  for (const message of [
+    '#nextevent', 'see you at the end of the night', 'cant wait, dont stop the music',
+    'can I cancel my ticket?', 'what time does it end', 'non-stop fun', '#stopthevibes', ''
+  ])
+    assert.equal(isStopRequest(message), false, message)
 })
