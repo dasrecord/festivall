@@ -76,31 +76,46 @@ function resizeCanvas() {
   ctx?.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0)
 }
 
+let rings = []
+
 function spawnParticles(x, y) {
-  for (let i = 0; i < 48; i++) {
+  for (let i = 0; i < 160; i++) {
     const angle = Math.random() * Math.PI * 2
-    const speed = 2 + Math.random() * 6
+    const speed = 3 + Math.random() * 15
     particles.push({
       x,
       y,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
       life: 1,
-      size: 1 + Math.random() * 2.5,
+      decay: 0.012 + Math.random() * 0.018,
+      size: 0.8 + Math.random() * 3.5,
     })
   }
+  rings.push({ x, y, r: 0, life: 1 })
 }
 
 function drawParticles() {
   if (!ctx) return
   ctx.clearRect(0, 0, window.innerWidth, window.innerHeight)
   particles = particles.filter((p) => p.life > 0)
+  rings = rings.filter((g) => g.life > 0)
+  for (const g of rings) {
+    g.r += 14
+    g.life -= 0.035
+    ctx.globalAlpha = Math.max(g.life, 0) * 0.8
+    ctx.strokeStyle = '#fff'
+    ctx.lineWidth = 2 + g.life * 4
+    ctx.beginPath()
+    ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2)
+    ctx.stroke()
+  }
   for (const p of particles) {
     p.x += p.vx
     p.y += p.vy
-    p.vx *= 0.97
-    p.vy = p.vy * 0.97 + 0.05
-    p.life -= 0.02
+    p.vx *= 0.955
+    p.vy = p.vy * 0.955 + 0.09
+    p.life -= p.decay
     ctx.globalAlpha = Math.max(p.life, 0)
     ctx.fillStyle = '#fff'
     ctx.beginPath()
@@ -108,7 +123,21 @@ function drawParticles() {
     ctx.fill()
   }
   ctx.globalAlpha = 1
-  raf = particles.length ? requestAnimationFrame(drawParticles) : 0
+  raf = particles.length || rings.length ? requestAnimationFrame(drawParticles) : 0
+}
+
+function shakeStage(el) {
+  el.animate(
+    [
+      { transform: 'translate(0, 0)' },
+      { transform: 'translate(-9px, 5px)' },
+      { transform: 'translate(8px, -6px)' },
+      { transform: 'translate(-6px, -3px)' },
+      { transform: 'translate(4px, 4px)' },
+      { transform: 'translate(0, 0)' },
+    ],
+    { duration: 420, easing: 'ease-out' },
+  )
 }
 
 function explodeTitle(x, y) {
@@ -118,17 +147,18 @@ function explodeTitle(x, y) {
     const dx = r.left + r.width / 2 - x
     const dy = r.top + r.height / 2 - y
     const dist = Math.hypot(dx, dy) || 1
-    const push = 180 / Math.max(dist / 100, 1)
-    const tx = (dx / dist) * push + (Math.random() - 0.5) * 40
-    const ty = (dy / dist) * push + (Math.random() - 0.5) * 40
-    const rot = (Math.random() - 0.5) * 60
+    const push = 420 / Math.max(dist / 100, 1)
+    const tx = (dx / dist) * push + (Math.random() - 0.5) * 80
+    const ty = (dy / dist) * push + (Math.random() - 0.5) * 80
+    const rot = (Math.random() - 0.5) * 140
     el.animate(
       [
-        { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 },
-        { transform: `translate(${tx}px, ${ty}px) rotate(${rot}deg)`, opacity: 0.15, offset: 0.4 },
-        { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 },
+        { transform: 'translate(0, 0) rotate(0deg) scale(1)', opacity: 1 },
+        { transform: `translate(${tx}px, ${ty}px) rotate(${rot}deg) scale(1.3)`, opacity: 0.1, offset: 0.35 },
+        { transform: `translate(${tx * 0.2}px, ${ty * 0.2}px) rotate(${rot * 0.2}deg) scale(0.9)`, opacity: 0.8, offset: 0.7 },
+        { transform: 'translate(0, 0) rotate(0deg) scale(1)', opacity: 1 },
       ],
-      { duration: 1600, easing: 'cubic-bezier(.2,.7,.2,1)' },
+      { duration: 1900, easing: 'cubic-bezier(.2,.7,.2,1)' },
     )
   })
 }
@@ -137,6 +167,7 @@ function onTap(e) {
   if (reduceMotion) return
   spawnParticles(e.clientX, e.clientY)
   explodeTitle(e.clientX, e.clientY)
+  shakeStage(e.currentTarget)
   if (!raf) raf = requestAnimationFrame(drawParticles)
 }
 
