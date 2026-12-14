@@ -1,6 +1,8 @@
 <template>
   <main class="bash">
+    <div class="frame" aria-hidden="true"></div>
     <section class="hero">
+      <p class="wordmark">FESTIVALL</p>
       <p class="kicker">{{ THE_BASH.tagline }}</p>
       <h1 class="title">{{ THE_BASH.name }}</h1>
       <p class="meta">{{ THE_BASH.date }}</p>
@@ -43,13 +45,29 @@ import { THE_BASH } from '@/config/theBashConfig.js'
 
 .bash {
   min-height: 100vh;
-  background: #000;
+  background: linear-gradient(to top, #000 0%, #0d0d0d 30%, #4a4a4a 62%, #bdbdbd 85%, #e6e6e6 100%);
   color: #fff;
   font-family: 'Quasimoda Light', 'Helvetica Neue', Arial, sans-serif;
   padding: clamp(1.5rem, 5vw, 4rem);
   display: flex;
   flex-direction: column;
   gap: clamp(3rem, 8vw, 6rem);
+  position: relative;
+}
+
+.frame {
+  position: fixed;
+  inset: 12% 12% 10% 12%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+
+.wordmark {
+  margin: 0 0 1rem;
+  font-size: clamp(0.9rem, 2.4vw, 1.4rem);
+  letter-spacing: 0.6em;
+  mix-blend-mode: difference;
 }
 
 .hero {
