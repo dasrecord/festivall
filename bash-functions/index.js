@@ -28,6 +28,7 @@ const stripeSecretKey = defineSecret('STRIPE_SECRET_KEY')
 const stripeWebhookSecret = defineSecret('STRIPE_WEBHOOK_SECRET')
 const reunionLookupSecret = defineSecret('REUNION_LOOKUP_SECRET')
 const bashEmailEnabled = defineBoolean('BASH_EMAIL_ENABLED', { default: false })
+const artistCommissionCad = defineString('ARTIST_COMMISSION_CAD', { default: '3' })
 
 const allowedOrigins = ['https://festivall.ca', 'http://localhost:5173']
 
@@ -54,6 +55,11 @@ const bashDb = () => getFirestore(app)
 const store = createBashStore({ getDb: bashDb })
 const artistRepo = createArtistRepo({ getDb: bashDb })
 const reunionCodeTaken = createReunionCodeTaken({ isReunionCode })
+const commissionCad = () => {
+  const value = Number(artistCommissionCad.value())
+  if (!Number.isFinite(value) || value < 0) throw new Error('ARTIST_COMMISSION_CAD must be a non-negative number')
+  return value
+}
 const artistHandlers = () =>
   createArtistHandlers({
     repo: artistRepo,
@@ -61,6 +67,7 @@ const artistHandlers = () =>
     siteUrl: siteUrl.value(),
     isAdmin: isAdminRequest,
     sendOffer: (offer) => bashEmailer.offer(offer),
+    commissionPerTicketCad: commissionCad(),
     logError,
   })
 const ticketHandlers = () => createTicketHandler({ getTicket: (id) => store.getTicket(id) })

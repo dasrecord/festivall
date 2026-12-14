@@ -94,6 +94,9 @@ test('commission is $3 per DJ ticket; base is paid only after performing', () =>
   assert.equal(b.commissionCad, 3)
   assert.equal(b.basePayoutCad, 0)
   assert.equal(b.payoutCad, 3)
+
+  const custom = computePayouts({ artists, orders, commissionPerTicketCad: 2.5 })
+  assert.equal(custom.artists.find((row) => row.code === 'aaaaa').commissionCad, 7.5)
 })
 
 test('no ticket sales pays nothing until the DJ performs', () => {

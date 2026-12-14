@@ -51,7 +51,7 @@ export function computePayouts({
   }
 }
 
-const offerView = (code, artist) => ({
+const offerView = (code, artist, commissionPerTicketCad) => ({
   code,
   role: artist.role ?? 'dj',
   crewRole: artist.crewRole ?? '',
@@ -59,12 +59,22 @@ const offerView = (code, artist) => ({
   actName: artist.actName ?? '',
   status: artist.status,
   basePayoutCad: artist.basePayoutCad ?? ARTIST_TERMS.basePayoutCad,
-  commissionPerTicketCad: ARTIST_TERMS.commissionPerTicketCad,
+  commissionPerTicketCad,
   buyerDiscountCad: ARTIST_TERMS.buyerDiscountCad,
 })
 
 
-export function createArtistHandlers({ repo, makeCode = () => createArtistCode(), reunionCodeTaken, siteUrl, isAdmin, sendOffer, now = () => new Date(), logError }) {
+export function createArtistHandlers({
+  repo,
+  makeCode = () => createArtistCode(),
+  reunionCodeTaken,
+  siteUrl,
+  isAdmin,
+  sendOffer,
+  now = () => new Date(),
+  logError,
+  commissionPerTicketCad = ARTIST_TERMS.commissionPerTicketCad,
+}) {
   const fail = (res, status, error) => res.status(status).json({ error })
   const safeEmail = (value) => (typeof value === 'string' ? value.trim().toLowerCase() : '')
   const promoUrl = (code) => `${siteUrl}/bash/tickets?code=${code}`
@@ -148,7 +158,7 @@ export function createArtistHandlers({ repo, makeCode = () => createArtistCode()
       const artist = await loadForEmail(code, safeEmail(req.body?.email))
       if (!artist) return fail(res, 404, offerNotFound)
       return res.status(200).json({
-        ...offerView(code, artist),
+        ...offerView(code, artist, commissionPerTicketCad),
         promoUrl: artist.status === 'signed' ? promoUrl(code) : null,
       })
     },
@@ -172,7 +182,7 @@ export function createArtistHandlers({ repo, makeCode = () => createArtistCode()
         })
         if (result.status === 'not_found') return fail(res, 404, offerNotFound)
         return res.status(200).json({
-          ...offerView(code, { ...artist, status: 'signed' }),
+          ...offerView(code, { ...artist, status: 'signed' }, commissionPerTicketCad),
           promoUrl: promoUrl(code),
           passOrderId: result.passOrderId,
         })
@@ -204,7 +214,7 @@ export function createArtistHandlers({ repo, makeCode = () => createArtistCode()
       if (!(await requireAdmin(req, res))) return
       try {
         const [artists, orders] = await Promise.all([repo.listArtists(), repo.listPaidTicketOrders()])
-        return res.status(200).json(computePayouts({ artists, orders }))
+        return res.status(200).json(computePayouts({ artists, orders, commissionPerTicketCad }))
       } catch (error) {
         logError(error)
         return fail(res, 500, 'Could not build the payout report.')
