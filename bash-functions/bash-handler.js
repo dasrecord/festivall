@@ -1,0 +1,108 @@
+import { BASH_CAPACITY, BASH_PRICE_LADDER, bashTicketTotal } from './bash-pricing.js'
+
+const idCodePattern = /^[a-z0-9]{5}$/
+// Stripe sessions expire after 30 minutes at minimum; the reservation outlasts the session.
+const SESSION_MINUTES = 31
+
+export function createBashCheckoutHandler({ store, findReunionCode, createSession, getSiteUrl, now = () => new Date(), logError }) {
+  return async (req, res) => {
+    res.set('Cache-Control', 'no-store')
+    const fail = (status, error) => res.status(status).json({ error })
+
+    if (req.method !== 'POST') return fail(405, 'Method not allowed')
+
+    const rawCode = req.body?.id_code
+    let idCode = null
+    if (rawCode !== undefined && rawCode !== null && rawCode !== '') {
+      if (typeof rawCode !== 'string' || !idCodePattern.test(rawCode.trim().toLowerCase())) {
+        return fail(400, 'That ID code does not look right. Codes are 5 letters or numbers.')
+      }
+      idCode = rawCode.trim().toLowerCase()
+    }
+
+    try {
+      const reunionDiscount = idCode ? Boolean(await findReunionCode(idCode)) : false
+      if (idCode && !reunionDiscount) return fail(400, 'That ID code was not found for Reunion 2026.')
+
+      const current = now()
+      const reservation = await store.reserveTicket({
+        now: current,
+        capacity: BASH_CAPACITY,
+        ladder: BASH_PRICE_LADDER,
+        reunionIdCode: idCode,
+        pricingFor: (tier) => bashTicketTotal({ tier, reunionDiscount })
+      })
+
+      if (reservation.status === 'sold_out') return fail(409, 'The Bash is sold out.')
+      if (reservation.status === 'code_used') return fail(409, 'That Reunion ID code has already been used for a discount ticket.')
+
+      const siteUrl = getSiteUrl()
+      try {
+        const session = await createSession({
+          mode: 'payment',
+          line_items: [
+            {
+              quantity: 1,
+              price_data: {
+                currency: 'cad',
+                unit_amount: Math.round(reservation.chargeCad * 100),
+                product_data: { name: `The Bash 2027 — ${reservation.tierLabel}${reunionDiscount ? ' (Reunion 2026 discount)' : ''}` }
+              }
+            }
+          ],
+          client_reference_id: reservation.orderId,
+          metadata: { kind: 'bash_ticket', order_id: reservation.orderId },
+          billing_address_collection: 'required',
+          expires_at: Math.floor(current.getTime() / 1000) + SESSION_MINUTES * 60,
+          success_url: `${siteUrl}/bash/success?session_id={CHECKOUT_SESSION_ID}`,
+          cancel_url: `${siteUrl}/bash/tickets?cancelled=1`
+        })
+        await store.attachSession(reservation.orderId, session.id)
+        return res.status(200).json({ url: session.url })
+      } catch (error) {
+        await store.releaseOrder(reservation.orderId)
+        throw error
+      }
+    } catch (error) {
+      logError(error)
+      return fail(502, 'Could not start checkout. Please try again.')
+    }
+  }
+}
+
+export function createBashWebhookHandler({ constructEvent, store, logError }) {
+  return async (req, res) => {
+    res.set('Cache-Control', 'no-store')
+    if (req.method !== 'POST') return res.status(405).send('Method not allowed')
+
+    let event
+    try {
+      event = constructEvent(req.rawBody, req.get('stripe-signature'))
+    } catch (error) {
+      logError(error)
+      return res.status(400).send('Invalid signature')
+    }
+
+    if (event.type !== 'checkout.session.completed') return res.status(200).json({ received: true })
+
+    const session = event.data.object
+    if (session.metadata?.kind !== 'bash_ticket') return res.status(200).json({ received: true })
+    if (session.payment_status !== 'paid') return res.status(200).json({ received: true })
+
+    try {
+      const result = await store.markPaid(session.metadata.order_id, {
+        sessionId: session.id,
+        amountTotalCents: session.amount_total,
+        email: session.customer_details?.email ?? null
+      })
+      if (result.status === 'amount_mismatch' || result.status === 'not_found') {
+        logError(new Error(`Bash ticket ${session.id} needs review: ${result.status}`))
+      }
+      return res.status(200).json({ received: true })
+    } catch (error) {
+      logError(error)
+      // Non-2xx makes Stripe retry; markPaid is idempotent on the session id.
+      return res.status(500).json({ error: 'Processing failed' })
+    }
+  }
+}
