@@ -48,16 +48,17 @@ import { THE_BASH } from '@/config/theBashConfig.js'
   background: linear-gradient(to top, #000 0%, #0d0d0d 30%, #4a4a4a 62%, #bdbdbd 85%, #e6e6e6 100%);
   color: #fff;
   font-family: 'Quasimoda Light', 'Helvetica Neue', Arial, sans-serif;
-  padding: clamp(1.5rem, 5vw, 4rem);
+  padding: clamp(4.5rem, 12vw, 8rem) clamp(2.5rem, 9vw, 7rem);
   display: flex;
   flex-direction: column;
   gap: clamp(3rem, 8vw, 6rem);
   position: relative;
 }
 
+/* Hairline sits in the outer margin like a frame; content stays inside the mat. */
 .frame {
-  position: fixed;
-  inset: 12% 12% 10% 12%;
+  position: absolute;
+  inset: clamp(1rem, 2.5vw, 1.75rem);
   border: 1px solid rgba(255, 255, 255, 0.35);
   mix-blend-mode: difference;
   pointer-events: none;
