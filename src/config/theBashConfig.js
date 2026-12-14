@@ -71,12 +71,6 @@ export const THE_BASH = {
     transferable: true,
   },
 
-  lineup: {
-    maxArtists: 6,         // room to add a last-minute act
-    // Names are the initial lineup; they are not yet linked to Firestore participants.
-    artists: ['JustAmber', 'DJ Kade', 'Kris Jones', 'Snakeman', 'Das Record'],
-  },
-
   // Livestream is undecided; off until resources and time allow.
   livestream: false,
 

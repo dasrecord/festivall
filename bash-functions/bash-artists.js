@@ -64,6 +64,15 @@ const offerView = (code, artist, commissionPerTicketCad) => ({
 })
 
 
+// Public lineup: signed DJs only, shown by stage name. Crew and every other field stay private.
+export function publicLineup(artists) {
+  return artists
+    .filter((artist) => artist.status === 'signed' && (artist.role ?? 'dj') !== 'crew')
+    .map((artist) => (artist.actName || artist.name || '').trim())
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b))
+}
+
 export function createArtistHandlers({
   repo,
   makeCode = () => createArtistCode(),
@@ -206,6 +215,16 @@ export function createArtistHandlers({
       } catch (error) {
         logError(error)
         return fail(res, 500, 'Could not update the DJ.')
+      }
+    },
+
+    async lineup(req, res) {
+      if (req.method !== 'GET') return fail(res, 405, 'Method not allowed')
+      try {
+        return res.status(200).json({ artists: publicLineup(await repo.listArtists()) })
+      } catch (error) {
+        logError(error)
+        return fail(res, 500, 'Could not load the lineup.')
       }
     },
 

@@ -156,6 +156,11 @@ export const bashArtistPayouts = onRequest(
   (req, res) => artistHandlers().payouts(req, res)
 )
 
+export const bashLineup = onRequest(
+  { region: 'us-central1', invoker: 'public', cors: allowedOrigins },
+  (req, res) => artistHandlers().lineup(req, res)
+)
+
 export const bashTicket = onRequest(
   { region: 'us-central1', invoker: 'public', cors: allowedOrigins },
   (req, res) => ticketHandlers().ticket(req, res)

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { computePayouts, createArtistCode, createArtistHandlers } from './bash-artists.js'
+import { computePayouts, createArtistCode, createArtistHandlers, publicLineup } from './bash-artists.js'
 
 function fakeRes() {
   return {
@@ -262,6 +262,29 @@ test('crew invites need a role label and a sensible base fee', async () => {
   const tooHigh = fakeRes()
   await handlers.invite(req({ role: 'crew', crewRole: 'Front gate', name: 'Nandan', email: 'nandan@example.com', basePayoutCad: 5000 }), tooHigh)
   assert.equal(tooHigh.statusCode, 400)
+})
+
+test('public lineup lists only signed DJs by stage name, sorted', () => {
+  const artists = [
+    { code: 'aaaaa', name: 'Legal Name B', actName: 'Zed', status: 'signed', role: 'dj' },
+    { code: 'bbbbb', name: 'Legal Name A', actName: '', status: 'signed' },
+    { code: 'ccccc', name: 'Pending DJ', actName: 'Pending', status: 'invited', role: 'dj' },
+    { code: 'ddddd', name: 'Nandan', status: 'signed', role: 'crew' }
+  ]
+  assert.deepEqual(publicLineup(artists), ['Legal Name A', 'Zed'])
+})
+
+test('lineup endpoint is GET-only and never returns private fields', async () => {
+  const repo = fakeRepo({
+    aaaaa: { name: 'DJ', actName: 'Stage', email: 'dj@example.com', status: 'signed', role: 'dj', payouts: [], signature: 'Sig' }
+  })
+  const handlers = createArtistHandlers(deps(repo))
+  const post = fakeRes()
+  await handlers.lineup(req({}), post)
+  assert.equal(post.statusCode, 405)
+  const res = fakeRes()
+  await handlers.lineup({ method: 'GET', get: () => undefined }, res)
+  assert.deepEqual(res.body, { artists: ['Stage'] })
 })
 
 test('DJ invites default to the standard base fee and role', async () => {

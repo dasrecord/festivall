@@ -25,9 +25,10 @@
 
     <section class="block">
       <p class="label">Lineup</p>
-      <ul class="lineup">
-        <li v-for="name in THE_BASH.lineup.artists" :key="name">{{ name }}</li>
+      <ul v-if="lineup.length" class="lineup">
+        <li v-for="name in lineup" :key="name">{{ name }}</li>
       </ul>
+      <p v-else class="value">{{ lineupLoading ? '' : 'Lineup announced soon.' }}</p>
     </section>
 
     <footer class="footer">
@@ -44,6 +45,24 @@ import the_bash_emblem_white from '@/assets/images/the_bash_emblem_white.png'
 
 const titleEl = ref(null)
 const canvasEl = ref(null)
+const lineup = ref([])
+const lineupLoading = ref(true)
+
+// Only signed artists appear; a failed request shows the same empty state rather than unsigned names.
+async function loadLineup() {
+  try {
+    const res = await fetch('https://us-central1-thebashfestivall.cloudfunctions.net/bashLineup')
+    if (!res.ok) throw new Error(`Lineup request failed: ${res.status}`)
+    const data = await res.json()
+    lineup.value = Array.isArray(data.artists) ? data.artists : []
+  } catch {
+    lineup.value = []
+  } finally {
+    lineupLoading.value = false
+  }
+}
+onMounted(loadLineup)
+
 const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 let ctx = null
