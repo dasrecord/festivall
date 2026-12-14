@@ -34,8 +34,15 @@
             <span>Email</span>
             <input v-model="form.email" type="email" required />
           </label>
+          <label class="field field-check">
+            <input v-model="form.sendOffer" type="checkbox" />
+            <span>Email the offer to them now</span>
+          </label>
           <button type="submit" :disabled="busy">Create invite</button>
-          <p v-if="inviteUrl" class="ok">Offer link: <a :href="inviteUrl">{{ inviteUrl }}</a></p>
+          <p v-if="inviteUrl" class="ok">Offer link: <a :href="inviteUrl">{{ inviteUrl }}</a>
+            <span v-if="inviteEmailed"> · emailed</span>
+            <span v-else-if="inviteRequestedEmail"> · email not sent, copy the link</span>
+          </p>
         </form>
 
         <h2>Payouts</h2>
@@ -86,8 +93,10 @@ import { festivall_auth } from '@/firebase'
 
 const FUNCTIONS = 'https://us-central1-thebashfestivall.cloudfunctions.net'
 
-const form = reactive({ role: 'dj', crewRole: '', basePayoutCad: '', name: '', actName: '', email: '' })
+const form = reactive({ role: 'dj', crewRole: '', basePayoutCad: '', name: '', actName: '', email: '', sendOffer: true })
 const inviteUrl = ref('')
+const inviteEmailed = ref(false)
+const inviteRequestedEmail = ref(false)
 const report = ref(null)
 const busy = ref(false)
 const error = ref('')
@@ -121,14 +130,16 @@ async function invite() {
   error.value = ''
   busy.value = true
   try {
-    const body = { name: form.name, actName: form.actName, email: form.email, role: form.role }
+    const body = { name: form.name, actName: form.actName, email: form.email, role: form.role, sendOffer: form.sendOffer }
     if (form.role === 'crew') {
       body.crewRole = form.crewRole
       body.basePayoutCad = Number(form.basePayoutCad)
     }
     const data = await call('bashArtistInvite', { method: 'POST', body })
     inviteUrl.value = data.offerUrl
-    Object.assign(form, { role: 'dj', crewRole: '', basePayoutCad: '', name: '', actName: '', email: '' })
+    inviteEmailed.value = data.emailSent === true
+    inviteRequestedEmail.value = form.sendOffer
+    Object.assign(form, { role: 'dj', crewRole: '', basePayoutCad: '', name: '', actName: '', email: '', sendOffer: true })
   } catch (e) {
     error.value = e.message
   } finally {

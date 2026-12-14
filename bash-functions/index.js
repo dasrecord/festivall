@@ -2,10 +2,11 @@ import Stripe from 'stripe'
 import { initializeApp } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 import { getFirestore } from 'firebase-admin/firestore'
-import { defineSecret, defineString } from 'firebase-functions/params'
+import { defineBoolean, defineSecret, defineString } from 'firebase-functions/params'
 import { onRequest } from 'firebase-functions/v2/https'
 import { createBashCheckoutHandler, createBashWebhookHandler } from './bash-handler.js'
 import { createArtistHandlers } from './bash-artists.js'
+import { createBashEmailer } from './bash-email.js'
 import { createTicketHandler } from './bash-ticket.js'
 import { createArtistRepo, createBashStore, createPromoLookup, createReunionCodeTaken } from './bash-store.js'
 import { createReunionCodeLookup } from './bash-reunion-lookup.js'
@@ -26,6 +27,7 @@ const siteUrl = defineString('SITE_URL', { default: 'https://festivall.ca' })
 const stripeSecretKey = defineSecret('STRIPE_SECRET_KEY')
 const stripeWebhookSecret = defineSecret('STRIPE_WEBHOOK_SECRET')
 const reunionLookupSecret = defineSecret('REUNION_LOOKUP_SECRET')
+const bashEmailEnabled = defineBoolean('BASH_EMAIL_ENABLED', { default: false })
 
 const allowedOrigins = ['https://festivall.ca', 'http://localhost:5173']
 
@@ -58,9 +60,27 @@ const artistHandlers = () =>
     reunionCodeTaken,
     siteUrl: siteUrl.value(),
     isAdmin: isAdminRequest,
+    sendOffer: (offer) => bashEmailer.offer(offer),
     logError,
   })
 const ticketHandlers = () => createTicketHandler({ getTicket: (id) => store.getTicket(id) })
+
+// Mirrors functions/relay.js: sends to the Vercel relay, skipped unless BASH_EMAIL_ENABLED is true.
+const RELAY_BASE = 'https://relayproxy.vercel.app'
+const postRelay = async (path, body) => {
+  if (!bashEmailEnabled.value()) {
+    console.log(`Bash email disabled; skipped relay ${path}`)
+    return false
+  }
+  const response = await fetch(`${RELAY_BASE}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  if (!response.ok) throw new Error(`Relay ${path} responded ${response.status}`)
+  return true
+}
+const bashEmailer = createBashEmailer({ postRelay })
 
 async function isAdminRequest(req) {
   const header = req.get('authorization') || ''
@@ -90,6 +110,16 @@ export const bashWebhook = onRequest(
   createBashWebhookHandler({
     constructEvent: (body, signature) => stripe().webhooks.constructEvent(body, signature, stripeWebhookSecret.value()),
     store,
+    onPaid: async ({ orderId, email, name }) => {
+      if (!email) return
+      const ticket = await store.getTicket(orderId)
+      await bashEmailer.ticket({
+        name: name || 'there',
+        email,
+        tierLabel: ticket?.tierLabel ?? 'ticket',
+        ticketUrl: `${siteUrl.value()}/bash/ticket/${orderId}`,
+      })
+    },
     logError
   })
 )

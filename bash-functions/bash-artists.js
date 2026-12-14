@@ -64,7 +64,7 @@ const offerView = (code, artist) => ({
 })
 
 
-export function createArtistHandlers({ repo, makeCode = () => createArtistCode(), reunionCodeTaken, siteUrl, isAdmin, now = () => new Date(), logError }) {
+export function createArtistHandlers({ repo, makeCode = () => createArtistCode(), reunionCodeTaken, siteUrl, isAdmin, sendOffer, now = () => new Date(), logError }) {
   const fail = (res, status, error) => res.status(status).json({ error })
   const safeEmail = (value) => (typeof value === 'string' ? value.trim().toLowerCase() : '')
   const promoUrl = (code) => `${siteUrl}/bash/tickets?code=${code}`
@@ -120,7 +120,19 @@ export function createArtistHandlers({ repo, makeCode = () => createArtistCode()
             createdAt: now(),
           })
           if (created) {
-            return res.status(200).json({ code, offerUrl: `${siteUrl}/bash/artist/${code}` })
+            const offerUrl = `${siteUrl}/bash/artist/${code}`
+            // Email is optional and best-effort: the invite already exists, so the admin still gets the link.
+            let emailSent = false
+            if (req.body?.sendOffer === true && sendOffer) {
+              try {
+                const roleLabel = role === 'crew' ? crewRole : 'DJ'
+                const sent = await sendOffer({ name, email, roleLabel, offerUrl })
+                emailSent = sent !== false
+              } catch (error) {
+                logError(error)
+              }
+            }
+            return res.status(200).json({ code, offerUrl, emailSent })
           }
         }
         return fail(res, 503, 'Could not generate a unique code. Try again.')

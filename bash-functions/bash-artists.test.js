@@ -109,6 +109,55 @@ test('no ticket sales pays nothing until the DJ performs', () => {
   assert.equal(performed.artists[0].payoutCad, 50)
 })
 
+test('invite emails the offer only when the admin opts in', async () => {
+  const sent = []
+  const codes = ['aaaaa', 'bbbbb']
+  const handlers = createArtistHandlers(deps(fakeRepo(), {
+    isAdmin: async () => true,
+    makeCode: () => codes.shift(),
+    sendOffer: async (offer) => sent.push(offer),
+  }))
+  const optedOut = fakeRes()
+  await handlers.invite(req({ name: 'DJ', email: 'dj@example.com', sendOffer: false }), optedOut)
+  assert.equal(optedOut.body.emailSent, false)
+  assert.equal(sent.length, 0)
+
+  const optedIn = fakeRes()
+  await handlers.invite(req({ name: 'DJ2', email: 'dj2@example.com', sendOffer: true }), optedIn)
+  assert.equal(optedIn.statusCode, 200)
+  assert.equal(optedIn.body.emailSent, true)
+  assert.equal(sent[0].email, 'dj2@example.com')
+  assert.equal(sent[0].offerUrl, `https://festivall.ca/bash/artist/${optedIn.body.code}`)
+})
+
+test('reports no email when the relay is disabled', async () => {
+  const handlers = createArtistHandlers(deps(fakeRepo(), {
+    isAdmin: async () => true,
+    sendOffer: async () => false,
+  }))
+  const res = fakeRes()
+  await handlers.invite(req({ name: 'DJ', email: 'dj@example.com', sendOffer: true }), res)
+  assert.equal(res.statusCode, 200)
+  assert.equal(res.body.emailSent, false)
+})
+
+test('a failed offer email still creates the invite and returns the link', async () => {
+  const repo = fakeRepo()
+  const errors = []
+  const handlers = createArtistHandlers(deps(repo, {
+    isAdmin: async () => true,
+    sendOffer: async () => { throw new Error('relay down') },
+    logError: (error) => errors.push(error.message),
+  }))
+  const res = fakeRes()
+  await handlers.invite(req({ name: 'DJ', email: 'dj@example.com', sendOffer: true }), res)
+  assert.equal(res.statusCode, 200)
+  assert.equal(res.body.emailSent, false)
+  assert.equal(res.body.offerUrl, 'https://festivall.ca/bash/artist/abcde')
+  assert.equal(repo.rows.has('abcde'), true)
+  assert.deepEqual(errors, ['relay down'])
+})
+
 test('offer reveals nothing when the email does not match the invite', async () => {
   const repo = fakeRepo({ abcde: { name: 'DJ', email: 'dj@example.com', status: 'invited' } })
   const handlers = createArtistHandlers(deps(repo))

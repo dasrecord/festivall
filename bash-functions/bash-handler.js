@@ -78,7 +78,7 @@ export function createBashCheckoutHandler({ store, findPromoCode, createSession,
   }
 }
 
-export function createBashWebhookHandler({ constructEvent, store, logError }) {
+export function createBashWebhookHandler({ constructEvent, store, onPaid, logError }) {
   return async (req, res) => {
     res.set('Cache-Control', 'no-store')
     if (req.method !== 'POST') return res.status(405).send('Method not allowed')
@@ -105,6 +105,18 @@ export function createBashWebhookHandler({ constructEvent, store, logError }) {
       })
       if (result.status === 'amount_mismatch' || result.status === 'not_found') {
         logError(new Error(`Bash ticket ${session.id} needs review: ${result.status}`))
+      }
+      if (result.status === 'paid' && onPaid) {
+        // Runs once per order (markPaid is a transaction). A failed email must not make Stripe retry, which would now return 'duplicate'.
+        try {
+          await onPaid({
+            orderId: session.metadata.order_id,
+            email: session.customer_details?.email ?? null,
+            name: session.customer_details?.name ?? '',
+          })
+        } catch (error) {
+          logError(error)
+        }
       }
       return res.status(200).json({ received: true })
     } catch (error) {

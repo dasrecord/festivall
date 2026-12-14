@@ -165,6 +165,65 @@ test('marks a paid Bash ticket and acknowledges Stripe', async () => {
   assert.deepEqual(seen, [{ orderId: 'order-1', sessionId: 'cs_test_1', amountTotalCents: 2091, email: 'buyer@example.com' }])
 })
 
+test('calls onPaid once with the buyer details after the ticket is marked paid', async () => {
+  const paid = []
+  const handler = createBashWebhookHandler({
+    constructEvent: () => ({
+      type: 'checkout.session.completed',
+      data: {
+        object: {
+          id: 'cs_test_2',
+          payment_status: 'paid',
+          amount_total: 2091,
+          metadata: { kind: 'bash_ticket', order_id: 'order-2' },
+          customer_details: { email: 'buyer@example.com', name: 'Buyer' }
+        }
+      }
+    }),
+    store: { markPaid: async () => ({ status: 'paid' }) },
+    onPaid: async (details) => paid.push(details),
+    logError: () => {}
+  })
+  const res = fakeRes()
+  await handler(webhookRequest({}), res)
+  assert.equal(res.statusCode, 200)
+  assert.deepEqual(paid, [{ orderId: 'order-2', email: 'buyer@example.com', name: 'Buyer' }])
+})
+
+test('does not call onPaid for duplicate webhook deliveries', async () => {
+  let called = false
+  const handler = createBashWebhookHandler({
+    constructEvent: () => ({
+      type: 'checkout.session.completed',
+      data: { object: { id: 'cs_test_3', payment_status: 'paid', amount_total: 2091, metadata: { kind: 'bash_ticket', order_id: 'order-3' } } }
+    }),
+    store: { markPaid: async () => ({ status: 'duplicate' }) },
+    onPaid: async () => { called = true },
+    logError: () => {}
+  })
+  const res = fakeRes()
+  await handler(webhookRequest({}), res)
+  assert.equal(res.statusCode, 200)
+  assert.equal(called, false)
+})
+
+test('still acknowledges Stripe when the ticket email fails, so the webhook is not retried', async () => {
+  const errors = []
+  const handler = createBashWebhookHandler({
+    constructEvent: () => ({
+      type: 'checkout.session.completed',
+      data: { object: { id: 'cs_test_4', payment_status: 'paid', amount_total: 2091, metadata: { kind: 'bash_ticket', order_id: 'order-4' } } }
+    }),
+    store: { markPaid: async () => ({ status: 'paid' }) },
+    onPaid: async () => { throw new Error('relay down') },
+    logError: (error) => errors.push(error.message)
+  })
+  const res = fakeRes()
+  await handler(webhookRequest({}), res)
+  assert.equal(res.statusCode, 200)
+  assert.deepEqual(errors, ['relay down'])
+})
+
 test('ignores sessions from other products', async () => {
   let marked = false
   const handler = createBashWebhookHandler({
