@@ -3,15 +3,7 @@
     <section class="mat">
       <p class="kicker">The Bash · artists</p>
 
-      <form v-if="!token" class="stack" @submit.prevent="saveToken">
-        <label class="field">
-          <span>Admin token</span>
-          <input v-model="tokenInput" type="password" autocomplete="off" required />
-        </label>
-        <button type="submit">Continue</button>
-      </form>
-
-      <template v-else>
+      <template>
         <form class="stack" @submit.prevent="invite">
           <h2>Invite an artist</h2>
           <label class="field">
@@ -32,7 +24,7 @@
 
         <h2>Payouts</h2>
         <p v-if="report" class="lede">
-          {{ report.totalTickets }} tickets · ${{ report.totalRevenueCad }} base revenue · pool ${{ report.poolCad }}
+          {{ report.totalTickets }} tickets · ${{ report.totalRevenueCad }} base revenue
         </p>
         <table v-if="report && report.artists.length">
           <thead>
@@ -40,7 +32,9 @@
               <th>Artist</th>
               <th>Code</th>
               <th>Tickets</th>
-              <th>Pool share</th>
+              <th>Commission</th>
+              <th>Base</th>
+              <th>Performed</th>
               <th>Total payout</th>
             </tr>
           </thead>
@@ -49,7 +43,13 @@
               <td>{{ row.name }}</td>
               <td>{{ row.code }}</td>
               <td>{{ row.tickets }}</td>
-              <td>${{ row.poolShareCad.toFixed(2) }}</td>
+              <td>${{ row.commissionCad.toFixed(2) }}</td>
+              <td>${{ row.basePayoutCad.toFixed(2) }}</td>
+              <td>
+                <button type="button" class="ghost small" :disabled="busy" @click="setPerformed(row, !row.performed)">
+                  {{ row.performed ? 'Yes' : 'No' }}
+                </button>
+              </td>
               <td>${{ row.payoutCad.toFixed(2) }}</td>
             </tr>
           </tbody>
@@ -64,33 +64,40 @@
 
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
+import { onAuthStateChanged } from 'firebase/auth'
+import { festivall_auth } from '@/firebase'
 
 const FUNCTIONS = 'https://us-central1-thebashfestivall.cloudfunctions.net'
-const STORAGE_KEY = 'bashAdminToken'
 
-const tokenInput = ref('')
-const token = ref(sessionStorage.getItem(STORAGE_KEY) || '')
 const form = reactive({ name: '', actName: '', email: '' })
 const inviteUrl = ref('')
 const report = ref(null)
 const busy = ref(false)
 const error = ref('')
 
+// Firebase Auth restores the session asynchronously, so wait for it before reading currentUser.
+function currentUser() {
+  return new Promise((resolve) => {
+    if (festivall_auth.currentUser) return resolve(festivall_auth.currentUser)
+    const stop = onAuthStateChanged(festivall_auth, (user) => {
+      stop()
+      resolve(user)
+    })
+  })
+}
+
 async function call(path, { method = 'GET', body } = {}) {
+  const user = await currentUser()
+  if (!user) throw new Error('Please sign in to manage The Bash artists.')
+  const token = await user.getIdToken()
   const res = await fetch(`${FUNCTIONS}/${path}`, {
     method,
-    headers: { 'Content-Type': 'application/json', 'x-admin-token': token.value },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: body ? JSON.stringify(body) : undefined,
   })
   const data = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`)
   return data
-}
-
-function saveToken() {
-  token.value = tokenInput.value.trim()
-  sessionStorage.setItem(STORAGE_KEY, token.value)
-  loadPayouts()
 }
 
 async function invite() {
@@ -107,22 +114,29 @@ async function invite() {
   }
 }
 
+async function setPerformed(row, performed) {
+  error.value = ''
+  busy.value = true
+  try {
+    await call('bashArtistPerform', { method: 'POST', body: { code: row.code, performed } })
+    await loadPayouts()
+  } catch (e) {
+    error.value = e.message
+  } finally {
+    busy.value = false
+  }
+}
+
 async function loadPayouts() {
   error.value = ''
   try {
     report.value = await call('bashArtistPayouts')
   } catch (e) {
     error.value = e.message
-    if (e.message.includes('401') || /not authorized/i.test(e.message)) {
-      sessionStorage.removeItem(STORAGE_KEY)
-      token.value = ''
-    }
   }
 }
 
-onMounted(() => {
-  if (token.value) loadPayouts()
-})
+onMounted(loadPayouts)
 </script>
 
 <style scoped>
@@ -202,6 +216,11 @@ button.ghost {
   background: transparent;
   color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+button.small {
+  padding: 0.3rem 0.7rem;
+  font-size: 0.75rem;
 }
 
 button:disabled {

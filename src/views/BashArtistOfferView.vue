@@ -22,15 +22,11 @@
         </p>
 
         <ul class="terms">
-          <li>Base fee: ${{ offer.basePayoutCad }} CAD, paid by e-transfer after the event.</li>
-          <li>
-            Pool: {{ offer.poolPercent }}% of ticket revenue bought with your ID code, shared across all artists by
-            how many tickets each of you sold.
-          </li>
-          <li v-if="offer.buyerDiscountPercent">
-            Buyers using your ID code get {{ offer.buyerDiscountPercent }}% off the ticket.
-          </li>
+          <li>Base fee: ${{ offer.basePayoutCad }} CAD, paid by e-transfer once you have performed.</li>
+          <li>Commission: ${{ offer.commissionPerTicketCad }} CAD for every ticket bought with your ID code.</li>
+          <li>Buyers using your ID code get ${{ offer.buyerDiscountCad }} off the ticket.</li>
           <li>You receive a complimentary artist pass, and your ID code is issued when you sign.</li>
+
         </ul>
 
         <template v-if="!signed">

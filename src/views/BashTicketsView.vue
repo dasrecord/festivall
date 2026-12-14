@@ -15,8 +15,12 @@
 
       <form class="buy" @submit.prevent="buy">
         <label>
-          <span>FESTIVALL ID_CODE <em>(optional, 50% off)</em></span>
+          <span>FESTIVALL ID_CODE <em>(optional)</em></span>
           <input v-model.trim="idCode" maxlength="5" autocomplete="off" placeholder="5 characters" aria-label="FESTIVALL ID_CODE" />
+        </label>
+        <label>
+          <span>How did you hear about The Bash? <em>(optional)</em></span>
+          <input v-model.trim="heardFrom" maxlength="80" autocomplete="off" placeholder="Instagram, a DJ, a friend…" />
         </label>
         <button type="submit" :disabled="busy">{{ busy ? 'Opening checkout…' : `Buy ticket · $${currentStep.price}` }}</button>
         <p class="fine">Plus card processing fee, shown at checkout. One ticket per checkout.</p>
@@ -37,6 +41,7 @@ const CHECKOUT_URL = 'https://us-central1-thebashfestivall.cloudfunctions.net/ba
 
 const route = useRoute()
 const idCode = ref('')
+const heardFrom = ref('')
 const busy = ref(false)
 const error = ref('')
 const cancelled = ref(false)
@@ -67,7 +72,7 @@ async function buy() {
     const res = await fetch(CHECKOUT_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id_code: idCode.value || undefined }),
+      body: JSON.stringify({ id_code: idCode.value || undefined, heard_from: heardFrom.value || undefined }),
     })
     const data = await res.json().catch(() => ({}))
     if (!res.ok || !data.url) {

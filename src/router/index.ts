@@ -332,10 +332,10 @@ const routes = [
     meta: { showHeader: false }
   },
   {
-    path: '/bash/admin/artists',
+    path: '/admin/bash/artists',
     name: 'bash-artist-admin',
     component: BashArtistAdminView,
-    meta: { showHeader: false }
+    meta: { showHeader: false, requiresAuth: true }
   },
   {
     path: '/reunionamenities',

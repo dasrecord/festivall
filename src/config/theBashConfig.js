@@ -59,9 +59,9 @@ export const THE_BASH = {
 
   // DJ booking terms, shown on the "Festivall wants to book you" offer. Mirrors ARTIST_TERMS in bash-functions.
   artistTerms: {
-    basePayoutCad: 50,
-    poolPercent: 10,      // share of DJ-attributed ticket revenue, split by each DJ's ticket count
-    buyerDiscount: true,  // buyers using a DJ ID code get the 50% discount
+    basePayoutCad: 50,         // paid by e-transfer once the DJ has performed
+    commissionPerTicketCad: 3, // per ticket bought with the DJ's ID code
+    buyerDiscountCad: 5,       // flat amount off the ticket for buyers using a DJ ID code
   },
 
   // Tickets: refunds until this many days before the event; transferable.
