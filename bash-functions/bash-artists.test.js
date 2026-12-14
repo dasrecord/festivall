@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { computePayouts, createArtistCode, createArtistHandlers, tokenMatches } from './bash-artists.js'
+import { computePayouts, createArtistCode, createArtistHandlers } from './bash-artists.js'
 
 function fakeRes() {
   return {
@@ -36,6 +36,12 @@ function fakeRepo(initial = {}) {
       Object.assign(artist, { status: 'signed', signature, signedAt, passOrderId: 'pass-1' })
       return { status: 'signed', passOrderId: 'pass-1', passOrder }
     },
+    async setPerformed(code, performed) {
+      const artist = rows.get(code)
+      if (!artist) return false
+      Object.assign(artist, { performed })
+      return true
+    },
     async listArtists() {
       return [...rows.entries()].map(([code, data]) => ({ code, ...data }))
     },
@@ -50,7 +56,7 @@ const deps = (repo, overrides = {}) => ({
   makeCode: () => 'abcde',
   reunionCodeTaken: async () => false,
   siteUrl: 'https://festivall.ca',
-  isAdmin: (req) => req.get('x-admin-token') === 'secret',
+  isAdmin: async (req) => req.get('authorization') === 'Bearer admin-uid-token',
   now: () => new Date('2027-01-15T12:00:00Z'),
   logError: () => {},
   ...overrides
@@ -64,35 +70,43 @@ test('artist codes are 5 characters without look-alike letters', () => {
   }
 })
 
-test('payout is base fee plus a ticket-share of the 10% pool', () => {
+test('commission is $3 per DJ ticket; base is paid only after performing', () => {
   const artists = [
-    { code: 'aaaaa', name: 'A', status: 'signed' },
-    { code: 'bbbbb', name: 'B', status: 'signed' },
-    { code: 'ccccc', name: 'C', status: 'invited' }
+    { code: 'aaaaa', name: 'A', status: 'signed', performed: true },
+    { code: 'bbbbb', name: 'B', status: 'signed', performed: false },
+    { code: 'ccccc', name: 'C', status: 'invited', performed: false }
   ]
   const orders = [
-    { promoCode: 'aaaaa', baseCad: 10 },
-    { promoCode: 'aaaaa', baseCad: 10 },
-    { promoCode: 'aaaaa', baseCad: 10 },
-    { promoCode: 'bbbbb', baseCad: 12.5 }
+    { promoCode: 'aaaaa', baseCad: 15 },
+    { promoCode: 'aaaaa', baseCad: 15 },
+    { promoCode: 'aaaaa', baseCad: 15 },
+    { promoCode: 'bbbbb', baseCad: 20 }
   ]
   const report = computePayouts({ artists, orders })
   assert.equal(report.totalTickets, 4)
-  assert.equal(report.totalRevenueCad, 42.5)
-  assert.equal(report.poolCad, 4.25)
+  assert.equal(report.totalRevenueCad, 65)
+  assert.equal(report.artists.length, 2)
   const a = report.artists.find((row) => row.code === 'aaaaa')
   const b = report.artists.find((row) => row.code === 'bbbbb')
-  assert.equal(report.artists.length, 2)
-  assert.equal(a.poolShareCad, 3.19)
-  assert.equal(a.payoutCad, 53.19)
-  assert.equal(b.poolShareCad, 1.06)
-  assert.equal(b.payoutCad, 51.06)
+  assert.equal(a.commissionCad, 9)
+  assert.equal(a.basePayoutCad, 50)
+  assert.equal(a.payoutCad, 59)
+  assert.equal(b.commissionCad, 3)
+  assert.equal(b.basePayoutCad, 0)
+  assert.equal(b.payoutCad, 3)
 })
 
-test('no ticket sales still pays the base fee and no pool', () => {
-  const report = computePayouts({ artists: [{ code: 'aaaaa', name: 'A', status: 'signed' }], orders: [] })
-  assert.equal(report.poolCad, 0)
-  assert.equal(report.artists[0].payoutCad, 50)
+test('no ticket sales pays nothing until the DJ performs', () => {
+  const report = computePayouts({
+    artists: [{ code: 'aaaaa', name: 'A', status: 'signed', performed: false }],
+    orders: []
+  })
+  assert.equal(report.artists[0].payoutCad, 0)
+  const performed = computePayouts({
+    artists: [{ code: 'aaaaa', name: 'A', status: 'signed', performed: true }],
+    orders: []
+  })
+  assert.equal(performed.artists[0].payoutCad, 50)
 })
 
 test('offer reveals nothing when the email does not match the invite', async () => {
@@ -138,10 +152,10 @@ test('signing issues the promo link and is idempotent', async () => {
   assert.equal(second.body.passOrderId, 'pass-1')
 })
 
-test('admin endpoints reject requests without the token', async () => {
+test('admin check blocks a request without a valid admin session', async () => {
   const handlers = createArtistHandlers(deps(fakeRepo()))
   const res = fakeRes()
-  await handlers.payouts({ method: 'GET', get: () => 'wrong' }, res)
+  await handlers.payouts({ method: 'GET', get: () => 'Bearer wrong' }, res)
   assert.equal(res.statusCode, 401)
   const invite = fakeRes()
   await handlers.invite(req({ name: 'DJ', email: 'dj@example.com' }), invite)
@@ -152,15 +166,26 @@ test('invite creates a code and an offer URL for an admin', async () => {
   const repo = fakeRepo()
   const handlers = createArtistHandlers(deps(repo))
   const res = fakeRes()
-  await handlers.invite(req({ name: 'DJ', email: 'DJ@Example.com' }, { 'x-admin-token': 'secret' }), res)
+  await handlers.invite(req({ name: 'DJ', email: 'DJ@Example.com' }, { authorization: 'Bearer admin-uid-token' }), res)
   assert.equal(res.statusCode, 200)
   assert.equal(res.body.offerUrl, 'https://festivall.ca/bash/artist/abcde')
   assert.equal(repo.rows.get('abcde').email, 'dj@example.com')
+  assert.equal(repo.rows.get('abcde').performed, false)
 })
 
-test('token comparison rejects mismatched and missing tokens', () => {
-  assert.equal(tokenMatches('secret', 'secret'), true)
-  assert.equal(tokenMatches('secret', 'secrex'), false)
-  assert.equal(tokenMatches(undefined, 'secret'), false)
-  assert.equal(tokenMatches('secret', ''), false)
+test('marking a DJ performed is admin-only and reports unknown codes', async () => {
+  const repo = fakeRepo({ abcde: { name: 'DJ', email: 'dj@example.com', status: 'signed' } })
+  const handlers = createArtistHandlers(deps(repo))
+  const denied = fakeRes()
+  await handlers.perform(req({ code: 'abcde', performed: true }), denied)
+  assert.equal(denied.statusCode, 401)
+
+  const ok = fakeRes()
+  await handlers.perform(req({ code: 'abcde', performed: true }, { authorization: 'Bearer admin-uid-token' }), ok)
+  assert.equal(ok.statusCode, 200)
+  assert.equal(repo.rows.get('abcde').performed, true)
+
+  const missing = fakeRes()
+  await handlers.perform(req({ code: 'zzzzz', performed: true }, { authorization: 'Bearer admin-uid-token' }), missing)
+  assert.equal(missing.statusCode, 404)
 })
