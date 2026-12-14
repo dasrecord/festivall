@@ -7,6 +7,9 @@
       <h1 ref="titleEl" class="title" :aria-label="THE_BASH.name"><span v-for="(ch, i) in letters" :key="i" class="letter" aria-hidden="true">{{ ch }}</span></h1>
       <p class="meta">{{ THE_BASH.date }}</p>
       <p class="meta">{{ THE_BASH.startTime }} – {{ THE_BASH.endTime }}</p>
+      <div class="links">
+        <RouterLink to="/bash/tickets">Get tickets</RouterLink>
+      </div>
     </section>
 
     <section class="block">
@@ -34,6 +37,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { RouterLink } from 'vue-router'
 import { THE_BASH } from '@/config/theBashConfig.js'
 
 const titleEl = ref(null)
