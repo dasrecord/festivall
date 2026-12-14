@@ -16,6 +16,7 @@ import { createStripeCheckoutHandler, createStripeWebhookHandler } from './strip
 import { createStripeStore } from './stripe-store.js'
 import { createReunionNotifier } from './reunion-notifications.js'
 import { createPostRelay } from './relay.js'
+import { createReunionCodeLookupHandler } from './reunion-code-lookup.js'
 
 const app = initializeApp()
 const festivallProject = defineString('FESTIVALL_AUTH_PROJECT_ID', { default: 'festivall-6969' })
@@ -23,6 +24,7 @@ const reunionProject = defineString('REUNION_PROJECT_ID')
 const siteUrl = defineString('SITE_URL', { default: 'https://festivall.ca' })
 const stripeSecretKey = defineSecret('STRIPE_SECRET_KEY')
 const stripeWebhookSecret = defineSecret('STRIPE_WEBHOOK_SECRET')
+const reunionLookupSecret = defineSecret('REUNION_LOOKUP_SECRET')
 // Off by default so dev and test payments don't post to Slack or send email. Set to true in production.
 const notificationsEnabled = defineBoolean('REUNION_NOTIFICATIONS_ENABLED', { default: false })
 const adminSecret = 'LIVE_BRIDGE_ADMIN_SECRET'
@@ -145,6 +147,16 @@ export const stripeWebhook = onRequest(
     deliverMeal: notifier.deliverMeal,
     logError: logStripeError
   })
+)
+
+const handleReunionCodeLookup = createReunionCodeLookupHandler({
+  getSecret: () => reunionLookupSecret.value(),
+  codeExists: async (code) => (await reunionFirestore().collection('participants_2026').doc(code).get()).exists,
+  logError: (error) => console.error('Reunion code lookup failed:', error)
+})
+export const reunionCodeLookup = onRequest(
+  { region: 'us-central1', invoker: 'public', cors: false, secrets: [reunionLookupSecret] },
+  handleReunionCodeLookup
 )
 
 let authApp
