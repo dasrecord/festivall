@@ -27,7 +27,7 @@ jobs:
           echo "$FIREBASE_SA_JSON" > /tmp/svcaccount.json
           set +e
           GOOGLE_APPLICATION_CREDENTIALS=/tmp/svcaccount.json \
-            npx firebase-tools deploy --only functions --project thebashfestivall --non-interactive 2>&1 | tee /tmp/deploy.log
+            npx firebase-tools deploy --only functions --project thebashfestivall --non-interactive --force 2>&1 | tee /tmp/deploy.log
           STATUS=${PIPESTATUS[0]}
           set -e
           rm -f /tmp/svcaccount.json .env
