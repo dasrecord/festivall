@@ -1,0 +1,34 @@
+name: Deploy Bash functions on merge
+'on':
+  push:
+    branches:
+      - main
+jobs:
+  test_and_deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install and test
+        working-directory: bash-functions
+        run: npm ci && npm test
+      - name: Write functions env
+        working-directory: bash-functions
+        env:
+          BASH_FUNCTIONS_ENV: ${{ secrets.BASH_FUNCTIONS_ENV }}
+        run: printf '%s\n' "$BASH_FUNCTIONS_ENV" > .env
+      - name: Deploy Bash functions
+        working-directory: bash-functions
+        env:
+          FIREBASE_SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_THEBASHFESTIVALL }}
+        run: |
+          echo "$FIREBASE_SA_JSON" > /tmp/svcaccount.json
+          set +e
+          GOOGLE_APPLICATION_CREDENTIALS=/tmp/svcaccount.json \
+            npx firebase-tools deploy --only functions --project thebashfestivall --non-interactive 2>&1 | tee /tmp/deploy.log
+          STATUS=${PIPESTATUS[0]}
+          set -e
+          rm -f /tmp/svcaccount.json .env
+          exit $STATUS
