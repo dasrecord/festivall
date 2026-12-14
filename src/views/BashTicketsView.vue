@@ -3,7 +3,7 @@
     <div class="frame" aria-hidden="true"></div>
     <section class="mat">
       <p class="kicker">{{ THE_BASH.date }} · Cosmo Senior Center</p>
-      <h1>Tickets</h1>
+      <h1>tickets</h1>
 
       <ol class="ladder" aria-label="Price ladder">
         <li v-for="step in ladder" :key="step.id" :class="{ current: step.id === currentStep.id, past: step.past }">
@@ -116,6 +116,12 @@ onMounted(() => {
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Zen Tokyo Zoo';
+  src: url('/fonts/Zen-Tokyo-Zoo-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+
 .tickets {
   min-height: 100vh;
   background: linear-gradient(to top, #000 0%, #0d0d0d 40%, #2a2a2a 75%, #4a4a4a 100%);
@@ -148,6 +154,7 @@ onMounted(() => {
 }
 
 h1 {
+  font-family: 'Zen Tokyo Zoo', 'Quasimoda Light', 'Helvetica Neue', Arial, sans-serif;
   font-size: clamp(3rem, 10vw, 5rem);
   font-weight: 400;
   line-height: 1;
@@ -187,6 +194,7 @@ h1 {
 }
 
 .price {
+  font-family: 'Zen Tokyo Zoo', 'Quasimoda Light', 'Helvetica Neue', Arial, sans-serif;
   font-size: 1.75rem;
   grid-row: span 2;
   align-self: center;
