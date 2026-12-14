@@ -24,7 +24,14 @@ test('returns ticket details for a paid order without private fields', async () 
   const res = fakeRes()
   await handler.ticket({ method: 'GET', query: { id: ID } }, res)
   assert.equal(res.statusCode, 200)
-  assert.deepEqual(res.body, { id: ID, tierLabel: 'Early bird', admitCount: 1, checkedIn: false })
+  assert.deepEqual(res.body, {
+    id: ID,
+    tierLabel: 'Early bird',
+    admitCount: 1,
+    checkedIn: false,
+    drinksPurchased: 0,
+    drinksLeft: 0,
+  })
 })
 
 test('reports check-in status', async () => {

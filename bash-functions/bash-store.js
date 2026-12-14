@@ -6,6 +6,19 @@ const RESERVATION_MINUTES = 35
 
 // Firestore access for thebashfestivall. Every reservation writes the shared counter doc, so
 // concurrent checkouts serialize and cannot both take the last seat.
+function drinksRemaining(order) {
+  return Math.max(0, (order.drinkCount ?? 0) - (order.drinksRedeemed ?? 0))
+}
+
+// Only the fields door staff and the ticket pass need. Never return buyer details here.
+function doorView(order) {
+  return {
+    tierLabel: order.tierLabel ?? null,
+    checkedIn: Boolean(order.checkedInAt),
+    drinksLeft: drinksRemaining(order),
+  }
+}
+
 export function createBashStore({ getDb }) {
   const orders = () => getDb().collection('orders')
   const counterRef = () => getDb().collection('counters').doc('tickets')
@@ -92,7 +105,49 @@ export function createBashStore({ getDb }) {
     async getTicket(orderId) {
       const snap = await orders().doc(orderId).get()
       if (!snap.exists || snap.get('status') !== 'paid') return null
-      return { tierLabel: snap.get('tierLabel'), checkedInAt: snap.get('checkedInAt') ?? null }
+      return {
+        tierLabel: snap.get('tierLabel'),
+        checkedInAt: snap.get('checkedInAt') ?? null,
+        drinksPurchased: snap.get('drinkCount') ?? 0,
+        drinksRemaining: drinksRemaining(snap.data()),
+      }
+    },
+
+    // Door staff actions. Each runs in a transaction so a double tap cannot check in twice or spend one drink twice.
+    async checkIn(orderId) {
+      const ref = orders().doc(orderId)
+      return getDb().runTransaction(async (tx) => {
+        const snap = await tx.get(ref)
+        if (!snap.exists) return { status: 'not_found' }
+        const order = snap.data()
+        if (order.status !== 'paid') return { status: 'not_paid' }
+        if (order.checkedInAt) return { status: 'already_in', ...doorView(order) }
+        tx.update(ref, { checkedInAt: FieldValue.serverTimestamp() })
+        return { status: 'checked_in', ...doorView({ ...order, checkedInAt: true }) }
+      })
+    },
+
+    async redeemDrink(orderId) {
+      const ref = orders().doc(orderId)
+      return getDb().runTransaction(async (tx) => {
+        const snap = await tx.get(ref)
+        if (!snap.exists) return { status: 'not_found' }
+        const order = snap.data()
+        if (order.status !== 'paid') return { status: 'not_paid' }
+        if (!order.checkedInAt) return { status: 'not_checked_in', ...doorView(order) }
+        if (drinksRemaining(order) <= 0) return { status: 'no_drinks_left', ...doorView(order) }
+        const used = order.drinksRedeemed ?? 0
+        tx.update(ref, { drinksRedeemed: used + 1 })
+        return { status: 'redeemed', ...doorView({ ...order, drinksRedeemed: used + 1 }) }
+      })
+    },
+
+    async lookupForDoor(orderId) {
+      const snap = await orders().doc(orderId).get()
+      if (!snap.exists) return { status: 'not_found' }
+      const order = snap.data()
+      if (order.status !== 'paid') return { status: 'not_paid' }
+      return { status: 'ok', ...doorView(order) }
     },
   }
 }

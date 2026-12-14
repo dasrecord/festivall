@@ -8,6 +8,7 @@ import { createBashCheckoutHandler, createBashWebhookHandler } from './bash-hand
 import { createArtistHandlers } from './bash-artists.js'
 import { createBashEmailer } from './bash-email.js'
 import { createTicketHandler } from './bash-ticket.js'
+import { createDoorHandlers } from './bash-door.js'
 import { createArtistRepo, createBashStore, createPromoLookup, createReunionCodeTaken } from './bash-store.js'
 import { createReunionCodeLookup } from './bash-reunion-lookup.js'
 
@@ -71,6 +72,7 @@ const artistHandlers = () =>
     logError,
   })
 const ticketHandlers = () => createTicketHandler({ getTicket: (id) => store.getTicket(id) })
+const doorHandlers = () => createDoorHandlers({ store, isAdmin: isAdminRequest })
 
 // Mirrors functions/relay.js: sends to the Vercel relay, skipped unless BASH_EMAIL_ENABLED is true.
 const RELAY_BASE = 'https://relayproxy.vercel.app'
@@ -164,4 +166,19 @@ export const bashLineup = onRequest(
 export const bashTicket = onRequest(
   { region: 'us-central1', invoker: 'public', cors: allowedOrigins },
   (req, res) => ticketHandlers().ticket(req, res)
+)
+
+export const bashDoorLookup = onRequest(
+  { region: 'us-central1', invoker: 'public', cors: allowedOrigins },
+  (req, res) => doorHandlers().lookup(req, res)
+)
+
+export const bashDoorCheckIn = onRequest(
+  { region: 'us-central1', invoker: 'public', cors: allowedOrigins },
+  (req, res) => doorHandlers().checkIn(req, res)
+)
+
+export const bashDoorRedeemDrink = onRequest(
+  { region: 'us-central1', invoker: 'public', cors: allowedOrigins },
+  (req, res) => doorHandlers().redeemDrink(req, res)
 )

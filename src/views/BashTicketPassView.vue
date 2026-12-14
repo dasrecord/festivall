@@ -64,6 +64,10 @@ onMounted(async () => {
           <dt>Admit</dt>
           <dd>{{ ticket.admitCount }} · {{ ticket.tierLabel }}</dd>
         </div>
+        <div v-if="ticket.drinksPurchased > 0">
+          <dt>Drinks left</dt>
+          <dd>{{ ticket.drinksLeft }} of {{ ticket.drinksPurchased }}</dd>
+        </div>
       </dl>
 
       <div class="qr-wrap">

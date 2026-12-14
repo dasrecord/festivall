@@ -19,6 +19,8 @@ export function createTicketHandler({ getTicket }) {
         tierLabel: order.tierLabel,
         admitCount: 1,
         checkedIn: Boolean(order.checkedInAt),
+        drinksPurchased: order.drinksPurchased ?? 0,
+        drinksLeft: order.drinksRemaining ?? 0,
       })
     },
   }
