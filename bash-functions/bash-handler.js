@@ -1,10 +1,11 @@
-import { BASH_CAPACITY, BASH_PRICE_LADDER, bashTicketTotal } from './bash-pricing.js'
+import { ARTIST_TERMS, BASH_CAPACITY, BASH_PRICE_LADDER, bashTicketTotal } from './bash-pricing.js'
 
 const idCodePattern = /^[a-z0-9]{5}$/
 // Stripe sessions expire after 30 minutes at minimum; the reservation outlasts the session.
 const SESSION_MINUTES = 31
 
-export function createBashCheckoutHandler({ store, findReunionCode, createSession, getSiteUrl, now = () => new Date(), logError }) {
+// findPromoCode resolves a FESTIVALL ID_CODE to 'reunion', 'artist', or null.
+export function createBashCheckoutHandler({ store, findPromoCode, createSession, getSiteUrl, now = () => new Date(), logError }) {
   return async (req, res) => {
     res.set('Cache-Control', 'no-store')
     const fail = (status, error) => res.status(status).json({ error })
@@ -21,16 +22,18 @@ export function createBashCheckoutHandler({ store, findReunionCode, createSessio
     }
 
     try {
-      const reunionDiscount = idCode ? Boolean(await findReunionCode(idCode)) : false
-      if (idCode && !reunionDiscount) return fail(400, 'That FESTIVALL ID_CODE was not found.')
+      const promoKind = idCode ? await findPromoCode(idCode) : null
+      if (idCode && !promoKind) return fail(400, 'That FESTIVALL ID_CODE was not found.')
+      const discounted = promoKind === 'reunion' || (promoKind === 'artist' && ARTIST_TERMS.buyerDiscount)
 
       const current = now()
       const reservation = await store.reserveTicket({
         now: current,
         capacity: BASH_CAPACITY,
         ladder: BASH_PRICE_LADDER,
-        reunionIdCode: idCode,
-        pricingFor: (tier) => bashTicketTotal({ tier, reunionDiscount })
+        promoCode: idCode,
+        promoKind,
+        pricingFor: (tier) => bashTicketTotal({ tier, reunionDiscount: discounted })
       })
 
       if (reservation.status === 'sold_out') return fail(409, 'The Bash is sold out.')
@@ -46,7 +49,7 @@ export function createBashCheckoutHandler({ store, findReunionCode, createSessio
               price_data: {
                 currency: 'cad',
                 unit_amount: Math.round(reservation.chargeCad * 100),
-                product_data: { name: `The Bash 2027 — ${reservation.tierLabel}${reunionDiscount ? ' (FESTIVALL ID_CODE discount)' : ''}` }
+                product_data: { name: `The Bash 2027 — ${reservation.tierLabel}${discounted ? ' (FESTIVALL ID_CODE discount)' : ''}` }
               }
             }
           ],

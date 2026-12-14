@@ -1,0 +1,173 @@
+import { randomInt, timingSafeEqual } from 'node:crypto'
+import { ARTIST_TERMS } from './bash-pricing.js'
+
+// No look-alike characters (0/o, 1/l/i), so codes survive being read aloud or typed from a screen.
+const CODE_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'
+const codePattern = /^[a-z0-9]{5}$/
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const offerNotFound = 'We could not find that offer. Check the email address it was sent to.'
+
+export function createArtistCode(random = randomInt) {
+  let code = ''
+  for (let i = 0; i < 5; i += 1) code += CODE_ALPHABET[random(CODE_ALPHABET.length)]
+  return code
+}
+
+const cents = (value) => Math.round(value * 100) / 100
+
+// Pool is poolPercent of base revenue from DJ-attributed tickets. Each signed DJ gets the base fee
+// plus their share of the pool, where share = their tickets / all DJ-attributed tickets.
+export function computePayouts({ artists, orders, basePayoutCad = ARTIST_TERMS.basePayoutCad, poolPercent = ARTIST_TERMS.poolPercent }) {
+  const totalRevenue = orders.reduce((sum, order) => sum + (order.baseCad || 0), 0)
+  const totalTickets = orders.length
+  const poolCad = cents((totalRevenue * poolPercent) / 100)
+
+  const rows = artists
+    .filter((artist) => artist.status === 'signed')
+    .map((artist) => {
+      const mine = orders.filter((order) => order.promoCode === artist.code)
+      const tickets = mine.length
+      const share = totalTickets ? tickets / totalTickets : 0
+      const poolShareCad = cents(poolCad * share)
+      return {
+        code: artist.code,
+        name: artist.name,
+        actName: artist.actName ?? '',
+        tickets,
+        revenueCad: cents(mine.reduce((sum, order) => sum + (order.baseCad || 0), 0)),
+        poolShareCad,
+        basePayoutCad,
+        payoutCad: cents(basePayoutCad + poolShareCad),
+      }
+    })
+
+  return {
+    poolCad,
+    totalTickets,
+    totalRevenueCad: cents(totalRevenue),
+    artists: rows,
+  }
+}
+
+const offerView = (code, artist) => ({
+  code,
+  name: artist.name,
+  actName: artist.actName ?? '',
+  status: artist.status,
+  basePayoutCad: ARTIST_TERMS.basePayoutCad,
+  poolPercent: ARTIST_TERMS.poolPercent,
+  buyerDiscountPercent: ARTIST_TERMS.buyerDiscount ? 50 : 0,
+})
+
+export function createArtistHandlers({ repo, makeCode = () => createArtistCode(), reunionCodeTaken, siteUrl, isAdmin, now = () => new Date(), logError }) {
+  const fail = (res, status, error) => res.status(status).json({ error })
+  const safeEmail = (value) => (typeof value === 'string' ? value.trim().toLowerCase() : '')
+  const promoUrl = (code) => `${siteUrl}/bash/tickets?code=${code}`
+
+  // Returns the artist only when the email matches the invite, so a code alone reveals nothing.
+  async function loadForEmail(code, email) {
+    if (!codePattern.test(code)) return null
+    const artist = await repo.get(code)
+    if (!artist || safeEmail(artist.email) !== email) return null
+    return artist
+  }
+
+  function requireAdmin(req, res) {
+    if (isAdmin(req)) return true
+    fail(res, 401, 'Not authorized.')
+    return false
+  }
+
+  return {
+    async invite(req, res) {
+      if (req.method !== 'POST') return fail(res, 405, 'Method not allowed')
+      if (!requireAdmin(req, res)) return
+      const name = typeof req.body?.name === 'string' ? req.body.name.trim() : ''
+      const email = safeEmail(req.body?.email)
+      const actName = typeof req.body?.actName === 'string' ? req.body.actName.trim() : ''
+      if (!name || !emailPattern.test(email)) return fail(res, 400, 'Name and a valid email are required.')
+
+      try {
+        for (let attempt = 0; attempt < 10; attempt += 1) {
+          const code = makeCode()
+          if (await reunionCodeTaken(code)) continue
+          const created = await repo.createIfAbsent(code, {
+            code,
+            name,
+            actName,
+            email,
+            status: 'invited',
+            createdAt: now(),
+          })
+          if (created) {
+            return res.status(200).json({ code, offerUrl: `${siteUrl}/bash/artist/${code}` })
+          }
+        }
+        return fail(res, 503, 'Could not generate a unique code. Try again.')
+      } catch (error) {
+        logError(error)
+        return fail(res, 500, 'Could not create the invite.')
+      }
+    },
+
+    async offer(req, res) {
+      if (req.method !== 'POST') return fail(res, 405, 'Method not allowed')
+      const code = typeof req.body?.code === 'string' ? req.body.code.trim().toLowerCase() : ''
+      const artist = await loadForEmail(code, safeEmail(req.body?.email))
+      if (!artist) return fail(res, 404, offerNotFound)
+      return res.status(200).json({
+        ...offerView(code, artist),
+        promoUrl: artist.status === 'signed' ? promoUrl(code) : null,
+      })
+    },
+
+    async sign(req, res) {
+      if (req.method !== 'POST') return fail(res, 405, 'Method not allowed')
+      const code = typeof req.body?.code === 'string' ? req.body.code.trim().toLowerCase() : ''
+      const email = safeEmail(req.body?.email)
+      const signature = typeof req.body?.signature === 'string' ? req.body.signature.trim() : ''
+      if (req.body?.agree !== true) return fail(res, 400, 'Please confirm you have read and agree to the terms.')
+      if (signature.length < 3) return fail(res, 400, 'Type your full name to sign.')
+
+      try {
+        const artist = await loadForEmail(code, email)
+        if (!artist) return fail(res, 404, offerNotFound)
+
+        const result = await repo.sign(code, {
+          signature,
+          signedAt: now(),
+          passOrder: { name: artist.name, email },
+        })
+        if (result.status === 'not_found') return fail(res, 404, offerNotFound)
+        return res.status(200).json({
+          ...offerView(code, { ...artist, status: 'signed' }),
+          promoUrl: promoUrl(code),
+          passOrderId: result.passOrderId,
+        })
+      } catch (error) {
+        logError(error)
+        return fail(res, 500, 'Could not save your signature. Please try again.')
+      }
+    },
+
+    async payouts(req, res) {
+      if (req.method !== 'GET') return fail(res, 405, 'Method not allowed')
+      if (!requireAdmin(req, res)) return
+      try {
+        const [artists, orders] = await Promise.all([repo.listArtists(), repo.listPaidTicketOrders()])
+        return res.status(200).json(computePayouts({ artists, orders }))
+      } catch (error) {
+        logError(error)
+        return fail(res, 500, 'Could not build the payout report.')
+      }
+    },
+  }
+}
+
+// Constant-time comparison so the admin token cannot be guessed from response timing.
+export function tokenMatches(provided, expected) {
+  if (typeof provided !== 'string' || !expected) return false
+  const a = Buffer.from(provided)
+  const b = Buffer.from(expected)
+  return a.length === b.length && timingSafeEqual(a, b)
+}

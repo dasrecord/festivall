@@ -11,7 +11,7 @@ export function createBashStore({ getDb }) {
   const counterRef = () => getDb().collection('counters').doc('tickets')
 
   return {
-    async reserveTicket({ now, capacity, ladder, reunionIdCode, pricingFor }) {
+    async reserveTicket({ now, capacity, ladder, promoCode, promoKind, pricingFor }) {
       const db = getDb()
       const orderRef = orders().doc()
       const windowStart = now.getTime() - RESERVATION_MINUTES * 60 * 1000
@@ -26,13 +26,14 @@ export function createBashStore({ getDb }) {
         })
         tx.set(counterRef(), { lastReservedAt: Timestamp.fromDate(now) }, { merge: true })
 
-        const soldCount = active.length
-        if (soldCount >= capacity) return { status: 'sold_out' }
-        if (reunionIdCode && active.some((doc) => doc.get('reunionIdCode') === reunionIdCode)) {
+        // Artist passes take seats but never count toward the early-bird ladder.
+        if (active.length >= capacity) return { status: 'sold_out' }
+        if (promoKind === 'reunion' && active.some((doc) => doc.get('promoKind') === 'reunion' && doc.get('promoCode') === promoCode)) {
           return { status: 'code_used' }
         }
 
-        const tier = currentTier(ladder, { now, soldCount })
+        const ticketsSold = active.filter((doc) => doc.get('tierId') !== 'artist_pass').length
+        const tier = currentTier(ladder, { now, soldCount: ticketsSold })
         if (!tier) return { status: 'sold_out' }
 
         const { baseCad, chargeCad } = pricingFor(tier)
@@ -42,7 +43,8 @@ export function createBashStore({ getDb }) {
           tierLabel: tier.label,
           baseCad,
           chargeCad,
-          reunionIdCode: reunionIdCode ?? null,
+          promoCode: promoCode ?? null,
+          promoKind: promoKind ?? null,
           createdAt: Timestamp.fromDate(now),
           stripeSessionId: null,
         })
@@ -84,10 +86,75 @@ export function createBashStore({ getDb }) {
   }
 }
 
-// Reunion 2026 ID codes live in the Reunion project. A code must exist there to get the discount.
-export function createReunionCodeLookup({ getReunionDb, year = 2026 }) {
+// FESTIVALL ID_CODEs: a signed DJ code in the Bash project, or a Reunion 2026 participant code.
+export function createPromoLookup({ getDb, getReunionDb, year = 2026 }) {
   return async (idCode) => {
-    const snap = await getReunionDb().collection(`participants_${year}`).doc(idCode).get()
-    return snap.exists
+    const artist = await getDb().collection('bash_artists').doc(idCode).get()
+    if (artist.exists && artist.get('status') === 'signed') return 'artist'
+    const reunion = await getReunionDb().collection(`participants_${year}`).doc(idCode).get()
+    return reunion.exists ? 'reunion' : null
+  }
+}
+
+export function createReunionCodeTaken({ getReunionDb, year = 2026 }) {
+  return async (idCode) => (await getReunionDb().collection(`participants_${year}`).doc(idCode).get()).exists
+}
+
+// DJ records live in bash_artists/{code}. Signing issues the artist pass in the same transaction.
+export function createArtistRepo({ getDb }) {
+  const artists = () => getDb().collection('bash_artists')
+  const orders = () => getDb().collection('orders')
+
+  return {
+    async createIfAbsent(code, data) {
+      try {
+        await artists().doc(code).create(data)
+        return true
+      } catch (error) {
+        if (error.code === 6) return false // ALREADY_EXISTS
+        throw error
+      }
+    },
+
+    async get(code) {
+      const snap = await artists().doc(code).get()
+      return snap.exists ? snap.data() : null
+    },
+
+    async sign(code, { signature, signedAt, passOrder }) {
+      const ref = artists().doc(code)
+      return getDb().runTransaction(async (tx) => {
+        const snap = await tx.get(ref)
+        if (!snap.exists) return { status: 'not_found' }
+        const artist = snap.data()
+        if (artist.status === 'signed') return { status: 'already_signed', passOrderId: artist.passOrderId }
+
+        const passRef = orders().doc()
+        tx.set(passRef, {
+          ...passOrder,
+          status: 'paid',
+          tierId: 'artist_pass',
+          tierLabel: 'Artist pass',
+          baseCad: 0,
+          chargeCad: 0,
+          kind: 'artist_pass',
+          promoCode: code,
+          createdAt: signedAt,
+          paidAt: signedAt,
+        })
+        tx.update(ref, { status: 'signed', signature, signedAt, passOrderId: passRef.id })
+        return { status: 'signed', passOrderId: passRef.id }
+      })
+    },
+
+    async listArtists() {
+      const snap = await artists().get()
+      return snap.docs.map((doc) => ({ code: doc.id, ...doc.data() }))
+    },
+
+    async listPaidTicketOrders() {
+      const snap = await orders().where('status', '==', 'paid').get()
+      return snap.docs.map((doc) => doc.data()).filter((order) => order.promoKind === 'artist' && order.tierId !== 'artist_pass')
+    },
   }
 }

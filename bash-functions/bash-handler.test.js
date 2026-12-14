@@ -52,7 +52,7 @@ function fakeStore(overrides = {}) {
 
 const baseDeps = (overrides = {}) => ({
   store: fakeStore(overrides.store),
-  findReunionCode: overrides.findReunionCode ?? (async () => false),
+  findPromoCode: overrides.findPromoCode ?? (async () => null),
   createSession: overrides.createSession ?? (async () => ({ id: 'cs_test_1', url: 'https://checkout.stripe.test/cs_test_1' })),
   getSiteUrl: () => 'https://festivall.ca',
   now: () => now,
@@ -69,7 +69,7 @@ test('rejects malformed ID codes before touching the store', async () => {
   assert.equal(deps.store.calls.reserved.length, 0)
 })
 
-test('rejects an ID code that is not a Reunion 2026 participant', async () => {
+test('rejects an ID code that is neither a Reunion participant nor a signed DJ', async () => {
   const res = fakeRes()
   await createBashCheckoutHandler(baseDeps())(post({ id_code: 'abcde' }), res)
   assert.equal(res.statusCode, 400)
@@ -78,7 +78,7 @@ test('rejects an ID code that is not a Reunion 2026 participant', async () => {
 test('reserves at the discounted price for a valid Reunion code and creates a Stripe session', async () => {
   let sessionParams
   const deps = baseDeps({
-    findReunionCode: async () => true,
+    findPromoCode: async () => 'reunion',
     createSession: async (params) => {
       sessionParams = params
       return { id: 'cs_test_1', url: 'https://checkout.stripe.test/cs_test_1' }
@@ -89,7 +89,8 @@ test('reserves at the discounted price for a valid Reunion code and creates a St
 
   assert.equal(res.statusCode, 200)
   assert.deepEqual(res.body, { url: 'https://checkout.stripe.test/cs_test_1' })
-  assert.equal(deps.store.calls.reserved[0].reunionIdCode, 'abcde')
+  assert.equal(deps.store.calls.reserved[0].promoCode, 'abcde')
+  assert.equal(deps.store.calls.reserved[0].promoKind, 'reunion')
   assert.equal(sessionParams.metadata.kind, 'bash_ticket')
   assert.equal(sessionParams.client_reference_id, 'order-1')
   assert.equal(sessionParams.line_items[0].price_data.unit_amount, 2091)
@@ -102,7 +103,7 @@ test('reserves at the discounted price for a valid Reunion code and creates a St
 test('returns 409 when the Reunion code was already used', async () => {
   const res = fakeRes()
   const deps = baseDeps({
-    findReunionCode: async () => true,
+    findPromoCode: async () => 'reunion',
     store: { reserve: async () => ({ status: 'code_used' }) }
   })
   await createBashCheckoutHandler(deps)(post({ id_code: 'abcde' }), res)

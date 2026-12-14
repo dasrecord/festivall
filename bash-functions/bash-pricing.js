@@ -2,6 +2,10 @@
 export const BASH_CAPACITY = 300
 export const REUNION_DISCOUNT_PERCENT = 50
 
+// DJ terms. Mirrors `artistTerms` in src/config/theBashConfig.js.
+// Pool = poolPercent of base revenue from tickets bought with DJ codes, split by each DJ's share of tickets.
+export const ARTIST_TERMS = { basePayoutCad: 50, poolPercent: 10, buyerDiscount: true }
+
 // Early bird ends at the close of Jan 31 2027 in Saskatoon (CST, UTC-6).
 export const BASH_PRICE_LADDER = [
   { id: 'early_bird', label: 'Early bird', price: 20, endsAt: '2027-02-01T06:00:00Z', maxTickets: 100 },
