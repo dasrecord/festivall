@@ -5,7 +5,7 @@ export const THE_BASH = {
   name: 'THE BASH',
   tagline: '⟢Powered by Festivall⟣',
   year: 2027,
-  date: 'Tuesday, March 9, 2027',
+  date: 'T.B.A',
   dateISO: '2027-03-09',
   startTime: '8:00 PM',
   endTime: '2:00 AM',
