@@ -2,7 +2,7 @@
   <main class="offer">
     <div class="frame" aria-hidden="true"></div>
     <section class="mat">
-      <p class="kicker">Festivall wants to book you</p>
+      <p class="kicker">{{ isCrew ? 'Festivall wants you on crew' : 'Festivall wants to book you' }}</p>
       <h1>{{ signed ? "You're booked." : 'The offer.' }}</h1>
 
       <form v-if="!offer" class="stack" @submit.prevent="unlock">
@@ -19,14 +19,18 @@
         <p class="lede">
           Hi {{ offer.name }}{{ offer.actName ? `, ${offer.actName}` : '' }}. You're on the lineup for
           {{ THE_BASH.name }} {{ THE_BASH.year }}, {{ THE_BASH.date }} at {{ THE_BASH.venue }}.
+          <template v-if="isCrew">You're joining as {{ offer.crewRole || 'crew' }}.</template>
         </p>
 
         <ul class="terms">
-          <li>Base fee: ${{ offer.basePayoutCad }} CAD, paid by e-transfer once you have performed.</li>
+          <li>
+            Base fee: ${{ offer.basePayoutCad }} CAD, paid by e-transfer once you have
+            {{ isCrew ? 'worked the event' : 'performed' }}.
+          </li>
           <li>Commission: ${{ offer.commissionPerTicketCad }} CAD for every ticket bought with your ID code.</li>
           <li>Buyers using your ID code get ${{ offer.buyerDiscountCad }} off the ticket.</li>
-          <li>You receive a complimentary artist pass, and your ID code is issued when you sign.</li>
-
+          <li v-if="isCrew">You receive a complimentary crew pass, and your ID code is issued when you sign.</li>
+          <li v-else>You receive a complimentary artist pass, and your ID code is issued when you sign.</li>
         </ul>
 
         <template v-if="!signed">
@@ -56,7 +60,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { THE_BASH } from '@/config/theBashConfig'
 
@@ -69,6 +73,7 @@ const signature = ref('')
 const agree = ref(false)
 const offer = ref(null)
 const signed = ref(false)
+const isCrew = computed(() => offer.value?.role === 'crew')
 const busy = ref(false)
 const error = ref('')
 

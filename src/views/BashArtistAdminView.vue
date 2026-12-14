@@ -5,7 +5,24 @@
 
       <template>
         <form class="stack" @submit.prevent="invite">
-          <h2>Invite an artist</h2>
+          <h2>Invite a DJ or crew member</h2>
+          <label class="field">
+            <span>Role</span>
+            <select v-model="form.role">
+              <option value="dj">DJ / artist</option>
+              <option value="crew">Crew</option>
+            </select>
+          </label>
+          <template v-if="form.role === 'crew'">
+            <label class="field">
+              <span>Crew role (for example, Lighting and Resolume, or Front gate)</span>
+              <input v-model="form.crewRole" type="text" maxlength="60" required />
+            </label>
+            <label class="field">
+              <span>Base fee, CAD (paid once marked done)</span>
+              <input v-model="form.basePayoutCad" type="number" min="0" max="1000" step="1" required />
+            </label>
+          </template>
           <label class="field">
             <span>Name</span>
             <input v-model="form.name" type="text" required />
@@ -29,18 +46,20 @@
         <table v-if="report && report.artists.length">
           <thead>
             <tr>
-              <th>Artist</th>
+              <th>Name</th>
+              <th>Role</th>
               <th>Code</th>
               <th>Tickets</th>
               <th>Commission</th>
               <th>Base</th>
-              <th>Performed</th>
+              <th>Done</th>
               <th>Total payout</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="row in report.artists" :key="row.code">
               <td>{{ row.name }}</td>
+              <td>{{ row.role === 'crew' ? row.crewRole || 'Crew' : 'DJ' }}</td>
               <td>{{ row.code }}</td>
               <td>{{ row.tickets }}</td>
               <td>${{ row.commissionCad.toFixed(2) }}</td>
@@ -54,7 +73,7 @@
             </tr>
           </tbody>
         </table>
-        <p v-else-if="report" class="lede">No signed artists yet.</p>
+        <p v-else-if="report" class="lede">No signed DJs or crew yet.</p>
         <p v-if="error" class="error" role="alert">{{ error }}</p>
         <button type="button" class="ghost" @click="loadPayouts">Refresh payouts</button>
       </template>
@@ -69,7 +88,7 @@ import { festivall_auth } from '@/firebase'
 
 const FUNCTIONS = 'https://us-central1-thebashfestivall.cloudfunctions.net'
 
-const form = reactive({ name: '', actName: '', email: '' })
+const form = reactive({ role: 'dj', crewRole: '', basePayoutCad: '', name: '', actName: '', email: '' })
 const inviteUrl = ref('')
 const report = ref(null)
 const busy = ref(false)
@@ -104,9 +123,14 @@ async function invite() {
   error.value = ''
   busy.value = true
   try {
-    const data = await call('bashArtistInvite', { method: 'POST', body: { ...form } })
+    const body = { name: form.name, actName: form.actName, email: form.email, role: form.role }
+    if (form.role === 'crew') {
+      body.crewRole = form.crewRole
+      body.basePayoutCad = Number(form.basePayoutCad)
+    }
+    const data = await call('bashArtistInvite', { method: 'POST', body })
     inviteUrl.value = data.offerUrl
-    Object.assign(form, { name: '', actName: '', email: '' })
+    Object.assign(form, { role: 'dj', crewRole: '', basePayoutCad: '', name: '', actName: '', email: '' })
   } catch (e) {
     error.value = e.message
   } finally {
@@ -190,7 +214,8 @@ h2 {
   letter-spacing: 0.05em;
 }
 
-input {
+input,
+select {
   background: transparent;
   color: #fff;
   border: 0;
@@ -198,6 +223,10 @@ input {
   padding: 0.5rem 0;
   font: inherit;
   font-size: 1rem;
+}
+
+select option {
+  color: #000;
 }
 
 button {
