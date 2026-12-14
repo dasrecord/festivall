@@ -265,10 +265,11 @@ onBeforeUnmount(() => {
 .title {
   margin: 0;
   font-family: 'Zen Tokyo Zoo', 'Quasimoda Light', 'Helvetica Neue', Arial, sans-serif;
-  font-size: clamp(3.96rem, 13.6vw, 10.9rem);
+  font-size: clamp(2.4rem, min(13.6vw, (100vw - 5rem) / 5.9), 10.9rem);
   font-weight: normal;
   letter-spacing: 0.04em;
   line-height: 0.95;
+  white-space: nowrap;
 }
 
 .meta,
