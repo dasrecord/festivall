@@ -3,6 +3,7 @@ import ExternalRedirect from '../components/ExternalRedirect.vue'
 import HomeView from '../views/HomeView.vue'
 import FuseCollectiveView from '@/views/FuseCollectiveView.vue'
 import ReunionView from '@/views/ReunionView.vue'
+import BashView from '@/views/BashView.vue'
 import ReunionAmenitiesView from '../views/ReunionAmenitiesView.vue'
 import ReunionFamilyView from '@/views/ReunionFamilyView.vue'
 import SeasonalPromoView from '@/views/SeasonalPromoView.vue'
@@ -300,6 +301,12 @@ const routes = [
     path: '/reunion',
     name: 'reunion',
     component: ReunionView,
+    meta: { showHeader: false }
+  },
+  {
+    path: '/bash',
+    name: 'bash',
+    component: BashView,
     meta: { showHeader: false }
   },
   {
