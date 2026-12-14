@@ -4,6 +4,10 @@ import HomeView from '../views/HomeView.vue'
 import FuseCollectiveView from '@/views/FuseCollectiveView.vue'
 import ReunionView from '@/views/ReunionView.vue'
 import BashView from '@/views/BashView.vue'
+import BashTicketsView from '@/views/BashTicketsView.vue'
+import BashSuccessView from '@/views/BashSuccessView.vue'
+import BashArtistOfferView from '@/views/BashArtistOfferView.vue'
+import BashArtistAdminView from '@/views/BashArtistAdminView.vue'
 import ReunionAmenitiesView from '../views/ReunionAmenitiesView.vue'
 import ReunionFamilyView from '@/views/ReunionFamilyView.vue'
 import SeasonalPromoView from '@/views/SeasonalPromoView.vue'
@@ -307,6 +311,30 @@ const routes = [
     path: '/bash',
     name: 'bash',
     component: BashView,
+    meta: { showHeader: false }
+  },
+  {
+    path: '/bash/tickets',
+    name: 'bash-tickets',
+    component: BashTicketsView,
+    meta: { showHeader: false }
+  },
+  {
+    path: '/bash/success',
+    name: 'bash-success',
+    component: BashSuccessView,
+    meta: { showHeader: false }
+  },
+  {
+    path: '/bash/artist/:code',
+    name: 'bash-artist-offer',
+    component: BashArtistOfferView,
+    meta: { showHeader: false }
+  },
+  {
+    path: '/bash/admin/artists',
+    name: 'bash-artist-admin',
+    component: BashArtistAdminView,
     meta: { showHeader: false }
   },
   {

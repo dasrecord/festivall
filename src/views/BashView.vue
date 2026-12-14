@@ -1,10 +1,10 @@
 <template>
-  <main class="bash">
+  <main class="bash" @pointerdown="onTap">
     <div class="frame" aria-hidden="true"></div>
+    <canvas ref="canvasEl" class="burst" aria-hidden="true"></canvas>
     <section class="hero">
-      <p class="wordmark">FESTIVALL</p>
-      <p class="kicker">{{ THE_BASH.tagline }}</p>
-      <h1 class="title">{{ THE_BASH.name }}</h1>
+      <p class="wordmark">are you ready?</p>
+      <h1 ref="titleEl" class="title" :aria-label="THE_BASH.name"><span v-for="(ch, i) in letters" :key="i" class="letter" aria-hidden="true">{{ ch }}</span></h1>
       <p class="meta">{{ THE_BASH.date }}</p>
       <p class="meta">{{ THE_BASH.startTime }} – {{ THE_BASH.endTime }}</p>
     </section>
@@ -33,7 +33,100 @@
 </template>
 
 <script setup>
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { THE_BASH } from '@/config/theBashConfig.js'
+
+const titleEl = ref(null)
+const canvasEl = ref(null)
+const letters = computed(() => [...THE_BASH.name].map((c) => (c === ' ' ? '\u00a0' : c)))
+const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+let ctx = null
+let particles = []
+let raf = 0
+
+function resizeCanvas() {
+  const canvas = canvasEl.value
+  if (!canvas) return
+  canvas.width = window.innerWidth * window.devicePixelRatio
+  canvas.height = window.innerHeight * window.devicePixelRatio
+  ctx?.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0)
+}
+
+function spawnParticles(x, y) {
+  for (let i = 0; i < 48; i++) {
+    const angle = Math.random() * Math.PI * 2
+    const speed = 2 + Math.random() * 6
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 1,
+      size: 1 + Math.random() * 2.5,
+    })
+  }
+}
+
+function drawParticles() {
+  if (!ctx) return
+  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight)
+  particles = particles.filter((p) => p.life > 0)
+  for (const p of particles) {
+    p.x += p.vx
+    p.y += p.vy
+    p.vx *= 0.97
+    p.vy = p.vy * 0.97 + 0.05
+    p.life -= 0.02
+    ctx.globalAlpha = Math.max(p.life, 0)
+    ctx.fillStyle = '#fff'
+    ctx.beginPath()
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  ctx.globalAlpha = 1
+  raf = particles.length ? requestAnimationFrame(drawParticles) : 0
+}
+
+function explodeTitle(x, y) {
+  const els = titleEl.value?.querySelectorAll('.letter') ?? []
+  els.forEach((el) => {
+    const r = el.getBoundingClientRect()
+    const dx = r.left + r.width / 2 - x
+    const dy = r.top + r.height / 2 - y
+    const dist = Math.hypot(dx, dy) || 1
+    const push = 180 / Math.max(dist / 100, 1)
+    const tx = (dx / dist) * push + (Math.random() - 0.5) * 40
+    const ty = (dy / dist) * push + (Math.random() - 0.5) * 40
+    const rot = (Math.random() - 0.5) * 60
+    el.animate(
+      [
+        { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 },
+        { transform: `translate(${tx}px, ${ty}px) rotate(${rot}deg)`, opacity: 0.15, offset: 0.4 },
+        { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 },
+      ],
+      { duration: 1600, easing: 'cubic-bezier(.2,.7,.2,1)' },
+    )
+  })
+}
+
+function onTap(e) {
+  if (reduceMotion) return
+  spawnParticles(e.clientX, e.clientY)
+  explodeTitle(e.clientX, e.clientY)
+  if (!raf) raf = requestAnimationFrame(drawParticles)
+}
+
+onMounted(() => {
+  ctx = canvasEl.value?.getContext('2d') ?? null
+  resizeCanvas()
+  window.addEventListener('resize', resizeCanvas)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', resizeCanvas)
+  cancelAnimationFrame(raf)
+})
 </script>
 
 <style scoped>
@@ -53,6 +146,20 @@ import { THE_BASH } from '@/config/theBashConfig.js'
   flex-direction: column;
   gap: clamp(3rem, 8vw, 6rem);
   position: relative;
+}
+
+.burst {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.letter {
+  display: inline-block;
+  will-change: transform;
 }
 
 /* Hairline sits in the outer margin like a frame; content stays inside the mat. */

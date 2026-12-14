@@ -3,7 +3,7 @@
 
 export const THE_BASH = {
   name: 'The Bash',
-  tagline: 'powered by Festivall',
+  tagline: '⟢Powered by Festivall⟣',
   year: 2027,
   date: 'Tuesday, March 9, 2027',
   dateISO: '2027-03-09',
@@ -43,12 +43,25 @@ export const THE_BASH = {
   },
 
   pricing: {
-    ticket: 25,            // online ticket price
     door: 30,              // at the door, cash or card
     reunionDiscountPercent: 50, // ticket only, one ticket per valid Reunion 2026 ID code
     drinkPrice: 5,         // per drink, sold through the meal scanner
     cardFeePercent: 0.029,      // Stripe card rate, passed on to buyer
     cardFeeFixed: 0.3,
+  },
+
+  // Online price moves up as the ladder steps. Mirrored in bash-functions/bash-pricing.js.
+  // Early bird ends at the close of Jan 31 2027 (Saskatoon) or at 100 tickets, whichever is first.
+  priceLadder: [
+    { id: 'early_bird', label: 'Early bird', price: 20, endsAt: '2027-02-01T06:00:00Z', maxTickets: 100 },
+    { id: 'regular', label: 'Regular', price: 25 },
+  ],
+
+  // DJ booking terms, shown on the "Festivall wants to book you" offer. Mirrors ARTIST_TERMS in bash-functions.
+  artistTerms: {
+    basePayoutCad: 50,
+    poolPercent: 10,      // share of DJ-attributed ticket revenue, split by each DJ's ticket count
+    buyerDiscount: true,  // buyers using a DJ ID code get the 50% discount
   },
 
   // Tickets: refunds until this many days before the event; transferable.
