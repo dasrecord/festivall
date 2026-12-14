@@ -22,7 +22,7 @@ export function createBashCheckoutHandler({ store, findReunionCode, createSessio
 
     try {
       const reunionDiscount = idCode ? Boolean(await findReunionCode(idCode)) : false
-      if (idCode && !reunionDiscount) return fail(400, 'That ID code was not found for Reunion 2026.')
+      if (idCode && !reunionDiscount) return fail(400, 'That FESTIVALL ID_CODE was not found.')
 
       const current = now()
       const reservation = await store.reserveTicket({
@@ -34,7 +34,7 @@ export function createBashCheckoutHandler({ store, findReunionCode, createSessio
       })
 
       if (reservation.status === 'sold_out') return fail(409, 'The Bash is sold out.')
-      if (reservation.status === 'code_used') return fail(409, 'That Reunion ID code has already been used for a discount ticket.')
+      if (reservation.status === 'code_used') return fail(409, 'That FESTIVALL ID_CODE has already been used for a discount ticket.')
 
       const siteUrl = getSiteUrl()
       try {
@@ -46,7 +46,7 @@ export function createBashCheckoutHandler({ store, findReunionCode, createSessio
               price_data: {
                 currency: 'cad',
                 unit_amount: Math.round(reservation.chargeCad * 100),
-                product_data: { name: `The Bash 2027 — ${reservation.tierLabel}${reunionDiscount ? ' (Reunion 2026 discount)' : ''}` }
+                product_data: { name: `The Bash 2027 — ${reservation.tierLabel}${reunionDiscount ? ' (FESTIVALL ID_CODE discount)' : ''}` }
               }
             }
           ],
