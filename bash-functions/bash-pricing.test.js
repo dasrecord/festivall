@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { BASH_PRICE_LADDER, bashTicketTotal, currentTier, withCardFee } from './bash-pricing.js'
+import { BASH_PRICE_LADDER, bashTicketTotal, currentTier, promoDiscount, withCardFee } from './bash-pricing.js'
 
 const [earlyBird, regular] = BASH_PRICE_LADDER
 
@@ -31,6 +31,17 @@ test('card fee is grossed up and rounded up to the cent', () => {
 })
 
 test('Reunion discount halves the tier price before the card fee', () => {
-  assert.deepEqual(bashTicketTotal({ tier: regular, reunionDiscount: true }), { baseCad: 12.5, chargeCad: withCardFee(12.5) })
-  assert.deepEqual(bashTicketTotal({ tier: regular, reunionDiscount: false }), { baseCad: 25, chargeCad: 26.06 })
+  const discount = promoDiscount('reunion')
+  assert.deepEqual(bashTicketTotal({ tier: regular, discount }), { baseCad: 12.5, chargeCad: withCardFee(12.5) })
+  assert.deepEqual(bashTicketTotal({ tier: regular, discount: null }), { baseCad: 25, chargeCad: 26.06 })
+})
+
+test('DJ code takes a flat $5 off the open tier', () => {
+  const discount = promoDiscount('artist')
+  assert.deepEqual(bashTicketTotal({ tier: earlyBird, discount }), { baseCad: 15, chargeCad: withCardFee(15) })
+  assert.deepEqual(bashTicketTotal({ tier: regular, discount }), { baseCad: 20, chargeCad: withCardFee(20) })
+})
+
+test('no promo means no discount', () => {
+  assert.equal(promoDiscount(null), null)
 })

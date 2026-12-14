@@ -3,8 +3,9 @@ export const BASH_CAPACITY = 300
 export const REUNION_DISCOUNT_PERCENT = 50
 
 // DJ terms. Mirrors `artistTerms` in src/config/theBashConfig.js.
-// Pool = poolPercent of base revenue from tickets bought with DJ codes, split by each DJ's share of tickets.
-export const ARTIST_TERMS = { basePayoutCad: 50, poolPercent: 10, buyerDiscount: true }
+// Base fee is paid only once the DJ has performed. Commission is a flat amount per ticket bought with their code.
+// Buyers using a DJ code get a flat CAD amount off the ticket.
+export const ARTIST_TERMS = { basePayoutCad: 50, commissionPerTicketCad: 3, buyerDiscountCad: 5 }
 
 // Early bird ends at the close of Jan 31 2027 in Saskatoon (CST, UTC-6).
 export const BASH_PRICE_LADDER = [
@@ -32,9 +33,17 @@ export function currentTier(ladder, { now, soldCount }) {
   )
 }
 
-export function bashTicketTotal({ tier, reunionDiscount }) {
-  const baseCad = reunionDiscount
-    ? Number(((tier.price * (100 - REUNION_DISCOUNT_PERCENT)) / 100).toFixed(2))
-    : tier.price
+// Discount for a ticket bought with a FESTIVALL ID_CODE. Reunion is a percentage; DJ codes are a flat amount.
+export function promoDiscount(promoKind) {
+  if (promoKind === 'reunion') return { percent: REUNION_DISCOUNT_PERCENT }
+  if (promoKind === 'artist') return { cad: ARTIST_TERMS.buyerDiscountCad }
+  return null
+}
+
+export function bashTicketTotal({ tier, discount = null }) {
+  let baseCad = tier.price
+  if (discount?.percent) baseCad = (tier.price * (100 - discount.percent)) / 100
+  if (discount?.cad) baseCad = tier.price - discount.cad
+  baseCad = Number(baseCad.toFixed(2))
   return { baseCad, chargeCad: withCardFee(baseCad) }
 }

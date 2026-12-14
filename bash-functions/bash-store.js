@@ -11,7 +11,7 @@ export function createBashStore({ getDb }) {
   const counterRef = () => getDb().collection('counters').doc('tickets')
 
   return {
-    async reserveTicket({ now, capacity, ladder, promoCode, promoKind, pricingFor }) {
+    async reserveTicket({ now, capacity, ladder, promoCode, promoKind, heardFrom, pricingFor }) {
       const db = getDb()
       const orderRef = orders().doc()
       const windowStart = now.getTime() - RESERVATION_MINUTES * 60 * 1000
@@ -45,6 +45,7 @@ export function createBashStore({ getDb }) {
           chargeCad,
           promoCode: promoCode ?? null,
           promoKind: promoKind ?? null,
+          heardFrom: heardFrom ?? null,
           createdAt: Timestamp.fromDate(now),
           stripeSessionId: null,
         })
@@ -119,6 +120,14 @@ export function createArtistRepo({ getDb }) {
     async get(code) {
       const snap = await artists().doc(code).get()
       return snap.exists ? snap.data() : null
+    },
+
+    async setPerformed(code, performed) {
+      const ref = artists().doc(code)
+      const snap = await ref.get()
+      if (!snap.exists) return false
+      await ref.update({ performed, performedAt: performed ? FieldValue.serverTimestamp() : null })
+      return true
     },
 
     async sign(code, { signature, signedAt, passOrder }) {

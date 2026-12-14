@@ -1,8 +1,9 @@
-import { ARTIST_TERMS, BASH_CAPACITY, BASH_PRICE_LADDER, bashTicketTotal } from './bash-pricing.js'
+import { BASH_CAPACITY, BASH_PRICE_LADDER, bashTicketTotal, promoDiscount } from './bash-pricing.js'
 
 const idCodePattern = /^[a-z0-9]{5}$/
 // Stripe sessions expire after 30 minutes at minimum; the reservation outlasts the session.
 const SESSION_MINUTES = 31
+const HEARD_FROM_MAX = 80
 
 // findPromoCode resolves a FESTIVALL ID_CODE to 'reunion', 'artist', or null.
 export function createBashCheckoutHandler({ store, findPromoCode, createSession, getSiteUrl, now = () => new Date(), logError }) {
@@ -21,10 +22,13 @@ export function createBashCheckoutHandler({ store, findPromoCode, createSession,
       idCode = rawCode.trim().toLowerCase()
     }
 
+    const heardFromRaw = typeof req.body?.heard_from === 'string' ? req.body.heard_from.trim() : ''
+    const heardFrom = heardFromRaw.slice(0, HEARD_FROM_MAX) || null
+
     try {
       const promoKind = idCode ? await findPromoCode(idCode) : null
       if (idCode && !promoKind) return fail(400, 'That FESTIVALL ID_CODE was not found.')
-      const discounted = promoKind === 'reunion' || (promoKind === 'artist' && ARTIST_TERMS.buyerDiscount)
+      const discount = promoDiscount(promoKind)
 
       const current = now()
       const reservation = await store.reserveTicket({
@@ -33,7 +37,8 @@ export function createBashCheckoutHandler({ store, findPromoCode, createSession,
         ladder: BASH_PRICE_LADDER,
         promoCode: idCode,
         promoKind,
-        pricingFor: (tier) => bashTicketTotal({ tier, reunionDiscount: discounted })
+        heardFrom,
+        pricingFor: (tier) => bashTicketTotal({ tier, discount })
       })
 
       if (reservation.status === 'sold_out') return fail(409, 'The Bash is sold out.')
@@ -49,7 +54,7 @@ export function createBashCheckoutHandler({ store, findPromoCode, createSession,
               price_data: {
                 currency: 'cad',
                 unit_amount: Math.round(reservation.chargeCad * 100),
-                product_data: { name: `The Bash 2027 — ${reservation.tierLabel}${discounted ? ' (FESTIVALL ID_CODE discount)' : ''}` }
+                product_data: { name: `The Bash 2027 — ${reservation.tierLabel}${discount ? ' (FESTIVALL ID_CODE discount)' : ''}` }
               }
             }
           ],
