@@ -141,6 +141,12 @@ onBeforeUnmount(() => {
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Zen Tokyo Zoo';
+  src: url('/fonts/Zen-Tokyo-Zoo-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+
 .bash {
   min-height: 100vh;
   background: linear-gradient(to top, #000 0%, #0d0d0d 30%, #4a4a4a 62%, #bdbdbd 85%, #e6e6e6 100%);
@@ -231,11 +237,11 @@ onBeforeUnmount(() => {
   padding-top: 1.25rem;
 }
 
-/* Section headings only. Zen Tokyo Zoo is not loaded yet, so this falls back to the body font. */
+/* Section headings only, so the body keeps Quasimoda. */
 .label {
   font-family: 'Zen Tokyo Zoo', 'Quasimoda Light', 'Helvetica Neue', Arial, sans-serif;
-  font-size: 0.75rem;
-  opacity: 0.6;
+  font-size: 0.85rem;
+  opacity: 0.8;
 }
 
 .links {
