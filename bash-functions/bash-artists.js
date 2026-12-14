@@ -28,9 +28,11 @@ export function computePayouts({
       const mine = orders.filter((order) => order.promoCode === artist.code)
       const tickets = mine.length
       const commissionCad = cents(tickets * commissionPerTicketCad)
-      const performedBaseCad = artist.performed ? basePayoutCad : 0
+      const performedBaseCad = artist.performed ? (artist.basePayoutCad ?? basePayoutCad) : 0
       return {
         code: artist.code,
+        role: artist.role ?? 'dj',
+        crewRole: artist.crewRole ?? '',
         name: artist.name,
         actName: artist.actName ?? '',
         performed: artist.performed === true,
@@ -51,10 +53,12 @@ export function computePayouts({
 
 const offerView = (code, artist) => ({
   code,
+  role: artist.role ?? 'dj',
+  crewRole: artist.crewRole ?? '',
   name: artist.name,
   actName: artist.actName ?? '',
   status: artist.status,
-  basePayoutCad: ARTIST_TERMS.basePayoutCad,
+  basePayoutCad: artist.basePayoutCad ?? ARTIST_TERMS.basePayoutCad,
   commissionPerTicketCad: ARTIST_TERMS.commissionPerTicketCad,
   buyerDiscountCad: ARTIST_TERMS.buyerDiscountCad,
 })
@@ -88,12 +92,26 @@ export function createArtistHandlers({ repo, makeCode = () => createArtistCode()
       const actName = typeof req.body?.actName === 'string' ? req.body.actName.trim() : ''
       if (!name || !emailPattern.test(email)) return fail(res, 400, 'Name and a valid email are required.')
 
+      const role = req.body?.role === 'crew' ? 'crew' : 'dj'
+      const crewRole = typeof req.body?.crewRole === 'string' ? req.body.crewRole.trim().slice(0, 60) : ''
+      let basePayoutCad = ARTIST_TERMS.basePayoutCad
+      if (role === 'crew') {
+        basePayoutCad = Number(req.body?.basePayoutCad)
+        if (!crewRole || !Number.isFinite(basePayoutCad) || basePayoutCad < 0 || basePayoutCad > 1000) {
+          return fail(res, 400, 'Crew invites need a role and a base fee between $0 and $1,000.')
+        }
+        basePayoutCad = cents(basePayoutCad)
+      }
+
       try {
         for (let attempt = 0; attempt < 10; attempt += 1) {
           const code = makeCode()
           if (await reunionCodeTaken(code)) continue
           const created = await repo.createIfAbsent(code, {
             code,
+            role,
+            crewRole,
+            basePayoutCad,
             name,
             actName,
             email,
@@ -138,7 +156,7 @@ export function createArtistHandlers({ repo, makeCode = () => createArtistCode()
         const result = await repo.sign(code, {
           signature,
           signedAt: now(),
-          passOrder: { name: artist.name, email },
+          passOrder: { name: artist.name, email, tierLabel: artist.role === 'crew' ? 'Crew pass' : 'Artist pass' },
         })
         if (result.status === 'not_found') return fail(res, 404, offerNotFound)
         return res.status(200).json({

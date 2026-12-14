@@ -150,7 +150,7 @@ export function createArtistRepo({ getDb }) {
           ...passOrder,
           status: 'paid',
           tierId: 'artist_pass',
-          tierLabel: 'Artist pass',
+          tierLabel: passOrder.tierLabel ?? 'Artist pass',
           baseCad: 0,
           chargeCad: 0,
           kind: 'artist_pass',

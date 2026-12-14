@@ -189,3 +189,47 @@ test('marking a DJ performed is admin-only and reports unknown codes', async () 
   await handlers.perform(req({ code: 'zzzzz', performed: true }, { authorization: 'Bearer admin-uid-token' }), missing)
   assert.equal(missing.statusCode, 404)
 })
+
+test('crew invite stores the role, crew label, and their own base fee', async () => {
+  const repo = fakeRepo()
+  const handlers = createArtistHandlers(deps(repo, { isAdmin: async () => true }))
+  const res = fakeRes()
+  await handlers.invite(req({ role: 'crew', crewRole: 'Lighting & Resolume', name: 'Nish', email: 'nish@example.com', basePayoutCad: 150 }), res)
+  assert.equal(res.statusCode, 200)
+  const saved = repo.rows.get('abcde')
+  assert.equal(saved.role, 'crew')
+  assert.equal(saved.crewRole, 'Lighting & Resolume')
+  assert.equal(saved.basePayoutCad, 150)
+})
+
+test('crew invites need a role label and a sensible base fee', async () => {
+  const handlers = createArtistHandlers(deps(fakeRepo(), { isAdmin: async () => true }))
+  const missingRole = fakeRes()
+  await handlers.invite(req({ role: 'crew', name: 'Nandan', email: 'nandan@example.com', basePayoutCad: 100 }), missingRole)
+  assert.equal(missingRole.statusCode, 400)
+  const tooHigh = fakeRes()
+  await handlers.invite(req({ role: 'crew', crewRole: 'Front gate', name: 'Nandan', email: 'nandan@example.com', basePayoutCad: 5000 }), tooHigh)
+  assert.equal(tooHigh.statusCode, 400)
+})
+
+test('DJ invites default to the standard base fee and role', async () => {
+  const repo = fakeRepo()
+  const handlers = createArtistHandlers(deps(repo, { isAdmin: async () => true }))
+  const res = fakeRes()
+  await handlers.invite(req({ name: 'DJ', email: 'dj@example.com' }), res)
+  assert.equal(repo.rows.get('abcde').role, 'dj')
+  assert.equal(repo.rows.get('abcde').basePayoutCad, 50)
+})
+
+test('crew base fee is paid per person once marked done', () => {
+  const report = computePayouts({
+    artists: [
+      { code: 'crew1', role: 'crew', crewRole: 'Front gate', basePayoutCad: 120, performed: true, status: 'signed' },
+      { code: 'crew2', role: 'crew', crewRole: 'Lighting', basePayoutCad: 200, performed: false, status: 'signed' },
+    ],
+    orders: [],
+  })
+  assert.equal(report.artists[0].basePayoutCad, 120)
+  assert.equal(report.artists[0].payoutCad, 120)
+  assert.equal(report.artists[1].payoutCad, 0)
+})
