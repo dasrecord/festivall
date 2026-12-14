@@ -194,7 +194,6 @@ h1 {
 }
 
 .price {
-  font-family: 'Zen Tokyo Zoo', 'Quasimoda Light', 'Helvetica Neue', Arial, sans-serif;
   font-size: 1.75rem;
   grid-row: span 2;
   align-self: center;
