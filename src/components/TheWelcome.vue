@@ -14,6 +14,7 @@ import das_record_logo from '../assets/images/das_record_logo_white_edited.png'
 import evolved_classic_logo from '../assets/images/evolved_classic_logo_white.png'
 import starcrossed_emblem from '../assets/images/starcrossed/starcrossed_emblem_white.png'
 import festivall_emblem_white from '../assets/images/festivall_emblem_white.png'
+import the_bash_emblem_white from '../assets/images/the_bash_emblem_white.png'
 import { logEvent } from 'firebase/analytics'
 import { festivall_analytics } from '@/firebase'
 
@@ -52,6 +53,23 @@ onMounted(() => {
           </template>
           <template #logo>
             <img :src="reunion_emblem" alt="reunion" class="reunion-emblem" />
+          </template>
+        </WelcomeItem>
+      </RouterLink>
+    </div>
+
+    <div class="wrapper">
+      <RouterLink to="/bash/tickets" @click="trackBrandClick('The Bash')">
+        <WelcomeItem class="welcome-item">
+          <template #icon>
+            <IconFestivall />
+          </template>
+          <template #heading><RouterLink to="/bash/tickets">The Bash</RouterLink></template>
+          <template #description>
+            A one-off birthday party at Cosmo Senior Center in Saskatoon on March 9, 2027.
+          </template>
+          <template #logo>
+            <img :src="the_bash_emblem_white" alt="The Bash" class="the-bash-emblem" />
           </template>
         </WelcomeItem>
       </RouterLink>
@@ -295,6 +313,9 @@ onMounted(() => {
 }
 .fuse-logo {
   width: 50%;
+}
+.the-bash-emblem {
+  width: 100%;
 }
 .blessed-coast-emblem {
   width: 100%;
