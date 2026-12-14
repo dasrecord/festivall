@@ -6,12 +6,12 @@ import IconFestivall from './icons/IconFestivall.vue'
 import reunion_emblem from '../assets/images/reunion_emblem_white.png'
 import fuse_logo from '../assets/images/fuse_logo_white.png'
 import bitcoin_block_party_emblem_white from '../assets/images/bitcoin_block_party_emblem_white.png'
-import placeholder_logo from '../assets/images/placeholder_logo_white.png'
+// import placeholder_logo from '../assets/images/placeholder_logo_white.png'
 import blessed_coast_emblem from '../assets/images/blessed_coast_emblem_white.png'
 import impact_logo from '../assets/images/impact_logo_white.png'
-import synergistic_logo from '../assets/images/synergistic_logo_white.png'
+// import synergistic_logo from '../assets/images/synergistic_logo_white.png'
 import das_record_logo from '../assets/images/das_record_logo_white_edited.png'
-import evolved_classic_logo from '../assets/images/evolved_classic_logo_white.png'
+// import evolved_classic_logo from '../assets/images/evolved_classic_logo_white.png'
 import starcrossed_emblem from '../assets/images/starcrossed/starcrossed_emblem_white.png'
 import festivall_emblem_white from '../assets/images/festivall_emblem_white.png'
 import the_bash_emblem_white from '../assets/images/the_bash_emblem_white.png'
@@ -49,7 +49,7 @@ onMounted(() => {
           <template #heading><RouterLink to="/reunion">The Reunion</RouterLink></template>
           <template #description>
             A three day family friendly music festival that takes place in the heart of the Canadian
-            prairies featuring some of the best electronic music DJs and local acts.
+            prairies.
           </template>
           <template #logo>
             <img :src="reunion_emblem" alt="reunion" class="reunion-emblem" />
@@ -59,14 +59,14 @@ onMounted(() => {
     </div>
 
     <div class="wrapper">
-      <RouterLink to="/bash/tickets" @click="trackBrandClick('The Bash')">
+      <RouterLink to="/bash" @click="trackBrandClick('The Bash')">
         <WelcomeItem class="welcome-item">
           <template #icon>
             <IconFestivall />
           </template>
           <template #heading><RouterLink to="/bash/tickets">The Bash</RouterLink></template>
           <template #description>
-            A one-off birthday party at Cosmo Senior Center in Saskatoon on March 9, 2027.
+            A one-night rager in the springtime, featuring the best local acts.
           </template>
           <template #logo>
             <img :src="the_bash_emblem_white" alt="The Bash" class="the-bash-emblem" />
@@ -83,8 +83,7 @@ onMounted(() => {
           </template>
           <template #heading><RouterLink to="/dasrecord">Das Record</RouterLink></template>
           <template #description>
-            A medical doctor by day and a DJ/musician/coder by night, Das Record is a live piano and
-            electronic music act and runs music festivals accross Canada.
+            Doctor, dj, developer, dad, Das Record does it all.
           </template>
           <template #logo>
             <img :src="das_record_logo" alt="das_record_logo" class="das-record-logo" />
@@ -101,8 +100,7 @@ onMounted(() => {
           </template>
           <template #heading><RouterLink to="/bitcoinblockparty">Bitcoin Block Party</RouterLink></template>
           <template #description>
-            A free, family-friendly event celebrating Bitcoin and the future of decentralized finance. 
-            Join us for a day of education, networking, and fun activities for all ages.
+            A free, family-friendly day of Bitcoin education, networking, and activities for all ages.
           </template>
           <template #logo>
             <img :src="bitcoin_block_party_emblem_white" alt="bitcoin block party" class="bitcoin-block-party-emblem" />
@@ -110,7 +108,7 @@ onMounted(() => {
         </WelcomeItem>
       </RouterLink>
     </div>
-    <div class="wrapper">
+    <!-- <div class="wrapper">
       <RouterLink to="/placeholder" @click="trackBrandClick('Placeholder')">
         <WelcomeItem class="welcome-item">
           <template #icon>
@@ -126,7 +124,7 @@ onMounted(() => {
           </template>
         </WelcomeItem>
       </RouterLink>
-    </div>
+    </div> -->
 
     <div class="wrapper">
       <RouterLink to="/blessedcoast" @click="trackBrandClick('Blessed Coast')">
@@ -151,7 +149,7 @@ onMounted(() => {
       </RouterLink>
     </div>
 
-    <div class="wrapper">
+    <!-- <div class="wrapper">
       <RouterLink to="/synergistic" @click="trackBrandClick('Synergistic Entertainment')">
         <WelcomeItem class="welcome-item">
           <template #icon>
@@ -168,7 +166,7 @@ onMounted(() => {
           </template>
         </WelcomeItem>
       </RouterLink>
-    </div>
+    </div> -->
 
     <div class="wrapper">
       <RouterLink to="/starcrossed" @click="trackBrandClick('Starcrossed')">
@@ -189,7 +187,7 @@ onMounted(() => {
       </RouterLink>
     </div>
 
-    <div class="wrapper">
+    <!-- <div class="wrapper">
       <a
         href="https://evolvedmusicgroup.com"
         @click="trackBrandClick('Evolved Music Group', 'external')"
@@ -214,7 +212,7 @@ onMounted(() => {
           </template>
         </WelcomeItem>
       </a>
-    </div>
+    </div> -->
 
     <div class="wrapper">
       <a
