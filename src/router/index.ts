@@ -8,6 +8,7 @@ import BashTicketsView from '@/views/BashTicketsView.vue'
 import BashSuccessView from '@/views/BashSuccessView.vue'
 import BashArtistOfferView from '@/views/BashArtistOfferView.vue'
 import BashArtistAdminView from '@/views/BashArtistAdminView.vue'
+import BashTicketPassView from '@/views/BashTicketPassView.vue'
 import ReunionAmenitiesView from '../views/ReunionAmenitiesView.vue'
 import ReunionFamilyView from '@/views/ReunionFamilyView.vue'
 import SeasonalPromoView from '@/views/SeasonalPromoView.vue'
@@ -329,6 +330,12 @@ const routes = [
     path: '/bash/artist/:code',
     name: 'bash-artist-offer',
     component: BashArtistOfferView,
+    meta: { showHeader: false }
+  },
+  {
+    path: '/bash/ticket/:id',
+    name: 'bash-ticket',
+    component: BashTicketPassView,
     meta: { showHeader: false }
   },
   {
