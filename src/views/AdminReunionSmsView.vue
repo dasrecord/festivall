@@ -10,7 +10,13 @@ import {
   SMS_RATE_TIME_ZONE,
   smsSegments
 } from '../../functions/sms-policy.js'
-import { parseSmsCsv, reviewSmsCandidates, MAX_CSV_BYTES, MAX_CSV_ROWS } from '@/utils/smsCsv'
+import {
+  parseSmsCsv,
+  reviewSmsCandidates,
+  detectSmsCsvLayout,
+  MAX_CSV_BYTES,
+  MAX_CSV_ROWS
+} from '@/utils/smsCsv'
 import {
   requestSms,
   SmsApiError,
@@ -336,8 +342,10 @@ async function readFile(event: Event) {
     rawCsv.value = decoded
     fileName.value = file.name
     csvRows.value = result.rows
-    nameColumn.value = -1
-    phoneColumn.value = -1
+    const layout = detectSmsCsvLayout(result.rows)
+    hasHeader.value = layout.hasHeader
+    nameColumn.value = layout.nameColumn
+    phoneColumn.value = layout.phoneColumn
     consentColumn.value = -1
     tagColumn.value = -1
     importSource.value = file.name.replace(/\.csv$/i, '').slice(0, 100)
@@ -369,6 +377,15 @@ async function loadFirebase() {
     notice.value = 'Firebase records loaded for review. Missing consent remains unknown.'
   })
 }
+watch(
+  () => importConsent.value.status,
+  (status) => {
+    if (status !== 'express' || importConsent.value.evidence.trim()) return
+    const date = new Date().toISOString().slice(0, 10)
+    importConsent.value.evidence = `Preconsented import "${importSource.value || 'CSV list'}": operator attests every row has express SMS consent for Reunion messages (attested ${date}).`
+  }
+)
+
 async function importContacts() {
   await operation(async () => {
     if (!importReviewed.value) throw new Error('Confirm column mapping and consent review first.')
@@ -930,9 +947,9 @@ onUnmounted(() => {
                   >Contact time zone<input v-model="importZone" placeholder="America/Regina"
                 /></label>
                 <label
-                  >Reviewed consent for this list<select v-model="importConsent.status">
-                    <option value="unknown">Unknown / review only</option>
-                    <option value="express">Existing express SMS consent</option>
+                  >Consent for this list<select v-model="importConsent.status">
+                    <option value="unknown">Unknown / review only (not sendable)</option>
+                    <option value="express">Preconsented: all rows have express SMS consent</option>
                   </select></label
                 >
                 <label
@@ -963,8 +980,8 @@ onUnmounted(() => {
                 <li v-for="row in visibleImportRows" :key="row.candidate.row">
                   <strong
                     >Row {{ row.candidate.row }} · {{ row.candidate.name || 'Unnamed' }}</strong
-                  ><span>{{ row.candidate.phone }} → {{ row.phone || 'INVALID' }}</span
-                  ><span>{{ row.issue }}</span
+                  ><span>{{ row.candidate.phone || '(no phone)' }} → {{ row.phone || 'INVALID' }}</span
+                  ><span>{{ !row.phone && phoneColumn < 0 ? 'Choose the phone column above' : row.issue }}</span
                   ><small
                     >Consent: {{ row.candidate.consent.status }} ·
                     {{ row.candidate.consent.evidence || 'No evidence recorded' }}</small

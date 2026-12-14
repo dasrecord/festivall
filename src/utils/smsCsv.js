@@ -26,6 +26,30 @@ export function parseSmsCsv(content, delimiter = '') {
 }
 
 /**
+ * Suggests layout defaults from the data. The operator can still change every choice.
+ * @param {string[][]} rows
+ * @param {string} country
+ */
+export function detectSmsCsvLayout(rows, country = 'CA') {
+  const width = Math.max(0, ...rows.map((r) => r.length))
+  const phoneCounts = Array.from({ length: width }, (_, col) =>
+    rows.filter((r) => normalizePhone(r[col] || '', country)).length
+  )
+  const phoneColumn = phoneCounts.reduce(
+    (best, count, col) => (count > 0 && count > (phoneCounts[best] ?? 0) ? col : best),
+    -1
+  )
+  const firstRowHasPhone = rows[0]?.some((cell) => normalizePhone(cell || '', country))
+  const hasHeader = !firstRowHasPhone && rows.length > 1
+  const nameColumn = Array.from({ length: width }, (_, col) => col).find(
+    (col) =>
+      col !== phoneColumn &&
+      rows.some((r) => /[a-z]/i.test(r[col] || '') && !/\d/.test(r[col] || ''))
+  )
+  return { hasHeader, phoneColumn, nameColumn: nameColumn ?? -1 }
+}
+
+/**
  * @param {import('./smsApi').SmsCandidate[]} candidates
  * @param {import('./smsApi').SmsContact[]} contacts
  * @param {string} country

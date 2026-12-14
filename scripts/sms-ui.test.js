@@ -242,7 +242,7 @@ test(
       await field('Name column', '2')
       await field('Phone column', '1')
       await field('Consent / withdrawal column', '0')
-      await field('Reviewed consent for this list', 'express')
+      await field('Consent for this list', 'express')
       await field(
         'Consent evidence / source / scope',
         'Synthetic fixture consent; no real contact data.'
