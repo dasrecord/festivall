@@ -4,7 +4,8 @@
     <canvas ref="canvasEl" class="burst" aria-hidden="true"></canvas>
     <section class="hero">
       <p class="wordmark">are you ready?</p>
-      <h1 ref="titleEl" class="title" :aria-label="THE_BASH.name"><span v-for="(ch, i) in letters" :key="i" class="letter" aria-hidden="true">{{ ch }}</span></h1>
+      <h1 class="sr-only">{{ THE_BASH.name }}</h1>
+      <img ref="titleEl" :src="the_bash_emblem_white" :alt="THE_BASH.name" class="the-bash-emblem" />
       <p class="meta">{{ THE_BASH.date }}</p>
       <p class="meta">{{ THE_BASH.startTime }} – {{ THE_BASH.endTime }}</p>
       <div class="links">
@@ -36,13 +37,13 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { RouterLink } from 'vue-router'
 import { THE_BASH } from '@/config/theBashConfig.js'
+import the_bash_emblem_white from '@/assets/images/the_bash_emblem_white.png'
 
 const titleEl = ref(null)
 const canvasEl = ref(null)
-const letters = computed(() => [...THE_BASH.name].map((c) => (c === ' ' ? '\u00a0' : c)))
 const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 let ctx = null
@@ -93,7 +94,7 @@ function drawParticles() {
 }
 
 function explodeTitle(x, y) {
-  const els = titleEl.value?.querySelectorAll('.letter') ?? []
+  const els = titleEl.value ? [titleEl.value] : []
   els.forEach((el) => {
     const r = el.getBoundingClientRect()
     const dx = r.left + r.width / 2 - x
@@ -161,9 +162,20 @@ onBeforeUnmount(() => {
   z-index: 2;
 }
 
-.letter {
-  display: inline-block;
+.the-bash-emblem {
+  display: block;
+  width: clamp(16rem, 55vw, 44rem);
+  height: auto;
   will-change: transform;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 /* Hairline sits in the outer margin like a frame; content stays inside the mat. */
@@ -206,14 +218,6 @@ onBeforeUnmount(() => {
   opacity: 0.7;
 }
 
-.title {
-  margin: 0;
-  font-size: clamp(3rem, 12vw, 9rem);
-  font-weight: normal;
-  letter-spacing: 0.04em;
-  line-height: 0.95;
-}
-
 .meta,
 .value {
   font-size: 0.95rem;
@@ -227,7 +231,9 @@ onBeforeUnmount(() => {
   padding-top: 1.25rem;
 }
 
+/* Section headings only. Zen Tokyo Zoo is not loaded yet, so this falls back to the body font. */
 .label {
+  font-family: 'Zen Tokyo Zoo', 'Quasimoda Light', 'Helvetica Neue', Arial, sans-serif;
   font-size: 0.75rem;
   opacity: 0.6;
 }
