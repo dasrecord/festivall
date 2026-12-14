@@ -1,0 +1,32 @@
+[Unit]
+Description=Reunion SMS inbound filter (STOP forwarding and #keyword replies)
+Wants=network-online.target tailscaled.service
+After=network-online.target tailscaled.service
+
+[Service]
+Type=simple
+User=reunion-sms
+WorkingDirectory=/opt/festivall
+Environment=NODE_ENV=production
+# Gateway URL/credentials (only needed when SMS_KEYWORD_REPLIES=true).
+Environment=SMS_WORKER_ENV_FILE=/etc/reunion-sms/worker.env
+# Festivall web config (VITE_APP_FESTIVALL_PROJECT_ID / _API_KEY) for the livestream schedule.
+Environment=FESTIVALL_ENV_FILE=/opt/festivall/.env.festivall
+Environment=SMS_WEBHOOK_SIGNING_KEY_FILE=/etc/reunion-sms/webhook-signing-key
+Environment=SMS_GATEWAY_DEVICE_ID=<gateway device id>
+Environment=SMS_STOP_LEDGER_FILE=/var/lib/reunion-sms/stopped.json
+Environment=SMS_KEYWORD_REPLIES=true
+Environment=SMS_KEYWORD_MAX_PER_NUMBER_HOUR=3
+Environment=SMS_KEYWORD_MAX_TOTAL_HOUR=30
+StateDirectory=reunion-sms
+ExecStart=/usr/bin/node /opt/festivall/scripts/sms-inbound.js
+Restart=on-failure
+RestartSec=15
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

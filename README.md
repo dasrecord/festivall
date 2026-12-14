@@ -342,8 +342,33 @@ receiver independently checks the signature and device, ignores other events, an
 persists suppressions before acknowledgment. If forwarding fails, Linux returns an
 error so the gateway can retry. A separate worker heartbeat does not prove that the
 inbound filter is healthy; verify the filter and gateway webhook before sending.
-Replies and STOP acknowledgments are **not sent** in this release. Do not substitute
+STOP acknowledgments are **not sent** in this release. Do not substitute
 a third-party webhook inspection service with real contact data.
+
+#### #keyword auto-replies
+
+With `SMS_KEYWORD_REPLIES=true`, the same Linux filter answers inbound `#keywords`
+directly through the phone gateway (using `SMS_GATEWAY_URL`/`USERNAME`/`PASSWORD`).
+Message text still never leaves Linux. Supported keywords: `#nextevent`,
+`#livestream` and `#help`. A message made of only an unknown tag gets the help list,
+and tags inside ordinary sentences are ignored. Add new commands in
+`defaultCommands` in [`scripts/sms-keywords.js`](scripts/sms-keywords.js).
+
+Event details come from [`scripts/sms-events.js`](scripts/sms-events.js). Reunion
+and Bitcoin Block Party details come from their `src/config` files, and The Bash
+from `src/config/theBashConfig.js` once it is present (dates shown as `T.B.A` are
+left out of `#nextevent`). Upcoming livestreams are read from Festivall's public
+`livestream_intakes` Firestore collection with `VITE_APP_FESTIVALL_PROJECT_ID` and
+`VITE_APP_FESTIVALL_API_KEY`, loaded from `FESTIVALL_ENV_FILE`.
+
+Replies are rate limited in memory: `SMS_KEYWORD_MAX_PER_NUMBER_HOUR` (default 3)
+and `SMS_KEYWORD_MAX_TOTAL_HOUR` (default 30). Gateway retries of the same message
+are answered only once. Numbers that text STOP to this filter are recorded as SHA-256
+hashes in `SMS_STOP_LEDGER_FILE`. A later keyword from a recorded number still gets an
+answer, with a playful "still opted out" note instead of the opt-out footer. STOPs
+recorded only in the SMS Desk are not in this ledger. See
+[`scripts/reunion-sms-inbound.service`](scripts/reunion-sms-inbound.service) for the
+service configuration.
 
 #### Live-send prerequisites and limitations
 
