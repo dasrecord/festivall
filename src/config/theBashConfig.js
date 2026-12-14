@@ -2,7 +2,7 @@
 // Same shape as REUNION_FESTIVAL so the shared Festivall views can read either one.
 
 export const THE_BASH = {
-  name: 'The Bash',
+  name: 'THE BASH',
   tagline: '⟢Powered by Festivall⟣',
   year: 2027,
   date: 'Tuesday, March 9, 2027',
