@@ -17,7 +17,7 @@ jobs:
       - name: Write functions env
         working-directory: bash-functions
         env:
-          BASH_FUNCTIONS_ENV: ${{ secrets.BASH_FUNCTIONS_ENV }}
+          BASH_FUNCTIONS_ENV: ${{ vars.BASH_FUNCTIONS_ENV }}
         run: printf '%s\n' "$BASH_FUNCTIONS_ENV" > .env
       - name: Deploy Bash functions
         working-directory: bash-functions
