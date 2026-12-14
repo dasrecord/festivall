@@ -95,17 +95,16 @@ export function createBashStore({ getDb }) {
 }
 
 // FESTIVALL ID_CODEs: a signed DJ code in the Bash project, or a Reunion 2026 participant code.
-export function createPromoLookup({ getDb, getReunionDb, year = 2026 }) {
+export function createPromoLookup({ getDb, isReunionCode }) {
   return async (idCode) => {
     const artist = await getDb().collection('bash_artists').doc(idCode).get()
     if (artist.exists && artist.get('status') === 'signed') return 'artist'
-    const reunion = await getReunionDb().collection(`participants_${year}`).doc(idCode).get()
-    return reunion.exists ? 'reunion' : null
+    return (await isReunionCode(idCode)) ? 'reunion' : null
   }
 }
 
-export function createReunionCodeTaken({ getReunionDb, year = 2026 }) {
-  return async (idCode) => (await getReunionDb().collection(`participants_${year}`).doc(idCode).get()).exists
+export function createReunionCodeTaken({ isReunionCode }) {
+  return async (idCode) => isReunionCode(idCode)
 }
 
 // DJ records live in bash_artists/{code}. Signing issues the artist pass in the same transaction.

@@ -8,6 +8,7 @@ import { createBashCheckoutHandler, createBashWebhookHandler } from './bash-hand
 import { createArtistHandlers } from './bash-artists.js'
 import { createTicketHandler } from './bash-ticket.js'
 import { createArtistRepo, createBashStore, createPromoLookup, createReunionCodeTaken } from './bash-store.js'
+import { createReunionCodeLookup } from './bash-reunion-lookup.js'
 
 // Mirrors `roles` in src/config/theBashConfig.js. Only these Firebase Auth users can manage DJs and payouts.
 const BASH_ADMIN_UIDS = [
@@ -17,11 +18,14 @@ const BASH_ADMIN_UIDS = [
 ]
 
 const app = initializeApp()
-const reunionProject = defineString('REUNION_PROJECT_ID', { default: 'reunionfestivall' })
+const reunionLookupUrl = defineString('REUNION_LOOKUP_URL', {
+  default: 'https://us-central1-festivall-6969.cloudfunctions.net/reunionCodeLookup',
+})
 const festivallAuthProject = defineString('FESTIVALL_AUTH_PROJECT_ID', { default: 'festivall-6969' })
 const siteUrl = defineString('SITE_URL', { default: 'https://festivall.ca' })
 const stripeSecretKey = defineSecret('STRIPE_SECRET_KEY')
 const stripeWebhookSecret = defineSecret('STRIPE_WEBHOOK_SECRET')
+const reunionLookupSecret = defineSecret('REUNION_LOOKUP_SECRET')
 
 const allowedOrigins = ['https://festivall.ca', 'http://localhost:5173']
 
@@ -31,11 +35,10 @@ function stripe() {
   return stripeClient
 }
 
-let reunionApp
-function reunionFirestore() {
-  if (!reunionApp) reunionApp = initializeApp({ projectId: reunionProject.value() }, 'reunion')
-  return getFirestore(reunionApp)
-}
+const isReunionCode = createReunionCodeLookup({
+  getUrl: () => reunionLookupUrl.value(),
+  getSecret: () => reunionLookupSecret.value(),
+})
 
 // Firebase Auth lives in festivall-6969, so ID tokens are verified against that project.
 let authApp
@@ -48,7 +51,7 @@ const logError = (error) => console.error('Bash request failed:', error)
 const bashDb = () => getFirestore(app)
 const store = createBashStore({ getDb: bashDb })
 const artistRepo = createArtistRepo({ getDb: bashDb })
-const reunionCodeTaken = createReunionCodeTaken({ getReunionDb: reunionFirestore })
+const reunionCodeTaken = createReunionCodeTaken({ isReunionCode })
 const artistHandlers = () =>
   createArtistHandlers({
     repo: artistRepo,
@@ -72,10 +75,10 @@ async function isAdminRequest(req) {
 }
 
 export const bashCheckout = onRequest(
-  { region: 'us-central1', invoker: 'public', cors: allowedOrigins, secrets: [stripeSecretKey] },
+  { region: 'us-central1', invoker: 'public', cors: allowedOrigins, secrets: [stripeSecretKey, reunionLookupSecret] },
   createBashCheckoutHandler({
     store,
-    findPromoCode: createPromoLookup({ getDb: bashDb, getReunionDb: reunionFirestore }),
+    findPromoCode: createPromoLookup({ getDb: bashDb, isReunionCode }),
     createSession: (params) => stripe().checkout.sessions.create(params),
     getSiteUrl: () => siteUrl.value(),
     logError
@@ -102,7 +105,7 @@ export const bashArtistSign = onRequest(
 )
 
 export const bashArtistInvite = onRequest(
-  { region: 'us-central1', invoker: 'public', cors: allowedOrigins },
+  { region: 'us-central1', invoker: 'public', cors: allowedOrigins, secrets: [reunionLookupSecret] },
   (req, res) => artistHandlers().invite(req, res)
 )
 
