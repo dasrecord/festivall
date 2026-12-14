@@ -75,9 +75,10 @@
             <button
               v-if="isAdmin"
               class="del-btn"
+              :class="{ armed: armedKey === `del-revenue:${r.id}` }"
               @click="removeOtherRevenue(r.id)"
               title="Remove"
-            >×</button>
+            >{{ armedKey === `del-revenue:${r.id}` ? 'Delete?' : '×' }}</button>
           </div>
           <div v-if="!otherRevenueItems.length" class="empty-row">No entries yet</div>
 
@@ -140,11 +141,11 @@
               <button
                 v-if="isAdmin"
                 class="mini-toggle"
-                :class="getCompPaid(a.application?.data?.rates) ? 'paid' : 'pending'"
+                :class="[getCompPaid(a.application?.data) ? 'paid' : 'pending', { armed: armedKey === `comp:${a.id}` }]"
                 @click="toggleCompensationPaid(a.id)"
-                :title="getCompPaid(a.application?.data?.rates) ? 'Mark as unpaid' : 'Mark as paid'"
+                :title="getCompPaid(a.application?.data) ? 'Mark as unpaid' : 'Mark as paid'"
               >
-                {{ getCompPaid(a.application?.data?.rates) ? 'Paid' : 'Mark paid' }}
+                {{ armedKey === `comp:${a.id}` ? 'Confirm?' : getCompPaid(a.application?.data) ? 'Paid' : 'Mark paid' }}
               </button>
               <span v-if="advancesByArtist[a.id_code]" class="advance-tag" :title="`${fmtCAD(advancesByArtist[a.id_code])} advanced`">adv. −{{ fmtCAD(advancesByArtist[a.id_code]) }}</span>
               <span v-if="getAddons(a.application?.data?.rates).tent" class="addon-tag" title="Tent">Tent</span>
@@ -184,11 +185,11 @@
               <button
                 v-if="isAdmin"
                 class="mini-toggle"
-                :class="getCompPaid(s.application?.data?.rates) ? 'paid' : 'pending'"
+                :class="[getCompPaid(s.application?.data) ? 'paid' : 'pending', { armed: armedKey === `comp:${s.id}` }]"
                 @click="toggleCompensationPaid(s.id)"
-                :title="getCompPaid(s.application?.data?.rates) ? 'Mark as unpaid' : 'Mark as paid'"
+                :title="getCompPaid(s.application?.data) ? 'Mark as unpaid' : 'Mark as paid'"
               >
-                {{ getCompPaid(s.application?.data?.rates) ? 'Paid' : 'Mark paid' }}
+                {{ armedKey === `comp:${s.id}` ? 'Confirm?' : getCompPaid(s.application?.data) ? 'Paid' : 'Mark paid' }}
               </button>
               <span v-if="getAddons(s.application?.data?.rates).tent" class="addon-tag" title="Tent">Tent</span>
               <span v-if="getAddons(s.application?.data?.rates).sleeping_bag" class="addon-tag" title="Sleeping Bag">SB</span>
@@ -236,11 +237,11 @@
               <button
                 v-if="isAdmin"
                 class="mini-toggle"
-                :class="r.paid === true ? 'paid' : 'pending'"
+                :class="[r.paid === true ? 'paid' : 'pending', { armed: armedKey === `receipt:${r.id}` }]"
                 @click="toggleReceiptPaid(r.id)"
                 :title="r.paid === true ? 'Mark as unpaid' : 'Mark as paid'"
               >
-                {{ r.paid === true ? 'Paid' : 'Mark paid' }}
+                {{ armedKey === `receipt:${r.id}` ? 'Confirm?' : r.paid === true ? 'Paid' : 'Mark paid' }}
               </button>
             </div>
           </template>
@@ -261,6 +262,7 @@
           :receipts="receiptsByCategory('infrastructure')"
           :target="BUDGET_TARGETS.infrastructure"
           :is-admin="isAdmin"
+          :armed-key="armedKey"
           :saving="saving"
           @add="addItem"
           @remove="removeItem"
@@ -277,6 +279,7 @@
           :receipts="receiptsByCategory('marketing')"
           :target="BUDGET_TARGETS.marketing"
           :is-admin="isAdmin"
+          :armed-key="armedKey"
           :saving="saving"
           @add="addItem"
           @remove="removeItem"
@@ -293,6 +296,7 @@
           :receipts="receiptsByCategory('food')"
           :target="BUDGET_TARGETS.food"
           :is-admin="isAdmin"
+          :armed-key="armedKey"
           :saving="saving"
           @add="addItem"
           @remove="removeItem"
@@ -309,6 +313,7 @@
           :receipts="receiptsByCategory('miscellaneous')"
           :target="BUDGET_TARGETS.miscellaneous"
           :is-admin="isAdmin"
+          :armed-key="armedKey"
           :saving="saving"
           @add="addItem"
           @remove="removeItem"
@@ -490,9 +495,11 @@ const getAddons = (rates) => {
   return rates.addons || {}
 }
 
-const getCompPaid = (rates) => {
-  if (!rates || typeof rates !== 'object') return false
-  return rates.paid === true
+// Legacy free-text rates are strings, so their paid flag lives beside them in rates_paid.
+const getCompPaid = (data) => {
+  const rates = data?.rates
+  if (rates && typeof rates === 'object') return rates.paid === true
+  return data?.rates_paid === true
 }
 
 const fmtAmount = (amount, currency) => {
@@ -557,13 +564,13 @@ const staffNonMonetary = computed(() =>
 
 const artistMonetaryTotal = computed(() =>
   artistsMonetary.value
-    .filter((a) => a.parsedCurrency === 'CAD' && getCompPaid(a.application?.data?.rates) !== true)
+    .filter((a) => a.parsedCurrency === 'CAD' && !getCompPaid(a.application?.data))
     .reduce((sum, a) => sum + (a.parsedAmount || 0), 0)
 )
 
 const staffMonetaryTotal = computed(() =>
   staffMonetary.value
-    .filter((s) => s.parsedCurrency === 'CAD' && getCompPaid(s.application?.data?.rates) !== true)
+    .filter((s) => s.parsedCurrency === 'CAD' && !getCompPaid(s.application?.data))
     .reduce((sum, s) => sum + (s.parsedAmount || 0), 0)
 )
 
@@ -658,14 +665,28 @@ const addItem = async ({ category, label, amount }) => {
   }
 }
 
+// First click arms the toggle; a second click within 4s commits it.
+const armedKey = ref(null)
+let armTimer = null
+const confirmArmed = (key) => {
+  clearTimeout(armTimer)
+  if (armedKey.value === key) {
+    armedKey.value = null
+    return true
+  }
+  armedKey.value = key
+  armTimer = setTimeout(() => { armedKey.value = null }, 4000)
+  return false
+}
+
 const toggleItemPaid = async (id) => {
-  if (!isAdmin.value) return
+  if (!isAdmin.value || !confirmArmed(`item:${id}`)) return
   const target = budgetItems.value.find((item) => item.id === id)
   if (!target) return
 
   try {
     await updateDoc(doc(reunion_db, REUNION_FESTIVAL.dashboardCollections.budget, id), {
-      paid: target.paid === false
+      paid: target.paid !== true
     })
   } catch (e) {
     console.error('Error updating budget item paid state:', e)
@@ -673,13 +694,13 @@ const toggleItemPaid = async (id) => {
 }
 
 const toggleReceiptPaid = async (id) => {
-  if (!isAdmin.value) return
+  if (!isAdmin.value || !confirmArmed(`receipt:${id}`)) return
   const target = receiptItems.value.find((item) => item.id === id)
   if (!target) return
 
   try {
     await updateDoc(doc(reunion_db, REUNION_FESTIVAL.dashboardCollections.receipts, id), {
-      paid: target.paid === false
+      paid: target.paid !== true
     })
   } catch (e) {
     console.error('Error updating receipt paid state:', e)
@@ -687,27 +708,25 @@ const toggleReceiptPaid = async (id) => {
 }
 
 const toggleCompensationPaid = async (participantId) => {
-  if (!isAdmin.value) return
+  if (!isAdmin.value || !confirmArmed(`comp:${participantId}`)) return
   const participant = participants.value.find((p) => p.id === participantId)
   if (!participant) return
 
-  const rates = participant.application?.data?.rates || {}
-  const nextPaid = rates.paid === false
+  const rates = participant.application?.data?.rates
+  const nextPaid = !getCompPaid(participant.application?.data)
+  const update = rates && typeof rates === 'object'
+    ? { 'application.data.rates.paid': nextPaid }
+    : { 'application.data.rates_paid': nextPaid }
 
   try {
-    await updateDoc(doc(reunion_db, REUNION_FESTIVAL.dashboardCollections.participants, participantId), {
-      'application.data.rates': {
-        ...rates,
-        paid: nextPaid
-      }
-    })
+    await updateDoc(doc(reunion_db, REUNION_FESTIVAL.dashboardCollections.participants, participantId), update)
   } catch (e) {
     console.error('Error updating compensation paid state:', e)
   }
 }
 
 const removeItem = async (id) => {
-  if (!isAdmin.value) return
+  if (!isAdmin.value || !confirmArmed(`del-item:${id}`)) return
   try {
     await deleteDoc(doc(reunion_db, REUNION_FESTIVAL.dashboardCollections.budget, id))
   } catch (e) {
@@ -716,7 +735,7 @@ const removeItem = async (id) => {
 }
 
 const removeReceipt = async (id) => {
-  if (!isAdmin.value) return
+  if (!isAdmin.value || !confirmArmed(`del-receipt:${id}`)) return
   try {
     await deleteDoc(doc(reunion_db, REUNION_FESTIVAL.dashboardCollections.receipts, id))
   } catch (e) {
@@ -743,7 +762,7 @@ const submitOtherRevenue = async () => {
 }
 
 const removeOtherRevenue = async (id) => {
-  if (!isAdmin.value) return
+  if (!isAdmin.value || !confirmArmed(`del-revenue:${id}`)) return
   try {
     await deleteDoc(doc(reunion_db, REUNION_FESTIVAL.dashboardCollections.otherRevenue, id))
   } catch (e) {
@@ -791,6 +810,7 @@ onUnmounted(() => {
   if (unsubscribeReceipts) unsubscribeReceipts()
   if (unsubscribeOtherRevenue) unsubscribeOtherRevenue()
   if (authCheckHandler) window.removeEventListener('storage', authCheckHandler)
+  clearTimeout(armTimer)
 })
 </script>
 
@@ -1037,6 +1057,12 @@ h1 {
   color: #ff6b6b;
 }
 
+.del-btn.armed {
+  color: #ff6b6b;
+  font-size: 11px;
+  font-weight: 600;
+}
+
 /* ── State row ───────────────────────────────────────────────────────────────── */
 .state-row {
   padding: 2rem;
@@ -1104,6 +1130,12 @@ h1 {
   border-color: rgba(255, 180, 70, 0.9);
   background: rgba(255, 180, 70, 0.12);
   color: #ffd37a;
+}
+
+.mini-toggle.armed {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
 }
 
 .addon-tag {

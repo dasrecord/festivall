@@ -37,8 +37,8 @@ setLivestreamIntakePrivacy(window.location.pathname)
 
 const reunion_app = initializeApp(ReunionConfig, 'reunion')
 const reunion_db = getFirestore(reunion_app)
-// Local testing: write to the Firestore emulator, never live data.
-if (['localhost', '127.0.0.1'].includes(window.location.hostname)) {
+// Opt-in: set VITE_USE_FIRESTORE_EMULATOR=true to keep local writes off live data.
+if (import.meta.env.DEV && import.meta.env.VITE_USE_FIRESTORE_EMULATOR === 'true') {
   connectFirestoreEmulator(reunion_db, '127.0.0.1', 8080)
 }
 const reunion_storage = getStorage(reunion_app)

@@ -132,8 +132,8 @@ const volunteerDates = computed(() => {
   const dates = []
   const cur = new Date(REUNION_FESTIVAL.volunteerPhases.phase1Start)
   cur.setHours(12, 0, 0, 0)
-  const end = new Date(REUNION_FESTIVAL.mondayDate)
-  end.setHours(12, 0, 0, 0)
+  const [cleanupMonth, cleanupDay] = REUNION_FESTIVAL.volunteerShiftParams.cleanupcrew.day
+  const end = new Date(REUNION_FESTIVAL.year, cleanupMonth - 1, cleanupDay, 12)
   while (cur <= end) {
     dates.push(`${monthNames[cur.getMonth()]} ${cur.getDate()}`)
     cur.setDate(cur.getDate() + 1)

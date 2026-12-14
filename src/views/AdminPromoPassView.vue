@@ -84,7 +84,7 @@
             <input
               v-model="form.selectedDay"
               type="text"
-              placeholder="Friday, Sept 4, 2026"
+              :placeholder="REUNION_FESTIVAL.dayPassOptions[0].label"
             />
           </label>
           <div class="two-col">

@@ -225,14 +225,14 @@ export const REUNION_FESTIVAL = {
       label: 'Setup Crew',
       minimumLabel: 'Minimum One 8-Hour Shift PreShow',
       shift: ['10:00', '18:00'],
-      days: [[8, 24, 9, 4]], // [startMonth, startDay, endMonth, endDay]
+      days: [[8, 24, 9, 3]], // [startMonth, startDay, endMonth, endDay]
       duration: 8
     },
     frontgate: {
       label: 'Front Gate',
       minimumLabel: 'Minimum Three 2-Hour Shifts Per Weekend',
       shift: ['10:00', '24:00'],
-      days: [[9, 4, 9, 6]],
+      days: [[9, 3, 9, 5]],
       duration: 2,
       repeat: true
     },
@@ -243,7 +243,7 @@ export const REUNION_FESTIVAL = {
         ['11:00', '15:00'],
         ['17:00', '21:00']
       ],
-      days: [[9, 4, 9, 6]],
+      days: [[9, 3, 9, 5]],
       duration: 4
     },
     stagecrew: {
@@ -251,7 +251,7 @@ export const REUNION_FESTIVAL = {
       minimumLabel: 'Minimum Two 4-Hour Shifts Per Weekend',
       shift: ['08:00', '24:00'],
       overnight: ['00:00', '04:00'],
-      days: [[9, 4, 9, 6]],
+      days: [[9, 3, 9, 5]],
       duration: 4
     },
     cleanupcrew: {
@@ -265,7 +265,7 @@ export const REUNION_FESTIVAL = {
       label: 'Arcade Attendant',
       minimumLabel: 'Minimum Two 4-Hour Shifts Per Weekend',
       shift: ['12:00', '24:00'],
-      days: [[9, 4, 9, 6]],
+      days: [[9, 3, 9, 5]],
       duration: 4,
       repeat: true
     },

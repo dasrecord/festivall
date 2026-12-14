@@ -20,18 +20,19 @@
       <button
         v-if="isAdmin"
         class="mini-toggle"
-        :class="item.paid === true ? 'paid' : 'pending'"
+        :class="[item.paid === true ? 'paid' : 'pending', { armed: armedKey === `item:${item.id}` }]"
         @click="$emit('toggle-paid', item.id)"
         :title="item.paid === true ? 'Mark as unpaid' : 'Mark as paid'"
       >
-        {{ item.paid === true ? 'Paid' : 'Mark paid' }}
+        {{ armedKey === `item:${item.id}` ? 'Confirm?' : item.paid === true ? 'Paid' : 'Mark paid' }}
       </button>
       <button
         v-if="isAdmin"
         class="del-btn"
+        :class="{ armed: armedKey === `del-item:${item.id}` }"
         @click="$emit('remove', item.id)"
         title="Remove"
-      >×</button>
+      >{{ armedKey === `del-item:${item.id}` ? 'Delete?' : '×' }}</button>
     </div>
 
     <div v-if="!items.length" class="empty-row">No entries yet</div>
@@ -60,18 +61,19 @@
         <button
           v-if="isAdmin"
           class="mini-toggle"
-          :class="r.paid === true ? 'paid' : 'pending'"
+          :class="[r.paid === true ? 'paid' : 'pending', { armed: armedKey === `receipt:${r.id}` }]"
           @click="$emit('toggle-receipt-paid', r.id)"
           :title="r.paid === true ? 'Mark as unpaid' : 'Mark as paid'"
         >
-          {{ r.paid === true ? 'Paid' : 'Mark paid' }}
+          {{ armedKey === `receipt:${r.id}` ? 'Confirm?' : r.paid === true ? 'Paid' : 'Mark paid' }}
         </button>
         <button
           v-if="isAdmin"
           class="del-btn"
+          :class="{ armed: armedKey === `del-receipt:${r.id}` }"
           @click="$emit('remove-receipt', r.id)"
           title="Remove receipt"
-        >×</button>
+        >{{ armedKey === `del-receipt:${r.id}` ? 'Delete?' : '×' }}</button>
       </div>
       <div class="subtotal-row">
         <span class="subtotal-label">Receipts</span>
@@ -116,7 +118,8 @@ const props = defineProps({
   receipts: { type: Array, default: () => [] },
   target: { type: Number, default: 0 },
   isAdmin: { type: Boolean, default: false },
-  saving: { type: Boolean, default: false }
+  saving: { type: Boolean, default: false },
+  armedKey: { type: String, default: null }
 })
 
 const emit = defineEmits(['add', 'remove', 'remove-receipt', 'toggle-paid', 'toggle-receipt-paid'])
@@ -315,6 +318,12 @@ const submit = () => {
   color: #ffd37a;
 }
 
+.mini-toggle.armed {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
 .add-btn:disabled {
   opacity: 0.4;
   cursor: default;
@@ -333,6 +342,12 @@ const submit = () => {
 
 .del-btn:hover {
   color: #ff6b6b;
+}
+
+.del-btn.armed {
+  color: #ff6b6b;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .red    { color: #ef5350; }
