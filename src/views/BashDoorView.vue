@@ -3,8 +3,8 @@
     <div class="frame" aria-hidden="true"></div>
     <section class="mat">
       <header>
-        <p class="kicker">The Bash · door</p>
-        <h1>Door</h1>
+        <p class="kicker">The Bash</p>
+        <h1>door scanner</h1>
       </header>
 
       <p v-if="error" class="error" role="alert">{{ error }}</p>
