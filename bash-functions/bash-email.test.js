@@ -22,6 +22,20 @@ test('offer posts to the thebash_email route with value1/2/3', async () => {
   assert.match(calls[0].body.value3, /https:\/\/festivall\.ca\/bash\/artist\/abcde/)
 })
 
+test('email body is a multi-line HTML document', async () => {
+  const { calls, postRelay } = recorder()
+  await createBashEmailer({ postRelay }).offer({
+    name: 'DJ',
+    email: 'dj@example.com',
+    roleLabel: 'DJ',
+    offerUrl: 'https://festivall.ca/bash/artist/abcde',
+  })
+  const body = calls[0].body.value3
+  assert.match(body, /^<!DOCTYPE html>/)
+  assert.ok(body.split('\n').length > 5)
+  assert.match(body, /<\/p>\n/)
+})
+
 test('escapes names so user input cannot inject HTML', async () => {
   const { calls, postRelay } = recorder()
   await createBashEmailer({ postRelay }).ticket({

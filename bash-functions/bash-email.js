@@ -22,9 +22,16 @@ export function calendarUrl() {
   return `https://calendar.google.com/calendar/render?${params}`
 }
 
-const wrap = (inner) =>
-  `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#111">${inner}` +
-  `<hr><p style="text-align:center;color:#666;">⟢Powered by Festivall⟣</p></div>`
+// One block per line, so the body arrives as readable HTML rather than one collapsed line.
+const wrap = (blocks) =>
+  [
+    '<!DOCTYPE html>',
+    '<html><body style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#111">',
+    ...blocks,
+    '<hr>',
+    '<p style="text-align:center;color:#666;">⟢Powered by Festivall⟣</p>',
+    '</body></html>',
+  ].join('\n')
 
 const button = (href, label) =>
   `<p><a href="${escapeHtml(href)}" style="display:inline-block;padding:12px 20px;background:#111;color:#fff;text-decoration:none;border-radius:6px">${escapeHtml(label)}</a></p>`
@@ -34,26 +41,26 @@ export function createBashEmailer({ postRelay }) {
 
   return {
     offer({ name, email, roleLabel, offerUrl }) {
-      const body = wrap(
-        `<p>Hi ${escapeHtml(name)},</p>` +
-          `<p>Festivall wants to book you for <strong>${escapeHtml(EVENT.title)}</strong> as ${escapeHtml(roleLabel)}.</p>` +
-          `<p>Review your offer and sign to lock in your pass.</p>` +
-          button(offerUrl, 'View your offer') +
-          `<p>The Bash Team</p>`
-      )
+      const body = wrap([
+        `<p>Hi ${escapeHtml(name)},</p>`,
+        `<p>Festivall wants to book you for <strong>${escapeHtml(EVENT.title)}</strong> as ${escapeHtml(roleLabel)}.</p>`,
+        '<p>Review your offer and sign to lock in your pass.</p>',
+        button(offerUrl, 'View your offer'),
+        '<p>The Bash Team</p>',
+      ])
       return send(email, 'Festivall wants to book you', body)
     },
 
     ticket({ name, email, tierLabel, ticketUrl }) {
-      const body = wrap(
-        `<p>Hi ${escapeHtml(name)},</p>` +
-          `<p>You're going to <strong>${escapeHtml(EVENT.title)}</strong>. Your <strong>${escapeHtml(tierLabel)}</strong> is confirmed.</p>` +
-          `<p>Show this ticket at the door:</p>` +
-          button(ticketUrl, 'View your ticket') +
-          `<p>${escapeHtml(EVENT.location)}<br>Tuesday, March 9, 2027, 8:00 PM</p>` +
-          button(calendarUrl(), 'Add to calendar') +
-          `<p>See you there.</p>`
-      )
+      const body = wrap([
+        `<p>Hi ${escapeHtml(name)},</p>`,
+        `<p>You're going to <strong>${escapeHtml(EVENT.title)}</strong>. Your <strong>${escapeHtml(tierLabel)}</strong> is confirmed.</p>`,
+        '<p>Show this ticket at the door:</p>',
+        button(ticketUrl, 'View your ticket'),
+        `<p>${escapeHtml(EVENT.location)}<br>Tuesday, March 9, 2027, 8:00 PM</p>`,
+        button(calendarUrl(), 'Add to calendar'),
+        '<p>See you there.</p>',
+      ])
       return send(email, `Your ticket: ${EVENT.title}`, body)
     },
   }
