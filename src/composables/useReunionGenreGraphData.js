@@ -148,7 +148,8 @@ export function useReunionGenreGraphData() {
       graphData.value = buildGraphData(rawArtists.value)
       return
     }
-    const dayStart = new Date(dayKey + 'T03:00:00')
+    const boundary = String(REUNION_FESTIVAL.schedule.genreDayBoundaryHour).padStart(2, '0')
+    const dayStart = new Date(`${dayKey}T${boundary}:00:00`)
     const dayEnd   = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000)
 
     const filtered = rawArtists.value.filter(a =>

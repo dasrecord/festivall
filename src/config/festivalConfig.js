@@ -21,6 +21,13 @@ export const REUNION_FESTIVAL = {
   festivalOpenDate: new Date(2027, 8, 3, 12, 0, 0),    // Sept 3 12pm: scavenger hunt opens
   gateCloseTime: '2:00 AM',                            // Nightly Front Gate closing time
 
+  // Lineup clock, 24h. Hours of 24+ mean the next morning (29 = 5 AM).
+  schedule: {
+    gridStartHour: 8,         // lineup timeline top / first hour of each festival day
+    gridEndHour: 29,          // lineup timeline bottom / end of each festival day
+    genreDayBoundaryHour: 3,  // genre graph splits days at this hour
+  },
+
   posterSplash: {
     landingPageEnabled: false,
     ticketPageEnabled: false,

@@ -43,25 +43,25 @@
         <!-- Day sections with filtered events -->
         <div v-if="showDays.friday" class="day">
           <h2 v-if="!isAdmin">FRIDAY</h2>
-          <AdminLineupTimeline v-if="isAdmin" :events="getFridayEvents" :all-events="events" :date="REUNION_FESTIVAL.fridayDate" day="FRIDAY" />
+          <AdminLineupTimeline v-if="isAdmin" :events="getFridayEvents" :all-events="events" :date="REUNION_FESTIVAL.fridayDate" day="FRIDAY" :schedule="REUNION_FESTIVAL.schedule" />
           <lineup-day v-else :events="getFridayEvents" :loading="loading" class="setinfo" />
         </div>
 
         <div v-if="showDays.saturday" class="day">
           <h2 v-if="!isAdmin">SATURDAY</h2>
-          <AdminLineupTimeline v-if="isAdmin" :events="getSaturdayEvents" :all-events="events" :date="REUNION_FESTIVAL.saturdayDate" day="SATURDAY" />
+          <AdminLineupTimeline v-if="isAdmin" :events="getSaturdayEvents" :all-events="events" :date="REUNION_FESTIVAL.saturdayDate" day="SATURDAY" :schedule="REUNION_FESTIVAL.schedule" />
           <lineup-day v-else :events="getSaturdayEvents" :loading="loading" class="setinfo" />
         </div>
 
         <div v-if="showDays.sunday" class="day">
           <h2 v-if="!isAdmin">SUNDAY</h2>
-          <AdminLineupTimeline v-if="isAdmin" :events="getSundayEvents" :all-events="events" :date="REUNION_FESTIVAL.sundayDate" day="SUNDAY" />
+          <AdminLineupTimeline v-if="isAdmin" :events="getSundayEvents" :all-events="events" :date="REUNION_FESTIVAL.sundayDate" day="SUNDAY" :schedule="REUNION_FESTIVAL.schedule" />
           <lineup-day v-else :events="getSundayEvents" :loading="loading" class="setinfo" />
         </div>
 
         <div v-if="showDays.monday" class="day">
           <h2 v-if="!isAdmin">MONDAY</h2>
-          <AdminLineupTimeline v-if="isAdmin" :events="getMondayEvents" :all-events="events" :date="REUNION_FESTIVAL.mondayDate" day="MONDAY" />
+          <AdminLineupTimeline v-if="isAdmin" :events="getMondayEvents" :all-events="events" :date="REUNION_FESTIVAL.mondayDate" day="MONDAY" :schedule="REUNION_FESTIVAL.schedule" />
           <lineup-day v-else :events="getMondayEvents" :loading="loading" class="setinfo" />
         </div>
       </div>
@@ -183,12 +183,13 @@ const getEventsByDay = (targetDate) => {
         const date = new Date(settime)
 
         // Create time boundaries for this "festival day" (8 AM to 5 AM next day)
+        const { gridStartHour, gridEndHour } = REUNION_FESTIVAL.schedule
         const dayStart = new Date(targetDay)
-        dayStart.setHours(8, 0, 0, 0) // Start at 8:00 AM
+        dayStart.setHours(gridStartHour, 0, 0, 0)
 
         const dayEnd = new Date(targetDay)
         dayEnd.setDate(dayEnd.getDate() + 1)
-        dayEnd.setHours(5, 0, 0, 0) // End at 5:00 AM next day
+        dayEnd.setHours(gridEndHour - 24, 0, 0, 0)
 
         const isInDay = date >= dayStart && date < dayEnd
         if (isInDay) filteredIndices.push(index)

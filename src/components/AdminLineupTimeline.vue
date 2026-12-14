@@ -168,15 +168,16 @@ const props = defineProps({
   events:    { type: Array, required: true },   // day-filtered events
   allEvents: { type: Array, required: true },   // all signed acts (chip panel + smart save)
   date:      { type: [Date, String], required: true },
-  day:       { type: String, required: true }
+  day:       { type: String, required: true },
+  schedule:  { type: Object, required: true }   // { gridStartHour, gridEndHour } from the event config
 })
 
 // ── Layout constants ─────────────────────────────────────────────────
 const PX_PER_MIN  = 2
 const SNAP_MIN    = 15
 const SNAP_PX     = SNAP_MIN * PX_PER_MIN
-const DAY_START_H = 8    // 8 AM
-const DAY_END_H   = 29   // 5 AM next day
+const DAY_START_H = props.schedule.gridStartHour   // 8 AM
+const DAY_END_H   = props.schedule.gridEndHour     // 5 AM next day
 const TOTAL_HOURS = DAY_END_H - DAY_START_H
 const timelineHeight = TOTAL_HOURS * 60 * PX_PER_MIN  // 2520px
 
