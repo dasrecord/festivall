@@ -1,19 +1,27 @@
 <template>
-  <main class="admin">
+  <main class="door">
+    <div class="frame" aria-hidden="true"></div>
     <section class="mat">
-      <p class="kicker">The Bash · door</p>
+      <header>
+        <p class="kicker">The Bash · door</p>
+        <h1>Door</h1>
+      </header>
 
-      <p v-if="error" class="error">{{ error }}</p>
+      <p v-if="error" class="error" role="alert">{{ error }}</p>
 
       <div v-if="scanning" class="scanner">
         <QrcodeStream camera="environment" @detect="onDetect" @error="onCameraError" />
-        <p class="lede">Point the camera at a ticket code.</p>
+        <span class="corner tl" aria-hidden="true"></span>
+        <span class="corner tr" aria-hidden="true"></span>
+        <span class="corner bl" aria-hidden="true"></span>
+        <span class="corner br" aria-hidden="true"></span>
       </div>
+      <p v-if="scanning" class="hint">Point the camera at a ticket code.</p>
 
       <div v-else-if="result" class="result" :class="resultTone">
         <p class="result-title">{{ resultTitle }}</p>
-        <p v-if="result.tierLabel" class="lede">{{ result.tierLabel }}</p>
-        <p v-if="result.drinksLeft !== undefined" class="lede">Drinks left: {{ result.drinksLeft }}</p>
+        <p v-if="result.tierLabel" class="detail">{{ result.tierLabel }}</p>
+        <p v-if="result.drinksLeft !== undefined" class="detail">Drinks left: {{ result.drinksLeft }}</p>
 
         <div class="actions">
           <button v-if="result.status === 'ok' && !result.checkedIn" :disabled="busy" @click="act('checkIn')">
@@ -136,53 +144,118 @@ function onCameraError(err) {
 </script>
 
 <style scoped>
-.admin {
+@font-face {
+  font-family: 'Quasimoda Light';
+  src: url('/fonts/Quasimoda-Light.otf') format('opentype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Zen Tokyo Zoo';
+  src: url('/fonts/Zen-Tokyo-Zoo-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+
+.door {
   min-height: 100vh;
-  padding: 1.5rem;
+  background: linear-gradient(to top, #000 0%, #0d0d0d 40%, #2a2a2a 75%, #4a4a4a 100%);
+  color: #fff;
+  font-family: 'Quasimoda Light', 'Helvetica Neue', Arial, sans-serif;
+  position: relative;
+  padding: clamp(3.5rem, 10vw, 5rem) 1.25rem;
+}
+
+.frame {
+  position: absolute;
+  inset: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  pointer-events: none;
 }
 
 .mat {
-  max-width: 480px;
+  position: relative;
+  max-width: 28rem;
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.kicker {
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  margin: 0 0 0.5rem;
+}
+
+h1 {
+  font-family: 'Zen Tokyo Zoo', 'Quasimoda Light', 'Helvetica Neue', Arial, sans-serif;
+  font-size: clamp(3rem, 14vw, 4.5rem);
+  font-weight: 400;
+  line-height: 1;
+  margin: 0;
 }
 
 .scanner {
+  position: relative;
   aspect-ratio: 1;
   overflow: hidden;
-  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.corner {
+  position: absolute;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 3px solid #fff;
+  pointer-events: none;
+}
+.corner.tl { top: 0.75rem; left: 0.75rem; border-right: 0; border-bottom: 0; }
+.corner.tr { top: 0.75rem; right: 0.75rem; border-left: 0; border-bottom: 0; }
+.corner.bl { bottom: 0.75rem; left: 0.75rem; border-right: 0; border-top: 0; }
+.corner.br { bottom: 0.75rem; right: 0.75rem; border-left: 0; border-top: 0; }
+
+.hint,
+.detail {
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  margin: 0;
+  opacity: 0.85;
 }
 
 .result {
-  padding: 1.25rem;
-  border-radius: 12px;
-  border: 2px solid currentColor;
+  padding: 1.5rem;
+  border: 1px solid currentColor;
 }
 
-.result.good { color: #1f7a3a; }
-.result.warn { color: #9a6b00; }
-.result.bad { color: #b3261e; }
+.result.good { color: #7CFFA4; }
+.result.warn { color: #FFD166; }
+.result.bad { color: #FF7A7A; }
 
 .result-title {
-  font-size: 1.6rem;
-  font-weight: 700;
-  margin: 0 0 0.5rem;
+  font-family: 'Zen Tokyo Zoo', 'Quasimoda Light', 'Helvetica Neue', Arial, sans-serif;
+  font-size: clamp(2rem, 9vw, 2.75rem);
+  line-height: 1.05;
+  margin: 0 0 0.75rem;
 }
 
 .actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1rem;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
 }
 
 .actions button {
-  flex: 1 1 auto;
-  padding: 0.75rem 1rem;
+  padding: 0.9rem 1rem;
+  font-family: inherit;
   font-size: 1rem;
-  border-radius: 8px;
-  border: 0;
-  background: currentColor;
-  color: #fff;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: #fff;
+  color: #000;
+  border: 1px solid #fff;
   cursor: pointer;
 }
 
@@ -193,12 +266,12 @@ function onCameraError(err) {
 
 .actions button.ghost {
   background: transparent;
-  color: inherit;
-  border: 2px solid currentColor;
+  color: #fff;
 }
 
 .error {
-  color: #b3261e;
-  font-weight: 600;
+  color: #FF7A7A;
+  font-size: 1rem;
+  margin: 0;
 }
 </style>
