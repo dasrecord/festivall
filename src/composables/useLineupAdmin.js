@@ -1,9 +1,8 @@
 import { ref } from 'vue'
 import { writeBatch, doc } from 'firebase/firestore'
-import { reunion_db } from '@/firebase'
-import { REUNION_FESTIVAL } from '@/config/festivalConfig.js'
 
-export function useLineupAdmin() {
+// source: { db, participantsCollection } supplied by the page that hosts the editor
+export function useLineupAdmin(source) {
   const saving = ref(false)
   const saveError = ref(null)
 
@@ -15,9 +14,9 @@ export function useLineupAdmin() {
     saving.value = true
     saveError.value = null
     try {
-      const batch = writeBatch(reunion_db)
+      const batch = writeBatch(source.db)
       for (const { id, settimes, set_durations, set_types } of updates) {
-        const ref = doc(reunion_db, REUNION_FESTIVAL.participantsCollection, id)
+        const ref = doc(source.db, source.participantsCollection, id)
         const payload = {
           settimes: settimes.map(t => new Date(t)),
           set_durations

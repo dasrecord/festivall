@@ -43,25 +43,25 @@
         <!-- Day sections with filtered events -->
         <div v-if="showDays.friday" class="day">
           <h2 v-if="!isAdmin">FRIDAY</h2>
-          <AdminLineupTimeline v-if="isAdmin" :events="getFridayEvents" :all-events="events" :date="REUNION_FESTIVAL.fridayDate" day="FRIDAY" :schedule="REUNION_FESTIVAL.schedule" />
+          <AdminLineupTimeline v-if="isAdmin" :events="getFridayEvents" :all-events="events" :date="REUNION_FESTIVAL.fridayDate" day="FRIDAY" :schedule="REUNION_FESTIVAL.schedule" :source="lineupSource" />
           <lineup-day v-else :events="getFridayEvents" :loading="loading" class="setinfo" />
         </div>
 
         <div v-if="showDays.saturday" class="day">
           <h2 v-if="!isAdmin">SATURDAY</h2>
-          <AdminLineupTimeline v-if="isAdmin" :events="getSaturdayEvents" :all-events="events" :date="REUNION_FESTIVAL.saturdayDate" day="SATURDAY" :schedule="REUNION_FESTIVAL.schedule" />
+          <AdminLineupTimeline v-if="isAdmin" :events="getSaturdayEvents" :all-events="events" :date="REUNION_FESTIVAL.saturdayDate" day="SATURDAY" :schedule="REUNION_FESTIVAL.schedule" :source="lineupSource" />
           <lineup-day v-else :events="getSaturdayEvents" :loading="loading" class="setinfo" />
         </div>
 
         <div v-if="showDays.sunday" class="day">
           <h2 v-if="!isAdmin">SUNDAY</h2>
-          <AdminLineupTimeline v-if="isAdmin" :events="getSundayEvents" :all-events="events" :date="REUNION_FESTIVAL.sundayDate" day="SUNDAY" :schedule="REUNION_FESTIVAL.schedule" />
+          <AdminLineupTimeline v-if="isAdmin" :events="getSundayEvents" :all-events="events" :date="REUNION_FESTIVAL.sundayDate" day="SUNDAY" :schedule="REUNION_FESTIVAL.schedule" :source="lineupSource" />
           <lineup-day v-else :events="getSundayEvents" :loading="loading" class="setinfo" />
         </div>
 
         <div v-if="showDays.monday" class="day">
           <h2 v-if="!isAdmin">MONDAY</h2>
-          <AdminLineupTimeline v-if="isAdmin" :events="getMondayEvents" :all-events="events" :date="REUNION_FESTIVAL.mondayDate" day="MONDAY" :schedule="REUNION_FESTIVAL.schedule" />
+          <AdminLineupTimeline v-if="isAdmin" :events="getMondayEvents" :all-events="events" :date="REUNION_FESTIVAL.mondayDate" day="MONDAY" :schedule="REUNION_FESTIVAL.schedule" :source="lineupSource" />
           <lineup-day v-else :events="getMondayEvents" :loading="loading" class="setinfo" />
         </div>
       </div>
@@ -85,6 +85,13 @@ import AdminLineupTimeline from '@/components/AdminLineupTimeline.vue'
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec']
 const { year, month, day, endDay } = REUNION_FESTIVAL
+
+// Database and collections the shared lineup editor reads and writes for Reunion
+const lineupSource = {
+  db: reunion_db,
+  participantsCollection: REUNION_FESTIVAL.participantsCollection,
+  openDecksCollection: REUNION_FESTIVAL.collections.openDecks,
+}
 const monthName = months[month - 1]
 const dateRange = `${monthName} ${day}–${endDay}, ${year}`
 

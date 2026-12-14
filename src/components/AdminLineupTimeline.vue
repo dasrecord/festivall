@@ -155,11 +155,9 @@
 </template>
 
 <script setup>
-import { REUNION_FESTIVAL } from '@/config/festivalConfig.js'
 import { ref, computed, watch, nextTick, onUnmounted } from 'vue'
 import interact from 'interactjs'
 import { useLineupAdmin } from '@/composables/useLineupAdmin'
-import { reunion_db } from '@/firebase'
 import dj_icon from '@/assets/images/icons/dj.svg'
 import workshop_icon from '@/assets/images/icons/workshop.svg'
 import headphones_icon from '@/assets/images/icons/headphones.svg'
@@ -169,7 +167,9 @@ const props = defineProps({
   allEvents: { type: Array, required: true },   // all signed acts (chip panel + smart save)
   date:      { type: [Date, String], required: true },
   day:       { type: String, required: true },
-  schedule:  { type: Object, required: true }   // { gridStartHour, gridEndHour } from the event config
+  schedule:  { type: Object, required: true },  // { gridStartHour, gridEndHour } from the event config
+  // { db, participantsCollection, openDecksCollection } from the page that hosts this editor
+  source:    { type: Object, required: true }
 })
 
 // ── Layout constants ─────────────────────────────────────────────────
@@ -289,7 +289,7 @@ function buildBlocks(events) {
 async function fetchOpenDecksBlocks() {
   try {
     const { collection, query, where, getDocs } = await import('firebase/firestore')
-    const openDecksCol = collection(reunion_db, REUNION_FESTIVAL.collections.openDecks)
+    const openDecksCol = collection(props.source.db, props.source.openDecksCollection)
     const q = query(openDecksCol, where('day', '==', props.day))
     const snapshot = await getDocs(q)
     
@@ -749,7 +749,7 @@ function bindInteract() {
 }
 
 // ── Save: smart merge — preserve settimes outside this day's window ─────────────
-const { saving, saveError, batchUpdateSettimes } = useLineupAdmin()
+const { saving, saveError, batchUpdateSettimes } = useLineupAdmin(props.source)
 
 async function resetChanges() {
   const participantBlocks = buildBlocks(props.events)
@@ -838,8 +838,7 @@ async function handleSave() {
 async function saveOpenDecksSlots(blocks) {
   try {
     const { doc, setDoc, deleteDoc, collection, query, where, getDocs } = await import('firebase/firestore')
-    const openDecksCol = collection(reunion_db, REUNION_FESTIVAL.collections.openDecks)
-    
+    const openDecksCol = collection(props.source.db, props.source.openDecksCollection)
     // Get all existing Open Decks for this day from Firestore
     const q = query(openDecksCol, where('day', '==', props.day))
     const snapshot = await getDocs(q)
