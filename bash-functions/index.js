@@ -6,6 +6,7 @@ import { defineSecret, defineString } from 'firebase-functions/params'
 import { onRequest } from 'firebase-functions/v2/https'
 import { createBashCheckoutHandler, createBashWebhookHandler } from './bash-handler.js'
 import { createArtistHandlers } from './bash-artists.js'
+import { createTicketHandler } from './bash-ticket.js'
 import { createArtistRepo, createBashStore, createPromoLookup, createReunionCodeTaken } from './bash-store.js'
 
 // Mirrors `roles` in src/config/theBashConfig.js. Only these Firebase Auth users can manage DJs and payouts.
@@ -56,6 +57,7 @@ const artistHandlers = () =>
     isAdmin: isAdminRequest,
     logError,
   })
+const ticketHandlers = () => createTicketHandler({ getTicket: (id) => store.getTicket(id) })
 
 async function isAdminRequest(req) {
   const header = req.get('authorization') || ''
@@ -112,4 +114,9 @@ export const bashArtistPerform = onRequest(
 export const bashArtistPayouts = onRequest(
   { region: 'us-central1', invoker: 'public', cors: allowedOrigins },
   (req, res) => artistHandlers().payouts(req, res)
+)
+
+export const bashTicket = onRequest(
+  { region: 'us-central1', invoker: 'public', cors: allowedOrigins },
+  (req, res) => ticketHandlers().ticket(req, res)
 )

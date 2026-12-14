@@ -84,6 +84,13 @@ export function createBashStore({ getDb }) {
         return { status: 'paid' }
       })
     },
+
+    // Only paid orders are visible, so pending or released holds never show as tickets.
+    async getTicket(orderId) {
+      const snap = await orders().doc(orderId).get()
+      if (!snap.exists || snap.get('status') !== 'paid') return null
+      return { tierLabel: snap.get('tierLabel'), checkedInAt: snap.get('checkedInAt') ?? null }
+    },
   }
 }
 
