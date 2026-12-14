@@ -1,7 +1,6 @@
 <template>
   <main class="bash">
     <section class="hero">
-      <img class="hero-overlay" :src="postOverlay" alt="" />
       <p class="kicker">{{ THE_BASH.tagline }}</p>
       <h1 class="title">{{ THE_BASH.name }}</h1>
       <p class="meta">{{ THE_BASH.date }}</p>
@@ -33,7 +32,6 @@
 
 <script setup>
 import { THE_BASH } from '@/config/theBashConfig.js'
-import postOverlay from '@/assets/images/thebash/portrait_post_overlay.png'
 </script>
 
 <style scoped>
@@ -59,15 +57,7 @@ import postOverlay from '@/assets/images/thebash/portrait_post_overlay.png'
   flex-direction: column;
   align-items: flex-start;
   gap: 0.5rem;
-}
-
-.hero-overlay {
-  display: block;
-  width: 100%;
-  max-width: 360px;
-  height: auto;
-  margin-bottom: 1.5rem;
-  opacity: 0.9;
+  margin-top: auto;
 }
 
 .kicker,
