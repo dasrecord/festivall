@@ -3,7 +3,6 @@
     <section class="mat">
       <p class="kicker">The Bash · artists</p>
 
-      <template>
         <form class="stack" @submit.prevent="invite">
           <h2>Invite a DJ or crew member</h2>
           <label class="field">
@@ -76,7 +75,6 @@
         <p v-else-if="report" class="lede">No signed DJs or crew yet.</p>
         <p v-if="error" class="error" role="alert">{{ error }}</p>
         <button type="button" class="ghost" @click="loadPayouts">Refresh payouts</button>
-      </template>
     </section>
   </main>
 </template>
