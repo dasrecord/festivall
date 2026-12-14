@@ -36,20 +36,23 @@ export function createBashStore({ getDb }) {
         const tier = currentTier(ladder, { now, soldCount: ticketsSold })
         if (!tier) return { status: 'sold_out' }
 
-        const { baseCad, chargeCad } = pricingFor(tier)
+        const { baseCad, chargeCad, ticketChargeCad, drinkCount, drinkUnitChargeCad } = pricingFor(tier)
         tx.set(orderRef, {
           status: 'pending',
           tierId: tier.id,
           tierLabel: tier.label,
           baseCad,
           chargeCad,
+          ticketChargeCad,
+          drinkCount,
+          drinkUnitChargeCad,
           promoCode: promoCode ?? null,
           promoKind: promoKind ?? null,
           heardFrom: heardFrom ?? null,
           createdAt: Timestamp.fromDate(now),
           stripeSessionId: null,
         })
-        return { status: 'reserved', orderId: orderRef.id, tierLabel: tier.label, baseCad, chargeCad }
+        return { status: 'reserved', orderId: orderRef.id, tierLabel: tier.label, baseCad, chargeCad, ticketChargeCad, drinkCount, drinkUnitChargeCad }
       })
     },
 

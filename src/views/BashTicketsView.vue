@@ -22,8 +22,14 @@
           <span>How did you hear about The Bash? <em>(optional)</em></span>
           <input v-model.trim="heardFrom" maxlength="80" autocomplete="off" placeholder="Instagram, a DJ, a friend…" />
         </label>
-        <button type="submit" :disabled="busy">{{ busy ? 'Opening checkout…' : `Buy ticket · $${currentStep.price}` }}</button>
-        <p class="fine">Plus card processing fee, shown at checkout. One ticket per checkout.</p>
+        <label>
+          <span>Drinks <em>($5 each, optional)</em></span>
+          <select v-model.number="drinks" aria-label="Number of drinks">
+            <option v-for="n in drinkOptions" :key="n" :value="n">{{ n === 0 ? 'No drinks' : `${n} drink${n > 1 ? 's' : ''}` }}</option>
+          </select>
+        </label>
+        <button type="submit" :disabled="busy">{{ busy ? 'Opening checkout…' : buttonLabel }}</button>
+        <p class="fine">Plus card processing fee, shown at checkout. One ticket per checkout, with up to {{ THE_BASH.pricing.maxDrinksPerOrder }} drinks. ID code discounts apply to the ticket only.</p>
         <p v-if="cancelled && !error" class="notice">Checkout cancelled. Nothing was charged.</p>
         <p v-if="error" class="error" role="alert">{{ error }}</p>
       </form>
@@ -42,10 +48,13 @@ const CHECKOUT_URL = 'https://us-central1-thebashfestivall.cloudfunctions.net/ba
 const route = useRoute()
 const idCode = ref('')
 const heardFrom = ref('')
+const drinks = ref(0)
 const busy = ref(false)
 const error = ref('')
 const cancelled = ref(false)
 const now = ref(Date.now())
+
+const drinkOptions = Array.from({ length: THE_BASH.pricing.maxDrinksPerOrder + 1 }, (_, n) => n)
 
 const ladder = computed(() => {
   const steps = THE_BASH.priceLadder
@@ -65,6 +74,13 @@ const ladder = computed(() => {
 
 const currentStep = computed(() => ladder.value.find((step) => step.open) || ladder.value[ladder.value.length - 1])
 
+const listTotal = computed(() => currentStep.value.price + drinks.value * THE_BASH.pricing.drinkPrice)
+
+const buttonLabel = computed(() => {
+  const label = drinks.value > 0 ? `Buy ticket + ${drinks.value} drink${drinks.value > 1 ? 's' : ''}` : 'Buy ticket'
+  return `${label} · $${listTotal.value}`
+})
+
 async function buy() {
   error.value = ''
   busy.value = true
@@ -72,7 +88,7 @@ async function buy() {
     const res = await fetch(CHECKOUT_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id_code: idCode.value || undefined, heard_from: heardFrom.value || undefined }),
+      body: JSON.stringify({ id_code: idCode.value || undefined, heard_from: heardFrom.value || undefined, drinks: drinks.value }),
     })
     const data = await res.json().catch(() => ({}))
     if (!res.ok || !data.url) {
@@ -197,14 +213,22 @@ label em {
   font-style: normal;
 }
 
-input {
+input,
+select {
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.5);
   color: #fff;
   padding: 0.75rem;
   font: inherit;
+}
+
+input {
   text-transform: uppercase;
   letter-spacing: 0.2em;
+}
+
+select option {
+  color: #000;
 }
 
 button {

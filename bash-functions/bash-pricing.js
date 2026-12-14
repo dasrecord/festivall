@@ -1,6 +1,8 @@
 // Mirrors `pricing` and `priceLadder` in src/config/theBashConfig.js. Keep these in sync.
 export const BASH_CAPACITY = 300
 export const REUNION_DISCOUNT_PERCENT = 50
+export const DRINK_PRICE_CAD = 5
+export const MAX_DRINKS_PER_ORDER = 5
 
 // DJ terms. Mirrors `artistTerms` in src/config/theBashConfig.js.
 // Base fee is paid only once the DJ has performed. Commission is a flat amount per ticket bought with their code.
@@ -46,4 +48,20 @@ export function bashTicketTotal({ tier, discount = null }) {
   if (discount?.cad) baseCad = tier.price - discount.cad
   baseCad = Number(baseCad.toFixed(2))
   return { baseCad, chargeCad: withCardFee(baseCad) }
+}
+
+// Ticket plus optional drinks in one checkout. Drinks are never discounted. Each line is grossed up
+// for the card fee, and chargeCad is the all-in total the webhook checks against Stripe.
+export function bashOrderTotal({ tier, discount = null, drinks = 0 }) {
+  const ticket = bashTicketTotal({ tier, discount })
+  const drinkUnitChargeCad = withCardFee(DRINK_PRICE_CAD)
+  const ticketCents = Math.round(ticket.chargeCad * 100)
+  const drinkUnitCents = Math.round(drinkUnitChargeCad * 100)
+  return {
+    baseCad: Number((ticket.baseCad + drinks * DRINK_PRICE_CAD).toFixed(2)),
+    chargeCad: (ticketCents + drinks * drinkUnitCents) / 100,
+    ticketChargeCad: ticket.chargeCad,
+    drinkCount: drinks,
+    drinkUnitChargeCad,
+  }
 }

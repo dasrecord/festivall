@@ -45,7 +45,8 @@ export const THE_BASH = {
   pricing: {
     door: 30,              // at the door, cash or card
     reunionDiscountPercent: 50, // ticket only, one ticket per valid Reunion 2026 ID code
-    drinkPrice: 5,         // per drink, sold through the meal scanner
+    drinkPrice: 5,         // per drink, paid online with the ticket
+    maxDrinksPerOrder: 5,  // mirrors MAX_DRINKS_PER_ORDER in bash-functions/bash-pricing.js
     cardFeePercent: 0.029,      // Stripe card rate, passed on to buyer
     cardFeeFixed: 0.3,
   },

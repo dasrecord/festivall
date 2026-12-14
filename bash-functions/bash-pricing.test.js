@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { BASH_PRICE_LADDER, bashTicketTotal, currentTier, promoDiscount, withCardFee } from './bash-pricing.js'
+import { BASH_PRICE_LADDER, bashOrderTotal, bashTicketTotal, currentTier, promoDiscount, withCardFee } from './bash-pricing.js'
 
 const [earlyBird, regular] = BASH_PRICE_LADDER
 
@@ -44,4 +44,21 @@ test('DJ code takes a flat $5 off the open tier', () => {
 
 test('no promo means no discount', () => {
   assert.equal(promoDiscount(null), null)
+})
+
+test('drinks add a grossed-up line each and are never discounted', () => {
+  const discount = promoDiscount('reunion')
+  const total = bashOrderTotal({ tier: regular, discount, drinks: 3 })
+  const drinkUnit = withCardFee(5)
+  assert.equal(total.drinkCount, 3)
+  assert.equal(total.drinkUnitChargeCad, drinkUnit)
+  assert.equal(total.ticketChargeCad, withCardFee(12.5))
+  assert.equal(total.baseCad, 27.5)
+  assert.equal(total.chargeCad, (Math.round(withCardFee(12.5) * 100) + 3 * Math.round(drinkUnit * 100)) / 100)
+})
+
+test('zero drinks leaves the ticket total unchanged', () => {
+  const total = bashOrderTotal({ tier: earlyBird, drinks: 0 })
+  assert.equal(total.chargeCad, withCardFee(20))
+  assert.equal(total.drinkCount, 0)
 })

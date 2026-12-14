@@ -1,4 +1,4 @@
-import { BASH_CAPACITY, BASH_PRICE_LADDER, bashTicketTotal, promoDiscount } from './bash-pricing.js'
+import { BASH_CAPACITY, BASH_PRICE_LADDER, MAX_DRINKS_PER_ORDER, bashOrderTotal, promoDiscount } from './bash-pricing.js'
 
 const idCodePattern = /^[a-z0-9]{5}$/
 // Stripe sessions expire after 30 minutes at minimum; the reservation outlasts the session.
@@ -25,6 +25,11 @@ export function createBashCheckoutHandler({ store, findPromoCode, createSession,
     const heardFromRaw = typeof req.body?.heard_from === 'string' ? req.body.heard_from.trim() : ''
     const heardFrom = heardFromRaw.slice(0, HEARD_FROM_MAX) || null
 
+    const drinks = req.body?.drinks ?? 0
+    if (!Number.isInteger(drinks) || drinks < 0 || drinks > MAX_DRINKS_PER_ORDER) {
+      return fail(400, `Drinks must be a whole number from 0 to ${MAX_DRINKS_PER_ORDER}.`)
+    }
+
     try {
       const promoKind = idCode ? await findPromoCode(idCode) : null
       if (idCode && !promoKind) return fail(400, 'That FESTIVALL ID_CODE was not found.')
@@ -38,28 +43,40 @@ export function createBashCheckoutHandler({ store, findPromoCode, createSession,
         promoCode: idCode,
         promoKind,
         heardFrom,
-        pricingFor: (tier) => bashTicketTotal({ tier, discount })
+        pricingFor: (tier) => bashOrderTotal({ tier, discount, drinks })
       })
 
       if (reservation.status === 'sold_out') return fail(409, 'The Bash is sold out.')
       if (reservation.status === 'code_used') return fail(409, 'That FESTIVALL ID_CODE has already been used for a discount ticket.')
 
       const siteUrl = getSiteUrl()
+      const lineItems = [
+        {
+          quantity: 1,
+          price_data: {
+            currency: 'cad',
+            unit_amount: Math.round(reservation.ticketChargeCad * 100),
+            product_data: { name: `The Bash 2027 — ${reservation.tierLabel}${discount ? ' (FESTIVALL ID_CODE discount)' : ''}` }
+          }
+        }
+      ]
+      if (reservation.drinkCount > 0) {
+        lineItems.push({
+          quantity: reservation.drinkCount,
+          price_data: {
+            currency: 'cad',
+            unit_amount: Math.round(reservation.drinkUnitChargeCad * 100),
+            product_data: { name: 'The Bash 2027 — Drink ticket' }
+          }
+        })
+      }
+
       try {
         const session = await createSession({
           mode: 'payment',
-          line_items: [
-            {
-              quantity: 1,
-              price_data: {
-                currency: 'cad',
-                unit_amount: Math.round(reservation.chargeCad * 100),
-                product_data: { name: `The Bash 2027 — ${reservation.tierLabel}${discount ? ' (FESTIVALL ID_CODE discount)' : ''}` }
-              }
-            }
-          ],
+          line_items: lineItems,
           client_reference_id: reservation.orderId,
-          metadata: { kind: 'bash_ticket', order_id: reservation.orderId },
+          metadata: { kind: 'bash_ticket', order_id: reservation.orderId, drink_count: String(reservation.drinkCount) },
           billing_address_collection: 'required',
           expires_at: Math.floor(current.getTime() / 1000) + SESSION_MINUTES * 60,
           success_url: `${siteUrl}/bash/success?session_id={CHECKOUT_SESSION_ID}`,

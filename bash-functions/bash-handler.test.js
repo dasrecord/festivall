@@ -35,7 +35,7 @@ function fakeStore(overrides = {}) {
     async reserveTicket(args) {
       calls.reserved.push(args)
       if (overrides.reserve) return overrides.reserve(args)
-      return { status: 'reserved', orderId: 'order-1', tierLabel: 'Early bird', baseCad: 20, chargeCad: 20.91 }
+      return { status: 'reserved', orderId: 'order-1', tierLabel: 'Early bird', baseCad: 20, chargeCad: 20.91, ticketChargeCad: 20.91, drinkCount: 0, drinkUnitChargeCad: 5.46 }
     },
     async attachSession(orderId, sessionId) {
       calls.attached.push({ orderId, sessionId })
@@ -98,6 +98,52 @@ test('reserves at the discounted price for a valid Reunion code and creates a St
   assert.equal(sessionParams.cancel_url, 'https://festivall.ca/bash/tickets?cancelled=1')
   assert.equal(sessionParams.expires_at, Math.floor(now.getTime() / 1000) + 31 * 60)
   assert.deepEqual(deps.store.calls.attached, [{ orderId: 'order-1', sessionId: 'cs_test_1' }])
+})
+
+test('adds a drink line item when drinks are ordered', async () => {
+  let sessionParams
+  const deps = baseDeps({
+    createSession: async (params) => {
+      sessionParams = params
+      return { id: 'cs_test_1', url: 'https://checkout.stripe.test/cs_test_1' }
+    }
+  })
+  deps.store.reserveTicket = async (args) => {
+    deps.store.calls.reserved.push(args)
+    return { status: 'reserved', orderId: 'order-1', tierLabel: 'Regular', baseCad: 40, chargeCad: 46.5, ticketChargeCad: 26.06, drinkCount: 4, drinkUnitChargeCad: 5.46 }
+  }
+  const res = fakeRes()
+  await createBashCheckoutHandler(deps)(post({ drinks: 4 }), res)
+
+  assert.equal(res.statusCode, 200)
+  assert.equal(sessionParams.line_items.length, 2)
+  assert.equal(sessionParams.line_items[0].price_data.unit_amount, 2606)
+  assert.equal(sessionParams.line_items[1].quantity, 4)
+  assert.equal(sessionParams.line_items[1].price_data.unit_amount, 546)
+  assert.equal(sessionParams.metadata.drink_count, '4')
+  assert.equal(deps.store.calls.reserved[0].pricingFor({ price: 25 }).drinkCount, 4)
+})
+
+test('no drink line item when no drinks are ordered', async () => {
+  let sessionParams
+  const deps = baseDeps({
+    createSession: async (params) => {
+      sessionParams = params
+      return { id: 'cs_test_1', url: 'https://checkout.stripe.test/cs_test_1' }
+    }
+  })
+  await createBashCheckoutHandler(deps)(post({}), fakeRes())
+  assert.equal(sessionParams.line_items.length, 1)
+})
+
+test('rejects drink counts outside 0 to 5 before touching the store', async () => {
+  for (const drinks of [-1, 6, 1.5, '2']) {
+    const deps = baseDeps()
+    const res = fakeRes()
+    await createBashCheckoutHandler(deps)(post({ drinks }), res)
+    assert.equal(res.statusCode, 400, `drinks=${drinks}`)
+    assert.equal(deps.store.calls.reserved.length, 0)
+  }
 })
 
 test('returns 409 when the Reunion code was already used', async () => {
