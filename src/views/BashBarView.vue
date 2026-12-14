@@ -4,7 +4,7 @@
     <section class="mat">
       <header>
         <p class="kicker">The Bash</p>
-        <h1>bar</h1>
+        <h1>bar scanner</h1>
       </header>
 
       <p v-if="error" class="error" role="alert">{{ error }}</p>
