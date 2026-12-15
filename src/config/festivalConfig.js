@@ -334,3 +334,28 @@ export const BUDGET_TARGETS = {
   food: 0,
   miscellaneous: 0,
 }
+
+// Working budget planning allowances (CAD) from the 2027 review packet — not quotes or approved spend.
+export const BUDGET_PLANS = {
+  2027: [
+    { area: 'Artist fees & booking travel', low: 3000, high: 4000 },
+    { area: 'Sound / production', low: 1200, high: 1800 },
+    { area: 'Site infrastructure / utilities', low: 1500, high: 2000 },
+    { area: 'Food / kitchen', low: 2000, high: 2500 },
+    { area: 'Daytime / family programming', low: 500, high: 800 },
+    { area: 'Art / decor / lighting / video', low: 800, high: 1200 },
+    { area: 'Marketing / ticketing / admin', low: 400, high: 700 },
+    { area: 'Sanitation / security / safety', low: 700, high: 1000 },
+    { area: 'Contingency / reserve', low: 800, high: 1000 },
+  ],
+}
+
+// Money founders have fronted and are owed back; only editorUid can change the ledger.
+export const FOUNDER_PAYBACKS = {
+  collection: 'founder_paybacks',
+  editorUid: 'dAqoRFRNBGS8gXJ9gGAOMmIMIuO2',
+  founders: [
+    { key: 'brandon', label: 'Brandon', receiptName: 'Brandon Brown' },
+    { key: 'prasenjit', label: 'Prasenjit', receiptName: 'Prasenjit Das' },
+  ],
+}

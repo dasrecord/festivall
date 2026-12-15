@@ -6,7 +6,15 @@
       <RouterLink to="/dashboard">
         <img src="@/assets/images/festivall_emblem_white.png" alt="Festivall Logo" class="logo" />
       </RouterLink>
-      <h1>BUDGET {{ REUNION_FESTIVAL.dashboardYear }}</h1>
+      <h1>BUDGET {{ budgetYear }}</h1>
+      <span class="year-switch">
+        <a
+          v-for="y in budgetYears"
+          :key="y"
+          :href="`?year=${y}`"
+          :class="{ active: y === budgetYear }"
+        >{{ y }}</a>
+      </span>
       <RouterLink to="/dashboard" class="back-link">← Dashboard</RouterLink>
     </div>
 
@@ -35,6 +43,109 @@
           <span class="summary-label">Still Owed</span>
           <span class="summary-amount amber">{{ fmtCAD(stillOwed) }}</span>
           <span class="summary-sub">Incl. {{ fmtCAD(recoupableTotal) }} advances</span>
+        </div>
+      </div>
+
+      <div class="budget-grid">
+        <!-- Founder paybacks -->
+        <div class="budget-card">
+          <div class="card-header">
+            <span class="card-title">Founder Paybacks</span>
+            <span class="card-badge amber">{{ fmtCAD(paybackGrandTotal) }}</span>
+          </div>
+          <div class="repay-note">
+            Owed back before any founder distribution.
+            <template v-if="!isPaybackEditor">Read-only.</template>
+          </div>
+
+          <div class="line-item payback-row payback-head">
+            <span class="line-name">Year</span>
+            <span v-for="f in FOUNDER_PAYBACKS.founders" :key="f.key" class="payback-amt">{{ f.label }}</span>
+            <span class="payback-actions"></span>
+          </div>
+          <div v-for="row in paybackRows" :key="row.id" class="line-item payback-row">
+            <span class="line-name" :title="row.note || ''">{{ row.year }}<span v-if="row.note" class="line-meta"> · {{ row.note }}</span></span>
+            <span v-for="f in FOUNDER_PAYBACKS.founders" :key="f.key" class="payback-amt">{{ row[f.key] ? fmtCAD2(row[f.key]) : '—' }}</span>
+            <span class="payback-actions">
+              <template v-if="isPaybackEditor">
+                <button class="del-btn" title="Edit" @click="editPayback(row)">✎</button>
+                <button
+                  class="del-btn"
+                  :class="{ armed: armedKey === `del-payback:${row.id}` }"
+                  title="Remove"
+                  @click="removePayback(row.id)"
+                >{{ armedKey === `del-payback:${row.id}` ? 'Delete?' : '×' }}</button>
+              </template>
+            </span>
+          </div>
+          <div v-if="!paybackRows.length" class="empty-row">No ledger entries yet</div>
+          <div class="line-item payback-row payback-total">
+            <span class="line-name">Total</span>
+            <span v-for="f in FOUNDER_PAYBACKS.founders" :key="f.key" class="payback-amt amber">{{ fmtCAD2(paybackTotals[f.key]) }}</span>
+            <span class="payback-actions"></span>
+          </div>
+
+          <template v-if="liveFounderOwedTotal > 0">
+            <div class="section-label">{{ budgetYear }} still owed to founders (live, unpaid receipts &amp; advances)</div>
+            <div class="line-item payback-row">
+              <span class="line-name">{{ budgetYear }}</span>
+              <span v-for="f in FOUNDER_PAYBACKS.founders" :key="f.key" class="payback-amt">{{ fmtCAD2(liveFounderOwed[f.key]) }}</span>
+              <span class="payback-actions">
+                <button
+                  v-if="isPaybackEditor"
+                  class="mini-toggle"
+                  :class="{ armed: armedKey === 'record-live' }"
+                  title="Save these amounts as this year's ledger row"
+                  @click="recordLiveOwed"
+                >{{ armedKey === 'record-live' ? 'Confirm?' : 'Record' }}</button>
+              </span>
+            </div>
+          </template>
+
+          <div v-if="isPaybackEditor" class="add-form">
+            <input v-model="paybackForm.year" class="input-amount" placeholder="Year" type="number" />
+            <input
+              v-for="f in FOUNDER_PAYBACKS.founders"
+              :key="f.key"
+              v-model="paybackForm[f.key]"
+              class="input-amount"
+              :placeholder="f.label"
+              type="number"
+              min="0"
+              step="0.01"
+            />
+            <input v-model="paybackForm.note" class="input-label" placeholder="Note" />
+            <button class="add-btn" :disabled="!paybackForm.year || saving" @click="savePayback">Save</button>
+          </div>
+        </div>
+
+        <!-- Working budget plan -->
+        <div v-if="budgetPlan.length" class="budget-card">
+          <div class="card-header">
+            <span class="card-title">{{ budgetYear }} Working Budget</span>
+            <span class="card-badge red">{{ fmtCAD(planLow + paybackGrandTotal) }}–{{ fmtCAD(planHigh + paybackGrandTotal) }}</span>
+          </div>
+          <div class="repay-note">Planning allowances, not quotes or approved spend.</div>
+          <div v-for="p in budgetPlan" :key="p.area" class="line-item">
+            <span class="line-name">{{ p.area }}</span>
+            <span class="line-amount">{{ fmtCAD(p.low) }}–{{ fmtCAD(p.high) }}</span>
+          </div>
+          <div class="line-item">
+            <span class="line-name">Operating envelope</span>
+            <span class="line-amount red">{{ fmtCAD(planLow) }}–{{ fmtCAD(planHigh) }}</span>
+          </div>
+          <div class="line-item">
+            <span class="line-name">Founder paybacks outstanding</span>
+            <span class="line-amount amber">{{ fmtCAD(paybackGrandTotal) }}</span>
+          </div>
+          <div class="line-item">
+            <span class="line-name"><strong>Operating + paybacks</strong></span>
+            <span class="line-amount red">{{ fmtCAD(planLow + paybackGrandTotal) }}–{{ fmtCAD(planHigh + paybackGrandTotal) }}</span>
+          </div>
+          <div class="line-item">
+            <span class="line-name">Weekend tickets to cover (at {{ fmtCAD(REUNION_FESTIVAL.pricing.weekendPass) }})</span>
+            <span class="line-amount">{{ ticketsToCover(planLow + paybackGrandTotal) }}–{{ ticketsToCover(planHigh + paybackGrandTotal) }}</span>
+          </div>
         </div>
       </div>
 
@@ -333,6 +444,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { reunion_db } from '@/firebase'
 import {
   collection,
@@ -342,10 +454,23 @@ import {
   doc,
   onSnapshot,
   serverTimestamp,
+  setDoc,
   updateDoc
 } from 'firebase/firestore'
 import ManualCategoryCard from '@/components/ManualCategoryCard.vue'
-import { BUDGET_TARGETS, REUNION_FESTIVAL } from '@/config/festivalConfig'
+import { BUDGET_PLANS, BUDGET_TARGETS, FOUNDER_PAYBACKS, REUNION_FESTIVAL } from '@/config/festivalConfig'
+import { useReunionAdmin } from '@/composables/useReunionAdmin'
+
+// ── Year ──────────────────────────────────────────────────────────────────────
+const route = useRoute()
+const budgetYears = [REUNION_FESTIVAL.year - 1, REUNION_FESTIVAL.year]
+const budgetYear = budgetYears.includes(Number(route.query.year)) ? Number(route.query.year) : REUNION_FESTIVAL.year
+const cols = {
+  participants: `participants_${budgetYear}`,
+  budget: `budget_${budgetYear}`,
+  receipts: `receipts_${budgetYear}`,
+  otherRevenue: `other_revenue_${budgetYear}`
+}
 
 // ── Auth ──────────────────────────────────────────────────────────────────────
 const isAdmin = ref(false)
@@ -620,6 +745,79 @@ const pendingRevenue = computed(() =>
 
 const net = computed(() => totalRevenue.value - totalSpent.value)
 
+// ── Founder paybacks ────────────────────────────────────────────────────────────
+const { currentUser } = useReunionAdmin()
+const isPaybackEditor = computed(() => currentUser.value?.uid === FOUNDER_PAYBACKS.editorUid)
+const paybackRows = ref([])
+const paybackForm = ref({ year: '', note: '' })
+let unsubscribePaybacks = null
+
+const paybackTotals = computed(() =>
+  Object.fromEntries(
+    FOUNDER_PAYBACKS.founders.map((f) => [f.key, paybackRows.value.reduce((sum, r) => sum + Number(r[f.key] || 0), 0)])
+  )
+)
+const paybackGrandTotal = computed(() => Object.values(paybackTotals.value).reduce((a, b) => a + b, 0))
+
+const liveFounderOwed = computed(() =>
+  Object.fromEntries(
+    FOUNDER_PAYBACKS.founders.map((f) => [
+      f.key,
+      sumAmounts(receiptItems.value.filter((r) => r.paid !== true && r.volunteer_name === f.receiptName))
+    ])
+  )
+)
+const liveFounderOwedTotal = computed(() => Object.values(liveFounderOwed.value).reduce((a, b) => a + b, 0))
+
+const savePayback = async () => {
+  if (!isPaybackEditor.value || !paybackForm.value.year) return
+  const year = String(paybackForm.value.year)
+  const data = { year: Number(year), note: (paybackForm.value.note || '').trim(), updatedAt: serverTimestamp() }
+  FOUNDER_PAYBACKS.founders.forEach((f) => { data[f.key] = Number(paybackForm.value[f.key] || 0) })
+  saving.value = true
+  try {
+    await setDoc(doc(reunion_db, FOUNDER_PAYBACKS.collection, year), data)
+    paybackForm.value = { year: '', note: '' }
+  } catch (e) {
+    console.error('Error saving founder payback:', e)
+  } finally {
+    saving.value = false
+  }
+}
+
+const editPayback = (row) => {
+  paybackForm.value = { ...row }
+}
+
+const removePayback = async (id) => {
+  if (!isPaybackEditor.value || !confirmArmed(`del-payback:${id}`)) return
+  try {
+    await deleteDoc(doc(reunion_db, FOUNDER_PAYBACKS.collection, id))
+  } catch (e) {
+    console.error('Error deleting founder payback:', e)
+  }
+}
+
+const recordLiveOwed = async () => {
+  if (!isPaybackEditor.value || !confirmArmed('record-live')) return
+  paybackForm.value = { year: budgetYear, note: 'From dashboard: unpaid receipts & advances', ...liveFounderOwed.value }
+  await savePayback()
+}
+
+const subscribePaybacks = () => {
+  unsubscribePaybacks = onSnapshot(collection(reunion_db, FOUNDER_PAYBACKS.collection), (snap) => {
+    paybackRows.value = snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => b.year - a.year)
+  })
+}
+
+// ── Working budget plan ────────────────────────────────────────────────────────
+const budgetPlan = BUDGET_PLANS[budgetYear] || []
+const planLow = budgetPlan.reduce((sum, p) => sum + p.low, 0)
+const planHigh = budgetPlan.reduce((sum, p) => sum + p.high, 0)
+const ticketsToCover = (amount) => Math.ceil(amount / REUNION_FESTIVAL.pricing.weekendPass)
+
 // ── Formatting ────────────────────────────────────────────────────────────────
 const fmtCAD = (n) =>
   new Intl.NumberFormat('en-CA', {
@@ -628,12 +826,15 @@ const fmtCAD = (n) =>
     maximumFractionDigits: 0
   }).format(Number(n) || 0)
 
+const fmtCAD2 = (n) =>
+  new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(Number(n) || 0)
+
 // ── CRUD ──────────────────────────────────────────────────────────────────────
 const addItem = async ({ category, label, amount }) => {
   if (!isAdmin.value || !label || !amount) return
   saving.value = true
   try {
-    await addDoc(collection(reunion_db, REUNION_FESTIVAL.dashboardCollections.budget), {
+    await addDoc(collection(reunion_db, cols.budget), {
       category,
       label,
       amount: Number(amount),
@@ -667,7 +868,7 @@ const toggleItemPaid = async (id) => {
   if (!target) return
 
   try {
-    await updateDoc(doc(reunion_db, REUNION_FESTIVAL.dashboardCollections.budget, id), {
+    await updateDoc(doc(reunion_db, cols.budget, id), {
       paid: target.paid !== true
     })
   } catch (e) {
@@ -681,7 +882,7 @@ const toggleReceiptPaid = async (id) => {
   if (!target) return
 
   try {
-    await updateDoc(doc(reunion_db, REUNION_FESTIVAL.dashboardCollections.receipts, id), {
+    await updateDoc(doc(reunion_db, cols.receipts, id), {
       paid: target.paid !== true
     })
   } catch (e) {
@@ -695,7 +896,7 @@ const toggleReceiptReimbursement = async (id) => {
   if (!target) return
 
   try {
-    await updateDoc(doc(reunion_db, REUNION_FESTIVAL.dashboardCollections.receipts, id), {
+    await updateDoc(doc(reunion_db, cols.receipts, id), {
       reimbursement: target.reimbursement !== true
     })
   } catch (e) {
@@ -715,7 +916,7 @@ const toggleCompensationPaid = async (participantId) => {
     : { 'application.data.rates_paid': nextPaid }
 
   try {
-    await updateDoc(doc(reunion_db, REUNION_FESTIVAL.dashboardCollections.participants, participantId), update)
+    await updateDoc(doc(reunion_db, cols.participants, participantId), update)
   } catch (e) {
     console.error('Error updating compensation paid state:', e)
   }
@@ -724,7 +925,7 @@ const toggleCompensationPaid = async (participantId) => {
 const removeItem = async (id) => {
   if (!isAdmin.value || !confirmArmed(`del-item:${id}`)) return
   try {
-    await deleteDoc(doc(reunion_db, REUNION_FESTIVAL.dashboardCollections.budget, id))
+    await deleteDoc(doc(reunion_db, cols.budget, id))
   } catch (e) {
     console.error('Error deleting budget item:', e)
   }
@@ -733,7 +934,7 @@ const removeItem = async (id) => {
 const removeReceipt = async (id) => {
   if (!isAdmin.value || !confirmArmed(`del-receipt:${id}`)) return
   try {
-    await deleteDoc(doc(reunion_db, REUNION_FESTIVAL.dashboardCollections.receipts, id))
+    await deleteDoc(doc(reunion_db, cols.receipts, id))
   } catch (e) {
     console.error('Error deleting receipt:', e)
   }
@@ -743,7 +944,7 @@ const submitOtherRevenue = async () => {
   if (!isAdmin.value || !newRevenueLabel.value.trim() || !newRevenueAmount.value) return
   saving.value = true
   try {
-    await addDoc(collection(reunion_db, REUNION_FESTIVAL.dashboardCollections.otherRevenue), {
+    await addDoc(collection(reunion_db, cols.otherRevenue), {
       label: newRevenueLabel.value.trim(),
       amount: Number(newRevenueAmount.value),
       createdAt: serverTimestamp()
@@ -760,7 +961,7 @@ const submitOtherRevenue = async () => {
 const removeOtherRevenue = async (id) => {
   if (!isAdmin.value || !confirmArmed(`del-revenue:${id}`)) return
   try {
-    await deleteDoc(doc(reunion_db, REUNION_FESTIVAL.dashboardCollections.otherRevenue, id))
+    await deleteDoc(doc(reunion_db, cols.otherRevenue, id))
   } catch (e) {
     console.error('Error deleting other revenue item:', e)
   }
@@ -768,26 +969,26 @@ const removeOtherRevenue = async (id) => {
 
 // ── Data loading ──────────────────────────────────────────────────────────────
 const loadParticipants = async () => {
-  const snap = await getDocs(collection(reunion_db, REUNION_FESTIVAL.dashboardCollections.participants))
+  const snap = await getDocs(collection(reunion_db, cols.participants))
   participants.value = snap.docs
     .map((d) => ({ id: d.id, ...d.data() }))
     .filter((p) => p.status !== 'declined')
 }
 
 const subscribeBudget = () => {
-  unsubscribeBudget = onSnapshot(collection(reunion_db, REUNION_FESTIVAL.dashboardCollections.budget), (snap) => {
+  unsubscribeBudget = onSnapshot(collection(reunion_db, cols.budget), (snap) => {
     budgetItems.value = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
   })
 }
 
 const subscribeReceipts = () => {
-  unsubscribeReceipts = onSnapshot(collection(reunion_db, REUNION_FESTIVAL.dashboardCollections.receipts), (snap) => {
+  unsubscribeReceipts = onSnapshot(collection(reunion_db, cols.receipts), (snap) => {
     receiptItems.value = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
   })
 }
 
 const subscribeOtherRevenue = () => {
-  unsubscribeOtherRevenue = onSnapshot(collection(reunion_db, REUNION_FESTIVAL.dashboardCollections.otherRevenue), (snap) => {
+  unsubscribeOtherRevenue = onSnapshot(collection(reunion_db, cols.otherRevenue), (snap) => {
     otherRevenueItems.value = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
   })
 }
@@ -798,6 +999,7 @@ onMounted(async () => {
   subscribeBudget()
   subscribeReceipts()
   subscribeOtherRevenue()
+  subscribePaybacks()
   loading.value = false
 })
 
@@ -805,6 +1007,7 @@ onUnmounted(() => {
   if (unsubscribeBudget) unsubscribeBudget()
   if (unsubscribeReceipts) unsubscribeReceipts()
   if (unsubscribeOtherRevenue) unsubscribeOtherRevenue()
+  if (unsubscribePaybacks) unsubscribePaybacks()
   if (authCheckHandler) window.removeEventListener('storage', authCheckHandler)
   clearTimeout(armTimer)
 })
@@ -848,6 +1051,43 @@ h1 {
   font-size: 11px;
   color: var(--festivall-baby-blue);
   text-decoration: none;
+}
+
+.year-switch a {
+  font-size: 11px;
+  color: #777;
+  text-decoration: none;
+  margin: 0 0.35rem;
+}
+
+.year-switch a.active {
+  color: var(--festivall-baby-blue);
+  font-weight: 700;
+}
+
+.payback-row .payback-amt {
+  width: 80px;
+  text-align: right;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.payback-row .payback-actions {
+  width: 60px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.payback-head .line-name,
+.payback-head .payback-amt {
+  font-size: 9px;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.payback-total .line-name {
+  font-weight: 700;
 }
 
 /* ── Summary strip ───────────────────────────────────────────────────────────── */
