@@ -327,26 +327,25 @@ export const withCardFee = (baseCad) => {
   return Math.ceil(Math.round(gross * 1e6) / 1e4) / 100
 }
 
-// Budget targets per category — update each year once planning is confirmed
-export const BUDGET_TARGETS = {
-  infrastructure: 500,
-  marketing: 0,
-  food: 0,
-  miscellaneous: 0,
-}
-
-// Working budget planning allowances (CAD) from the 2027 review packet — not quotes or approved spend.
+// Budget categories and amounts (CAD) per year. Keys are the receipt/budget-item categories in Firestore;
+// low/high are planning allowances, not quotes or approved spend. Cards flag spend above `high`.
 export const BUDGET_PLANS = {
+  2026: [
+    { key: 'infrastructure', label: 'Infrastructure', high: 500 },
+    { key: 'marketing', label: 'Marketing' },
+    { key: 'food', label: 'Food' },
+    { key: 'miscellaneous', label: 'Miscellaneous' },
+  ],
   2027: [
-    { area: 'Artist fees & booking travel', low: 3000, high: 4000 },
-    { area: 'Sound / production', low: 1200, high: 1800 },
-    { area: 'Site infrastructure / utilities', low: 1500, high: 2000 },
-    { area: 'Food / kitchen', low: 2000, high: 2500 },
-    { area: 'Daytime / family programming', low: 500, high: 800 },
-    { area: 'Art / decor / lighting / video', low: 800, high: 1200 },
-    { area: 'Marketing / ticketing / admin', low: 400, high: 700 },
-    { area: 'Sanitation / security / safety', low: 700, high: 1000 },
-    { area: 'Contingency / reserve', low: 800, high: 1000 },
+    { key: 'artists', label: 'Artist fees & booking travel', low: 3000, high: 4000 },
+    { key: 'sound', label: 'Sound / production', low: 1200, high: 1800 },
+    { key: 'site', label: 'Site infrastructure / utilities', low: 1500, high: 2000 },
+    { key: 'food', label: 'Food / kitchen', low: 2000, high: 2500 },
+    { key: 'daytime', label: 'Daytime / family programming', low: 500, high: 800 },
+    { key: 'art', label: 'Art / decor / lighting / video', low: 800, high: 1200 },
+    { key: 'marketing', label: 'Marketing / ticketing / admin', low: 400, high: 700 },
+    { key: 'sanitation', label: 'Sanitation / security / safety', low: 700, high: 1000 },
+    { key: 'contingency', label: 'Contingency / reserve', low: 800, high: 1000 },
   ],
 }
 

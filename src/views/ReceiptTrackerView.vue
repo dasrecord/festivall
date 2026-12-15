@@ -52,10 +52,7 @@
         <div class="form-grid">
           <label class="field-label">Category</label>
           <select v-model="form.category" class="field-input">
-            <option value="infrastructure">Infrastructure</option>
-            <option value="marketing">Marketing</option>
-            <option value="food">Food</option>
-            <option value="miscellaneous">Miscellaneous</option>
+            <option v-for="c in budgetCategories" :key="c.key" :value="c.key">{{ c.label }}</option>
             <option v-if="isAdmin" value="recoupable">Recoupable (advance)</option>
           </select>
           <template v-if="form.category === 'recoupable'">
@@ -199,7 +196,7 @@
 </template>
 
 <script setup>
-import { REUNION_FESTIVAL } from '@/config/festivalConfig.js'
+import { BUDGET_PLANS, REUNION_FESTIVAL } from '@/config/festivalConfig.js'
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { reunion_db, reunion_storage, reunion_auth } from '@/firebase'
 import {
@@ -241,8 +238,11 @@ const lookingUpArtist = ref(false)
 const artistLookupError = ref('')
 const resolvedArtist = ref(null)
 
+const budgetCategories = BUDGET_PLANS[REUNION_FESTIVAL.year] || []
+const defaultCategory = budgetCategories[0]?.key || 'miscellaneous'
+
 const form = ref({
-  category: 'infrastructure',
+  category: defaultCategory,
   description: '',
   amount: '',
   receiptUrl: '',
@@ -446,7 +446,7 @@ const resetForm = () => {
   submitAttempted.value = false
   submitting.value = false
   submitError.value = ''
-  form.value = { category: 'infrastructure', description: '', amount: '', receiptUrl: '', file: null }
+  form.value = { category: defaultCategory, description: '', amount: '', receiptUrl: '', file: null }
   if (fileInput.value) fileInput.value.value = ''
   clearArtist()
 }

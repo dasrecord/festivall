@@ -120,15 +120,16 @@
         </div>
 
         <!-- Working budget plan -->
-        <div v-if="budgetPlan.length" class="budget-card">
+        <div v-if="planLow > 0" class="budget-card">
           <div class="card-header">
             <span class="card-title">{{ budgetYear }} Working Budget</span>
             <span class="card-badge red">{{ fmtCAD(planLow + paybackGrandTotal) }}–{{ fmtCAD(planHigh + paybackGrandTotal) }}</span>
           </div>
-          <div class="repay-note">Planning allowances, not quotes or approved spend.</div>
-          <div v-for="p in budgetPlan" :key="p.area" class="line-item">
-            <span class="line-name">{{ p.area }}</span>
+          <div class="repay-note">Planning allowances, not quotes or approved spend. Actual to date on the right.</div>
+          <div v-for="p in budgetPlan" :key="p.key" class="line-item">
+            <span class="line-name">{{ p.label }}</span>
             <span class="line-amount">{{ fmtCAD(p.low) }}–{{ fmtCAD(p.high) }}</span>
+            <span class="line-amount plan-actual" :class="areaActual(p.key) > p.high ? 'red' : 'green'">{{ fmtCAD(areaActual(p.key)) }}</span>
           </div>
           <div class="line-item">
             <span class="line-name">Operating envelope</span>
@@ -365,67 +366,14 @@
           </div>
         </div>
 
-        <!-- Infrastructure -->
         <ManualCategoryCard
-          title="Infrastructure"
-          category="infrastructure"
-          :items="itemsByCategory('infrastructure')"
-          :receipts="receiptsByCategory('infrastructure')"
-          :target="BUDGET_TARGETS.infrastructure"
-          :is-admin="isAdmin"
-          :armed-key="armedKey"
-          @toggle-receipt-reimbursement="toggleReceiptReimbursement"
-          :saving="saving"
-          @add="addItem"
-          @remove="removeItem"
-          @remove-receipt="removeReceipt"
-          @toggle-paid="toggleItemPaid"
-          @toggle-receipt-paid="toggleReceiptPaid"
-        />
-
-        <!-- Marketing -->
-        <ManualCategoryCard
-          title="Marketing"
-          category="marketing"
-          :items="itemsByCategory('marketing')"
-          :receipts="receiptsByCategory('marketing')"
-          :target="BUDGET_TARGETS.marketing"
-          :is-admin="isAdmin"
-          :armed-key="armedKey"
-          @toggle-receipt-reimbursement="toggleReceiptReimbursement"
-          :saving="saving"
-          @add="addItem"
-          @remove="removeItem"
-          @remove-receipt="removeReceipt"
-          @toggle-paid="toggleItemPaid"
-          @toggle-receipt-paid="toggleReceiptPaid"
-        />
-
-        <!-- Food -->
-        <ManualCategoryCard
-          title="Food"
-          category="food"
-          :items="itemsByCategory('food')"
-          :receipts="receiptsByCategory('food')"
-          :target="BUDGET_TARGETS.food"
-          :is-admin="isAdmin"
-          :armed-key="armedKey"
-          @toggle-receipt-reimbursement="toggleReceiptReimbursement"
-          :saving="saving"
-          @add="addItem"
-          @remove="removeItem"
-          @remove-receipt="removeReceipt"
-          @toggle-paid="toggleItemPaid"
-          @toggle-receipt-paid="toggleReceiptPaid"
-        />
-
-        <!-- Miscellaneous -->
-        <ManualCategoryCard
-          title="Miscellaneous"
-          category="miscellaneous"
-          :items="itemsByCategory('miscellaneous')"
-          :receipts="receiptsByCategory('miscellaneous')"
-          :target="BUDGET_TARGETS.miscellaneous"
+          v-for="c in budgetPlan"
+          :key="c.key"
+          :title="c.label"
+          :category="c.key"
+          :items="itemsByCategory(c.key)"
+          :receipts="receiptsByCategory(c.key)"
+          :target="c.high || 0"
           :is-admin="isAdmin"
           :armed-key="armedKey"
           @toggle-receipt-reimbursement="toggleReceiptReimbursement"
@@ -458,7 +406,7 @@ import {
   updateDoc
 } from 'firebase/firestore'
 import ManualCategoryCard from '@/components/ManualCategoryCard.vue'
-import { BUDGET_PLANS, BUDGET_TARGETS, FOUNDER_PAYBACKS, REUNION_FESTIVAL } from '@/config/festivalConfig'
+import { BUDGET_PLANS, FOUNDER_PAYBACKS, REUNION_FESTIVAL } from '@/config/festivalConfig'
 import { useReunionAdmin } from '@/composables/useReunionAdmin'
 
 // ── Year ──────────────────────────────────────────────────────────────────────
@@ -814,9 +762,15 @@ const subscribePaybacks = () => {
 
 // ── Working budget plan ────────────────────────────────────────────────────────
 const budgetPlan = BUDGET_PLANS[budgetYear] || []
-const planLow = budgetPlan.reduce((sum, p) => sum + p.low, 0)
-const planHigh = budgetPlan.reduce((sum, p) => sum + p.high, 0)
+const planLow = budgetPlan.reduce((sum, p) => sum + (p.low || 0), 0)
+const planHigh = budgetPlan.reduce((sum, p) => sum + (p.high || 0), 0)
 const ticketsToCover = (amount) => Math.ceil(amount / REUNION_FESTIVAL.pricing.weekendPass)
+
+// Artist pay (and advances outside a listed fee) counts against the 'artists' area.
+const areaActual = (key) =>
+  sumAmounts(itemsByCategory(key)) +
+  sumAmounts(receiptsByCategory(key).filter((r) => r.reimbursement !== true)) +
+  (key === 'artists' ? artistsSpent.value + unlinkedAdvancesSpent.value : 0)
 
 // ── Formatting ────────────────────────────────────────────────────────────────
 const fmtCAD = (n) =>
@@ -1088,6 +1042,12 @@ h1 {
 
 .payback-total .line-name {
   font-weight: 700;
+}
+
+.plan-actual {
+  width: 60px;
+  margin-left: 0.5rem;
+  text-align: right;
 }
 
 /* ── Summary strip ───────────────────────────────────────────────────────────── */
