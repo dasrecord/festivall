@@ -19,22 +19,22 @@
         <div class="summary-cell">
           <span class="summary-label">Revenue</span>
           <span class="summary-amount green">{{ fmtCAD(totalRevenue) }}</span>
-          <span class="summary-sub">Expected: {{ fmtCAD(expectedRevenue) }}</span>
+          <span class="summary-sub">Pending: {{ fmtCAD(pendingRevenue) }}</span>
         </div>
         <div class="summary-cell">
-          <span class="summary-label">Meal Cost</span>
-          <span class="summary-amount amber">{{ fmtCAD(mealTicketCost) }}</span>
-          <span class="summary-sub">Expected: {{ fmtCAD(expectedMealCost) }}</span>
-        </div>
-        <div class="summary-cell">
-          <span class="summary-label">Expenses</span>
-          <span class="summary-amount red">{{ fmtCAD(totalExpenses) }}</span>
-          <span class="summary-sub">Expected: {{ fmtCAD(expectedExpenses) }}</span>
+          <span class="summary-label">Total Spent</span>
+          <span class="summary-amount red">{{ fmtCAD(totalSpent) }}</span>
+          <span class="summary-sub">Paid + unpaid; meal tickets excluded</span>
         </div>
         <div class="summary-cell">
           <span class="summary-label">Net</span>
           <span class="summary-amount" :class="net >= 0 ? 'green' : 'red'">{{ fmtCAD(net) }}</span>
-          <span class="summary-sub">Expected: {{ fmtCAD(expectedNet) }}</span>
+          <span class="summary-sub">If pending paid: {{ fmtCAD(net + pendingRevenue) }}</span>
+        </div>
+        <div class="summary-cell">
+          <span class="summary-label">Still Owed</span>
+          <span class="summary-amount amber">{{ fmtCAD(stillOwed) }}</span>
+          <span class="summary-sub">Incl. {{ fmtCAD(recoupableTotal) }} advances</span>
         </div>
       </div>
 
@@ -111,7 +111,7 @@
         <!-- Meal Tickets card -->
         <div class="budget-card">
           <div class="card-header">
-            <span class="card-title">Meal Tickets</span>
+            <span class="card-title" title="Food receipts carry the real cost; this is not added to Total Spent">Meal Tickets (info)</span>
             <span class="card-badge amber">{{ fmtCAD(mealTicketCost) }}</span>
           </div>
           <div class="section-label">Redeemed — {{ mealTicketsRedeemed }} × $15</div>
@@ -128,7 +128,7 @@
           <div class="card-header">
             <span class="card-title">Artists</span>
             <span class="card-badge red">
-              {{ fmtCAD(artistMonetaryTotal) }}
+              {{ fmtCAD(artistsSpent) }}
               <span v-if="artistsNonCAD.length" class="non-cad-note">+{{ artistsNonCAD.length }} non-CAD</span>
             </span>
           </div>
@@ -171,7 +171,7 @@
           <div class="card-header">
             <span class="card-title">Staff</span>
             <span class="card-badge red">
-              {{ fmtCAD(staffMonetaryTotal) }}
+              {{ fmtCAD(staffSpent) }}
               <span v-if="staffNonCAD.length" class="non-cad-note">+{{ staffNonCAD.length }} non-CAD</span>
             </span>
           </div>
@@ -263,6 +263,7 @@
           :target="BUDGET_TARGETS.infrastructure"
           :is-admin="isAdmin"
           :armed-key="armedKey"
+          @toggle-receipt-reimbursement="toggleReceiptReimbursement"
           :saving="saving"
           @add="addItem"
           @remove="removeItem"
@@ -280,6 +281,7 @@
           :target="BUDGET_TARGETS.marketing"
           :is-admin="isAdmin"
           :armed-key="armedKey"
+          @toggle-receipt-reimbursement="toggleReceiptReimbursement"
           :saving="saving"
           @add="addItem"
           @remove="removeItem"
@@ -297,6 +299,7 @@
           :target="BUDGET_TARGETS.food"
           :is-admin="isAdmin"
           :armed-key="armedKey"
+          @toggle-receipt-reimbursement="toggleReceiptReimbursement"
           :saving="saving"
           @add="addItem"
           @remove="removeItem"
@@ -314,6 +317,7 @@
           :target="BUDGET_TARGETS.miscellaneous"
           :is-admin="isAdmin"
           :armed-key="armedKey"
+          @toggle-receipt-reimbursement="toggleReceiptReimbursement"
           :saving="saving"
           @add="addItem"
           @remove="removeItem"
@@ -369,57 +373,6 @@ let unsubscribeReceipts = null
 let unsubscribeOtherRevenue = null
 
 // ── Participant derived data ──────────────────────────────────────────────────
-// Expected vs Actual Revenue
-const expectedRevenue = computed(() =>
-  participants.value.reduce(
-    (sum, p) => sum + Number(p.order?.fiat_total_price_cad || 0),
-    0
-  )
-)
-
-// Expected vs Actual Meal Tickets
-const expectedMealTickets = computed(() =>
-  participants.value.reduce((sum, p) => sum + (p.order?.meal_packages || 0), 0)
-)
-const expectedMealCost = computed(() => expectedMealTickets.value * 15)
-
-
-// ...existing code...
-
-
-
-const expectedArtistTotal = computed(() =>
-  artistsMonetary.value
-    .filter((a) => a.parsedCurrency === 'CAD')
-    .reduce((sum, a) => sum + (a.parsedAmount || 0), 0) +
-  artistsNonMonetary.value.length * 0 // If you want to estimate non-monetary, adjust here
-)
-const expectedStaffTotal = computed(() =>
-  staffMonetary.value
-    .filter((s) => s.parsedCurrency === 'CAD')
-    .reduce((sum, s) => sum + (s.parsedAmount || 0), 0) +
-  staffNonMonetary.value.length * 0 // If you want to estimate non-monetary, adjust here
-)
-
-const expectedManualTotal = computed(() =>
-  budgetItems.value.reduce((sum, i) => sum + Number(i.amount || 0), 0)
-)
-
-const expectedReceiptTotal = computed(() =>
-  receiptItems.value
-    .filter((r) => r.category !== 'recoupable')
-    .reduce((sum, r) => sum + Number(r.amount || 0), 0)
-)
-
-const expectedExpenses = computed(() =>
-  expectedArtistTotal.value +
-  expectedStaffTotal.value +
-  expectedMealCost.value +
-  expectedManualTotal.value +
-  expectedReceiptTotal.value
-)
-
-const expectedNet = computed(() => expectedRevenue.value - expectedExpenses.value)
 const paidParticipants = computed(() =>
   participants.value.filter(
     (p) => p.order?.paid === true && Number(p.order?.fiat_total_price_cad || 0) > 0
@@ -627,16 +580,45 @@ const advancesByArtist = computed(() => {
   return map
 })
 
-const totalExpenses = computed(
-  () =>
-    artistMonetaryTotal.value +
-    staffMonetaryTotal.value +
-    mealTicketCost.value +
-    manualTotal.value +
-    receiptTotal.value
+// ── Totals ────────────────────────────────────────────────────────────────────
+const sumAmounts = (list) => list.reduce((sum, i) => sum + Number(i.amount || 0), 0)
+const sumParsed = (list) => list.filter((p) => p.parsedCurrency === 'CAD').reduce((sum, p) => sum + (p.parsedAmount || 0), 0)
+
+const artistsSpent = computed(() => sumParsed(artistsMonetary.value))
+const staffSpent = computed(() => sumParsed(staffMonetary.value))
+
+// Reimbursement receipts repay items already counted elsewhere, so they only add to what's owed.
+const receiptsSpent = computed(() =>
+  sumAmounts(receiptItems.value.filter((r) => r.category !== 'recoupable' && r.reimbursement !== true))
 )
 
-const net = computed(() => totalRevenue.value - totalExpenses.value)
+// Advances toward a listed artist/staff fee are part of that fee; others are extra spend.
+const unlinkedAdvancesSpent = computed(() => {
+  const linked = new Set([...artistsMonetary.value, ...staffMonetary.value].map((p) => p.id_code).filter(Boolean))
+  return sumAmounts(recoupableItems.value.filter((r) => !linked.has(r.artist_id_code)))
+})
+
+const totalSpent = computed(() =>
+  artistsSpent.value +
+  staffSpent.value +
+  sumAmounts(budgetItems.value) +
+  receiptsSpent.value +
+  unlinkedAdvancesSpent.value
+)
+
+const stillOwed = computed(() =>
+  artistMonetaryTotal.value +
+  staffMonetaryTotal.value +
+  manualTotal.value +
+  receiptTotal.value +
+  recoupableTotal.value
+)
+
+const pendingRevenue = computed(() =>
+  unpaidParticipants.value.reduce((sum, p) => sum + Number(p.order?.fiat_total_price_cad || 0), 0)
+)
+
+const net = computed(() => totalRevenue.value - totalSpent.value)
 
 // ── Formatting ────────────────────────────────────────────────────────────────
 const fmtCAD = (n) =>
@@ -704,6 +686,20 @@ const toggleReceiptPaid = async (id) => {
     })
   } catch (e) {
     console.error('Error updating receipt paid state:', e)
+  }
+}
+
+const toggleReceiptReimbursement = async (id) => {
+  if (!isAdmin.value || !confirmArmed(`reimb:${id}`)) return
+  const target = receiptItems.value.find((item) => item.id === id)
+  if (!target) return
+
+  try {
+    await updateDoc(doc(reunion_db, REUNION_FESTIVAL.dashboardCollections.receipts, id), {
+      reimbursement: target.reimbursement !== true
+    })
+  } catch (e) {
+    console.error('Error updating receipt reimbursement flag:', e)
   }
 }
 

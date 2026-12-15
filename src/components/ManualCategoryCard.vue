@@ -46,7 +46,7 @@
     <template v-if="receipts.length > 0">
       <div class="section-sep"></div>
       <div class="section-label">Field Receipts</div>
-      <div v-for="r in receipts" :key="r.id" class="line-item">
+      <div v-for="r in receipts" :key="r.id" class="line-item" :class="{ reimb: r.reimbursement === true }">
         <span class="line-name">{{ r.volunteer_name }}</span>
         <span class="line-meta">{{ r.description }}</span>
         <a
@@ -66,6 +66,16 @@
           :title="r.paid === true ? 'Mark as unpaid' : 'Mark as paid'"
         >
           {{ armedKey === `receipt:${r.id}` ? 'Confirm?' : r.paid === true ? 'Paid' : 'Mark paid' }}
+        </button>
+        <button
+          v-if="isAdmin || r.reimbursement === true"
+          class="mini-toggle"
+          :class="[r.reimbursement === true ? 'reimb-on' : 'reimb-off', { armed: armedKey === `reimb:${r.id}` }]"
+          :disabled="!isAdmin"
+          @click="$emit('toggle-receipt-reimbursement', r.id)"
+          title="Reimbursement: repays costs already listed elsewhere, so it's excluded from Total Spent"
+        >
+          {{ armedKey === `reimb:${r.id}` ? 'Confirm?' : 'Reimb.' }}
         </button>
         <button
           v-if="isAdmin"
@@ -122,20 +132,18 @@ const props = defineProps({
   armedKey: { type: String, default: null }
 })
 
-const emit = defineEmits(['add', 'remove', 'remove-receipt', 'toggle-paid', 'toggle-receipt-paid'])
+const emit = defineEmits(['add', 'remove', 'remove-receipt', 'toggle-paid', 'toggle-receipt-paid', 'toggle-receipt-reimbursement'])
 
 const newLabel = ref('')
 const newAmount = ref('')
 
 const subtotal = computed(() =>
-  props.items
-    .filter((i) => i.paid !== true)
-    .reduce((sum, i) => sum + Number(i.amount || 0), 0)
+  props.items.reduce((sum, i) => sum + Number(i.amount || 0), 0)
 )
 
 const receiptSubtotal = computed(() =>
   props.receipts
-    .filter((r) => r.paid !== true)
+    .filter((r) => r.reimbursement !== true)
     .reduce((sum, r) => sum + Number(r.amount || 0), 0)
 )
 
@@ -322,6 +330,22 @@ const submit = () => {
   border-color: #fff;
   background: rgba(255, 255, 255, 0.18);
   color: #fff;
+}
+
+.mini-toggle.reimb-off {
+  border-color: #444;
+  color: #777;
+}
+
+.mini-toggle.reimb-on {
+  border-color: rgba(120, 170, 255, 0.9);
+  background: rgba(120, 170, 255, 0.12);
+  color: #a8c8ff;
+}
+
+.line-item.reimb .line-amount {
+  text-decoration: line-through;
+  opacity: 0.6;
 }
 
 .add-btn:disabled {
