@@ -6,10 +6,13 @@ import { defineBoolean, defineSecret, defineString } from 'firebase-functions/pa
 import { onRequest } from 'firebase-functions/v2/https'
 import { createBashCheckoutHandler, createBashWebhookHandler } from './bash-handler.js'
 import { createArtistHandlers } from './bash-artists.js'
+import { computeBudget, createBudgetHandlers } from './bash-budget.js'
 import { createBashEmailer } from './bash-email.js'
+import { createInvestorHandlers } from './bash-investors.js'
+import { BASH_CAPACITY, BASH_PRICE_LADDER } from './bash-pricing.js'
 import { createTicketHandler } from './bash-ticket.js'
 import { createDoorHandlers } from './bash-door.js'
-import { createArtistRepo, createBashStore, createPromoLookup, createReunionCodeTaken } from './bash-store.js'
+import { createArtistRepo, createBashStore, createBudgetRepo, createInvestorRepo, createPromoLookup, createReunionCodeTaken } from './bash-store.js'
 import { createReunionCodeLookup } from './bash-reunion-lookup.js'
 
 // Mirrors `roles` in src/config/theBashConfig.js. Only these Firebase Auth users can manage DJs and payouts.
@@ -55,6 +58,8 @@ const logError = (error) => console.error('Bash request failed:', error)
 const bashDb = () => getFirestore(app)
 const store = createBashStore({ getDb: bashDb })
 const artistRepo = createArtistRepo({ getDb: bashDb })
+const budgetRepo = createBudgetRepo({ getDb: bashDb })
+const investorRepo = createInvestorRepo({ getDb: bashDb })
 const reunionCodeTaken = createReunionCodeTaken({ isReunionCode })
 const commissionCad = () => {
   const value = Number(artistCommissionCad.value())
@@ -73,6 +78,34 @@ const artistHandlers = () =>
   })
 const ticketHandlers = () => createTicketHandler({ getTicket: (id) => store.getTicket(id) })
 const doorHandlers = () => createDoorHandlers({ store, isAdmin: isAdminRequest })
+const budgetHandlers = () =>
+  createBudgetHandlers({
+    artistRepo,
+    budgetRepo,
+    isAdmin: isAdminRequest,
+    commissionPerTicketCad: commissionCad(),
+    logError,
+  })
+// Same inputs as the budget page, so investor scenarios always match the budget numbers.
+const loadBudget = async () => {
+  const [artists, orders, items] = await Promise.all([
+    artistRepo.listArtists(),
+    budgetRepo.listPaidOrders(),
+    budgetRepo.listItems(),
+  ])
+  return computeBudget({ artists, orders, items, commissionPerTicketCad: commissionCad() })
+}
+const investorHandlers = () =>
+  createInvestorHandlers({
+    repo: investorRepo,
+    loadBudget,
+    ladder: BASH_PRICE_LADDER,
+    capacity: BASH_CAPACITY,
+    isAdmin: isAdminRequest,
+    sendOffer: (offer) => bashEmailer.investorOffer(offer),
+    siteUrl: siteUrl.value(),
+    logError,
+  })
 
 // Mirrors functions/relay.js: sends to the Vercel relay, skipped unless BASH_EMAIL_ENABLED is true.
 const RELAY_BASE = 'https://relayproxy.vercel.app'
@@ -161,6 +194,36 @@ export const bashArtistPayouts = onRequest(
 export const bashLineup = onRequest(
   { region: 'us-central1', invoker: 'public', cors: allowedOrigins },
   (req, res) => artistHandlers().lineup(req, res)
+)
+
+export const bashBudget = onRequest(
+  { region: 'us-central1', invoker: 'public', cors: allowedOrigins },
+  (req, res) => budgetHandlers().report(req, res)
+)
+
+export const bashBudgetUpdate = onRequest(
+  { region: 'us-central1', invoker: 'public', cors: allowedOrigins },
+  (req, res) => budgetHandlers().update(req, res)
+)
+
+export const bashInvestors = onRequest(
+  { region: 'us-central1', invoker: 'public', cors: allowedOrigins },
+  (req, res) => investorHandlers().report(req, res)
+)
+
+export const bashInvestorUpdate = onRequest(
+  { region: 'us-central1', invoker: 'public', cors: allowedOrigins },
+  (req, res) => investorHandlers().update(req, res)
+)
+
+export const bashInvestorView = onRequest(
+  { region: 'us-central1', invoker: 'public', cors: allowedOrigins },
+  (req, res) => investorHandlers().view(req, res)
+)
+
+export const bashInvestorRespond = onRequest(
+  { region: 'us-central1', invoker: 'public', cors: allowedOrigins },
+  (req, res) => investorHandlers().respond(req, res)
 )
 
 export const bashTicket = onRequest(

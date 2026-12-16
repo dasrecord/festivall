@@ -165,6 +165,96 @@ export function createReunionCodeTaken({ isReunionCode }) {
   return async (idCode) => isReunionCode(idCode)
 }
 
+// Manual budget entries live in bash_budget_items. Expense and revenue lines share one collection.
+export function createBudgetRepo({ getDb }) {
+  const items = () => getDb().collection('bash_budget_items')
+  const orders = () => getDb().collection('orders')
+
+  return {
+    async listItems() {
+      const snap = await items().get()
+      return snap.docs
+        .map((doc) => ({ id: doc.id, ...doc.data() }))
+        .sort((a, b) => (a.createdAt?.toMillis?.() ?? 0) - (b.createdAt?.toMillis?.() ?? 0))
+    },
+
+    async addItem(data) {
+      const ref = items().doc()
+      await ref.set({ ...data, createdAt: FieldValue.serverTimestamp() })
+      return ref.id
+    },
+
+    async removeItem(id) {
+      const ref = items().doc(id)
+      const snap = await ref.get()
+      if (!snap.exists) return false
+      await ref.delete()
+      return true
+    },
+
+    async setItemPaid(id, paid) {
+      const ref = items().doc(id)
+      const snap = await ref.get()
+      if (!snap.exists) return false
+      await ref.update({ paid, paidAt: paid ? FieldValue.serverTimestamp() : null })
+      return true
+    },
+
+    // Every paid order counts as revenue, including DJ-attributed ones. Artist passes carry no money.
+    async listPaidOrders() {
+      const snap = await orders().where('status', '==', 'paid').get()
+      return snap.docs.map((doc) => doc.data()).filter((order) => order.tierId !== 'artist_pass')
+    },
+  }
+}
+
+// Investor offers live in bash_investor_offers, keyed by their private link token.
+export function createInvestorRepo({ getDb }) {
+  const offers = () => getDb().collection('bash_investor_offers')
+
+  return {
+    async list() {
+      const snap = await offers().get()
+      return snap.docs
+        .map((doc) => ({ token: doc.id, ...doc.data() }))
+        .sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)))
+    },
+
+    async get(token) {
+      const snap = await offers().doc(token).get()
+      return snap.exists ? { token: snap.id, ...snap.data() } : null
+    },
+
+    async create(token, data) {
+      await offers().doc(token).set(data)
+    },
+
+    async setStatus(token, status) {
+      const ref = offers().doc(token)
+      const snap = await ref.get()
+      if (!snap.exists) return false
+      await ref.update({ status, respondedAt: new Date().toISOString() })
+      return true
+    },
+
+    async setBreakdown(token, showBreakdown) {
+      const ref = offers().doc(token)
+      const snap = await ref.get()
+      if (!snap.exists) return false
+      await ref.update({ showBreakdown })
+      return true
+    },
+
+    async remove(token) {
+      const ref = offers().doc(token)
+      const snap = await ref.get()
+      if (!snap.exists) return false
+      await ref.delete()
+      return true
+    },
+  }
+}
+
 // DJ records live in bash_artists/{code}. Signing issues the artist pass in the same transaction.
 export function createArtistRepo({ getDb }) {
   const artists = () => getDb().collection('bash_artists')
@@ -191,6 +281,14 @@ export function createArtistRepo({ getDb }) {
       const snap = await ref.get()
       if (!snap.exists) return false
       await ref.update({ performed, performedAt: performed ? FieldValue.serverTimestamp() : null })
+      return true
+    },
+
+    async setPaidOut(code, paid) {
+      const ref = artists().doc(code)
+      const snap = await ref.get()
+      if (!snap.exists) return false
+      await ref.update({ paidOut: paid, paidOutAt: paid ? FieldValue.serverTimestamp() : null })
       return true
     },
 

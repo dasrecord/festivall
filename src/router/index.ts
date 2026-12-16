@@ -10,6 +10,10 @@ import BashArtistOfferView from '@/views/BashArtistOfferView.vue'
 import BashArtistAdminView from '@/views/BashArtistAdminView.vue'
 import BashDoorView from '@/views/BashDoorView.vue'
 import BashBarView from '@/views/BashBarView.vue'
+import BashBudgetView from '@/views/BashBudgetView.vue'
+import BashHubView from '@/views/BashHubView.vue'
+import BashInvestorAdminView from '@/views/BashInvestorAdminView.vue'
+import BashInvestorOfferView from '@/views/BashInvestorOfferView.vue'
 import BashTicketPassView from '@/views/BashTicketPassView.vue'
 import ReunionAmenitiesView from '../views/ReunionAmenitiesView.vue'
 import ReunionFamilyView from '@/views/ReunionFamilyView.vue'
@@ -207,6 +211,12 @@ const routes = [
     meta: { requiresAuth: true }
   },
   {
+    path: '/dashboard/bash',
+    name: 'dashboard-bash',
+    component: BashHubView,
+    meta: { showHeader: false, requiresAuth: true }
+  },
+  {
     path: '/dashboard/applicant/:id',
     name: 'applicant-detail',
     component: ApplicantDetailView,
@@ -335,6 +345,12 @@ const routes = [
     meta: { showHeader: false }
   },
   {
+    path: '/bash/investor/:token',
+    name: 'bash-investor-offer',
+    component: BashInvestorOfferView,
+    meta: { showHeader: false }
+  },
+  {
     path: '/bash/ticket/:id',
     name: 'bash-ticket',
     component: BashTicketPassView,
@@ -356,6 +372,18 @@ const routes = [
     path: '/admin/bash/bar',
     name: 'bash-bar',
     component: BashBarView,
+    meta: { showHeader: false, requiresAuth: true }
+  },
+  {
+    path: '/admin/bash/budget',
+    name: 'bash-budget',
+    component: BashBudgetView,
+    meta: { showHeader: false, requiresAuth: true }
+  },
+  {
+    path: '/admin/bash/investors',
+    name: 'bash-investors',
+    component: BashInvestorAdminView,
     meta: { showHeader: false, requiresAuth: true }
   },
   {

@@ -51,6 +51,16 @@ export function createBashEmailer({ postRelay }) {
       return send(email, 'Festivall wants to book you', body)
     },
 
+    investorOffer({ name, email, offerUrl }) {
+      const body = wrap([
+        `<p>Hi ${escapeHtml(name)},</p>`,
+        `<p>You're invited to invest in <strong>${escapeHtml(EVENT.title)}</strong>. Your offer shows what you'd earn across ticket sales levels and how the split changes with more investors.</p>`,
+        button(offerUrl, 'View your investor offer'),
+        '<p>The Bash Team</p>',
+      ])
+      return send(email, 'Investor offer: The Bash 2027', body)
+    },
+
     ticket({ name, email, tierLabel, ticketUrl }) {
       const body = wrap([
         `<p>Hi ${escapeHtml(name)},</p>`,
