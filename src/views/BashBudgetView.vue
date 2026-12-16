@@ -80,11 +80,13 @@
           <button type="submit" :disabled="busy">Add revenue</button>
         </form>
 
-        <h2>Drinks</h2>
-        <p class="lede">
-          {{ budget.revenue.drinkCount }} drinks sold at $5: ${{ money(budget.drinks.revenueCad) }} in sales,
-          ${{ money(budget.drinks.costCad) }} in cost, ${{ money(budget.drinks.marginCad) }} margin.
-        </p>
+        <template v-if="budget.drinks">
+          <h2>Drinks</h2>
+          <p class="lede">
+            {{ budget.revenue.drinkCount }} drinks sold at $5: ${{ money(budget.drinks.revenueCad) }} in sales,
+            ${{ money(budget.drinks.costCad) }} in cost, ${{ money(budget.drinks.marginCad) }} margin.
+          </p>
+        </template>
 
         <h2>DJs</h2>
         <p class="lede">Base fee plus $3 per ticket sold with the DJ's code. Base is committed once a DJ is signed.</p>
