@@ -1,5 +1,7 @@
 import { randomBytes } from 'node:crypto'
 
+import { INVESTOR_AGREEMENT_VERSION } from './bash-agreements.js'
+
 // Investors together get this share of gross profit. Each investor's slice of the pool is their stake divided by total capital.
 export const INVESTOR_PROFIT_SHARE = 0.5
 export const SALES_LEVELS = [0.25, 0.5, 1]
@@ -40,7 +42,8 @@ export function dealFromBudget({ budget, ladder, capacity }) {
 }
 
 // One offer, all sales levels and split counts. amountCad is the stake in a 2-way split. Total capital is fixed at 2 × amountCad,
-// so a 3-way split gives each person 2/3 of that amount. In-kind value counts toward each stake.
+// so a 3-way split gives each person 2/3 of that amount. Each investor's stake is returned first, then they share the pool equally.
+// In-kind value counts toward each stake.
 function grossProfitAt(deal, level) {
   return cents(deal.ticketRevenueAtCapacityCad * level + deal.otherRevenueCad - deal.committedCad)
 }
@@ -59,7 +62,7 @@ export function computeOfferScenarios({ deal, amountCad, inKindCad = 0 }) {
     const splits = SPLIT_COUNTS.map((ways) => {
       const stakeCad = cents(totalCapitalCad / ways)
       const inKind = Math.min(cents(inKindCad), stakeCad)
-      const payoutCad = cents(poolCad / ways)
+      const payoutCad = cents(stakeCad + poolCad / ways)
       return {
         ways,
         stakeCad,
@@ -109,6 +112,30 @@ export function breakdownFromBudget(budget) {
   }
 }
 
+export const IN_KIND_TYPES = ['speaker_rig', 'lights', 'other']
+const MAX_IN_KIND_ITEMS = 10
+
+// The investor chooses gear or services and the CAD value of each. In-kind can't exceed the 2-way stake, and cash covers the rest,
+// so the investor must confirm they will pay the remainder in cash before accepting.
+export function validateInKind(items, amountCad, cashRemainderConfirmed) {
+  if (cashRemainderConfirmed !== true) return { error: 'Confirm that you will cover the remaining amount in cash.' }
+  const list = items === undefined || items === null ? [] : items
+  if (!Array.isArray(list) || list.length > MAX_IN_KIND_ITEMS) return { error: 'The in-kind items are not valid.' }
+  const inKindItems = []
+  for (const item of list) {
+    const valueCad = Number(item?.valueCad)
+    if (!IN_KIND_TYPES.includes(item?.type) || !Number.isFinite(valueCad) || valueCad <= 0 || valueCad > MAX_AMOUNT_CAD) {
+      return { error: 'Each in-kind item needs a type and a value above zero.' }
+    }
+    const description = typeof item.description === 'string' ? item.description.trim().slice(0, 120) : ''
+    if (item.type === 'other' && !description) return { error: 'Describe the other in-kind item.' }
+    inKindItems.push({ type: item.type, description, valueCad: cents(valueCad) })
+  }
+  const inKindCad = cents(inKindItems.reduce((sum, item) => sum + item.valueCad, 0))
+  if (inKindCad > amountCad) return { error: 'The in-kind value cannot be more than your stake.' }
+  return { value: { inKindItems, inKindCad } }
+}
+
 export function newToken() {
   return Array.from(randomBytes(20), (byte) => alphabet[byte % alphabet.length]).join('')
 }
@@ -122,6 +149,8 @@ function offerView(offer, deal) {
     amountCad: offer.amountCad,
     inKindCad: offer.inKindCad,
     inKindNote: offer.inKindNote,
+    inKindItems: offer.inKindItems ?? [],
+    agreementVersion: INVESTOR_AGREEMENT_VERSION,
     showBreakdown: offer.showBreakdown === true,
     status: offer.status,
     totalCapitalCad,
@@ -227,13 +256,13 @@ export function createInvestorHandlers({ repo, loadBudget, ladder, capacity, isA
         const offer = await loadForEmail(token, safeEmail(req.body?.email))
         if (!offer) return fail(res, 404, offerNotFound)
         const { budget, deal } = await currentBudget()
-        const { totalCapitalCad, scenarios } = computeOfferScenarios({ deal, amountCad: offer.amountCad, inKindCad: offer.inKindCad })
+        const { totalCapitalCad, scenarios } = computeOfferScenarios({ deal, amountCad: offer.amountCad })
         return res.status(200).json({
           name: offer.name,
           amountCad: offer.amountCad,
-          inKindCad: offer.inKindCad,
-          inKindNote: offer.inKindNote,
           status: offer.status,
+          inKindItems: offer.inKindItems ?? [],
+          agreementVersion: INVESTOR_AGREEMENT_VERSION,
           profitSharePct: deal.profitSharePct,
           capacity: deal.capacity,
           totalCapitalCad,
@@ -254,7 +283,14 @@ export function createInvestorHandlers({ repo, loadBudget, ladder, capacity, isA
       try {
         const offer = await loadForEmail(token, safeEmail(req.body?.email))
         if (!offer) return fail(res, 404, offerNotFound)
-        await repo.setStatus(token, response)
+        let extra = {}
+        if (response === 'accepted') {
+          if (req.body?.agreementAccepted !== true) return fail(res, 400, 'Confirm that you have read and agree to the agreement.')
+          const inKind = validateInKind(req.body?.inKindItems, offer.amountCad, req.body?.cashRemainderConfirmed)
+          if (inKind.error) return fail(res, 400, inKind.error)
+          extra = { ...inKind.value, agreementVersion: INVESTOR_AGREEMENT_VERSION }
+        }
+        await repo.setStatus(token, response, extra)
         return res.status(200).json({ ok: true, status: response })
       } catch (error) {
         logError(error)

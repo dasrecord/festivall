@@ -2,7 +2,7 @@
   <main class="admin">
     <section class="mat">
       <p class="kicker">The Bash · investors</p>
-      <p class="lede"><router-link to="/admin/bash/budget">← Back to the budget</router-link></p>
+      <BashNav />
 
       <template v-if="report">
         <h2>Deal from the budget</h2>
@@ -26,7 +26,7 @@
           </div>
           <div class="row">
             <label class="field"><span>2-way stake, CAD</span><input v-model="form.amountCad" type="number" min="1" step="1" required /></label>
-            <label class="field"><span>In-kind value, CAD (rig rental, gear)</span><input v-model="form.inKindCad" type="number" min="0" step="1" /></label>
+            <label class="field"><span>In-kind agreed value, CAD (admin only, optional)</span><input v-model="form.inKindCad" type="number" min="0" step="1" /></label>
             <label class="field"><span>In-kind note</span><input v-model="form.inKindNote" type="text" maxlength="120" placeholder="Speaker rig rental" /></label>
           </div>
           <label class="field field-check"><input v-model="form.sendOffer" type="checkbox" /><span>Email the offer now</span></label>
@@ -50,6 +50,7 @@
           <p class="lede">
             Stake ${{ money(offer.amountCad) }} (2-way) · total capital ${{ money(offer.totalCapitalCad) }}
             <span v-if="offer.inKindCad"> · in-kind ${{ money(offer.inKindCad) }} {{ offer.inKindNote ? `(${offer.inKindNote})` : '' }}</span>
+            <span v-if="offer.inKindItems?.length"> · investor in-kind: {{ offer.inKindItems.map((item) => `${item.description || item.type} $${money(item.valueCad)}`).join(', ') }}</span>
           </p>
           <table>
             <thead>
@@ -89,6 +90,7 @@
 </template>
 
 <script setup>
+import BashNav from '@/components/BashNav.vue'
 import { onMounted, reactive, ref } from 'vue'
 import { onAuthStateChanged } from 'firebase/auth'
 import { festivall_auth } from '@/firebase'

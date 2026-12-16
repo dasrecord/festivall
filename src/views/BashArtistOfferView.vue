@@ -33,6 +33,12 @@
           <li v-else>You receive a complimentary artist pass, and your ID code is issued when you sign.</li>
         </ul>
 
+        <BashAgreement
+          title="Performer and crew agreement"
+          :version="offer.agreementVersion"
+          :sections="artistAgreement(offer)"
+        />
+
         <template v-if="!signed">
           <form class="stack" @submit.prevent="sign">
             <label class="field">
@@ -41,7 +47,7 @@
             </label>
             <label class="check">
               <input v-model="agree" type="checkbox" required />
-              <span>I have read these terms and agree to them.</span>
+              <span>I have read the full agreement above and agree to it.</span>
             </label>
             <p v-if="error" class="error" role="alert">{{ error }}</p>
             <button type="submit" :disabled="busy">{{ busy ? 'Signing…' : 'Sign and get my code' }}</button>
@@ -63,6 +69,8 @@
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { THE_BASH } from '@/config/theBashConfig'
+import { artistAgreement } from '@/config/bashAgreements'
+import BashAgreement from '@/components/BashAgreement.vue'
 
 const FUNCTIONS = 'https://us-central1-thebashfestivall.cloudfunctions.net'
 const route = useRoute()

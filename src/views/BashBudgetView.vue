@@ -2,7 +2,7 @@
   <main class="admin">
     <section class="mat">
       <p class="kicker">The Bash · budget</p>
-      <p class="lede"><router-link to="/admin/bash/investors">Investor offers →</router-link></p>
+      <BashNav />
 
       <template v-if="budget">
         <div class="summary">
@@ -112,6 +112,7 @@
 </template>
 
 <script setup>
+import BashNav from '@/components/BashNav.vue'
 import { onMounted, reactive, ref } from 'vue'
 import { onAuthStateChanged } from 'firebase/auth'
 import { festivall_auth } from '@/firebase'

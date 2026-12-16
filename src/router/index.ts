@@ -7,6 +7,7 @@ import BashView from '@/views/BashView.vue'
 import BashTicketsView from '@/views/BashTicketsView.vue'
 import BashSuccessView from '@/views/BashSuccessView.vue'
 import BashArtistOfferView from '@/views/BashArtistOfferView.vue'
+import BashAgreementsView from '@/views/BashAgreementsView.vue'
 import BashArtistAdminView from '@/views/BashArtistAdminView.vue'
 import BashDoorView from '@/views/BashDoorView.vue'
 import BashBarView from '@/views/BashBarView.vue'
@@ -211,7 +212,7 @@ const routes = [
     meta: { requiresAuth: true }
   },
   {
-    path: '/dashboard/bash',
+    path: '/admin/bash',
     name: 'dashboard-bash',
     component: BashHubView,
     meta: { showHeader: false, requiresAuth: true }
@@ -348,6 +349,12 @@ const routes = [
     path: '/bash/investor/:token',
     name: 'bash-investor-offer',
     component: BashInvestorOfferView,
+    meta: { showHeader: false }
+  },
+  {
+    path: '/bash/agreements/:kind(artist|investor)',
+    name: 'bash-agreements',
+    component: BashAgreementsView,
     meta: { showHeader: false }
   },
   {

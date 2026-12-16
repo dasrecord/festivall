@@ -2,6 +2,7 @@
   <main class="admin">
     <section class="mat">
       <p class="kicker">The Bash 2027 · tools</p>
+      <BashNav />
       <h1>Admin</h1>
 
       <nav class="tiles" aria-label="The Bash admin tools">
@@ -15,6 +16,8 @@
 </template>
 
 <script setup>
+import BashNav from '@/components/BashNav.vue'
+
 const tools = [
   { to: '/admin/bash/artists', title: 'Artists', description: 'Invite and sign DJs and crew, and manage their offers and passes.' },
   { to: '/admin/bash/door', title: 'Door', description: 'Scan tickets at the gate.' },

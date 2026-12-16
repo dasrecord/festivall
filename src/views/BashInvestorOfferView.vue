@@ -15,16 +15,16 @@
       <template v-else>
         <h1>{{ offer.name }}</h1>
         <p class="lede">
-          Your stake is ${{ money(offer.amountCad) }} if split two ways. Investors together share {{ offer.profitSharePct }}%
-          of gross profit, and each person's slice depends on how many investors there are.
+          Your stake is ${{ money(offer.amountCad) }} if split two ways. Your stake is returned first. Investors together then share
+          {{ offer.profitSharePct }}% of gross profit, and each person's slice depends on how many investors there are.
         </p>
-        <p v-if="offer.inKindCad" class="lede">
-          Your in-kind contribution of ${{ money(offer.inKindCad) }}
-          <span v-if="offer.inKindNote">({{ offer.inKindNote }})</span> counts toward your stake, so it reduces the cash you'd put in.
+        <p class="lede">
+          Pay your stake in cash, or cover part of it in kind with gear or services worth about the same in CAD. Anything not covered
+          in kind is paid in cash.
         </p>
 
         <table v-for="split in splitsView" :key="split.ways" class="split">
-          <caption>{{ split.ways }} investors · stake ${{ money(split.stakeCad) }} · cash ${{ money(split.cashDueCad) }}</caption>
+          <caption>{{ split.ways }} investors · stake ${{ money(split.stakeCad) }}</caption>
           <thead>
             <tr><th>Ticket sales</th><th>Your payout</th><th>Profit on your stake</th></tr>
           </thead>
@@ -38,8 +38,8 @@
         </table>
 
         <p class="lede small">
-          Projections only. If gross profit is zero or less, no profit share is paid. Estimates use the ticket price ladder and
-          {{ offer.capacity }} tickets.
+          Projections only. Your stake is returned in every case. A profit share is paid only if gross profit is above zero.
+          Estimates use the ticket price ladder and {{ offer.capacity }} tickets.
         </p>
 
         <section v-if="offer.breakdown" class="breakdown">
@@ -59,14 +59,81 @@
           </table>
         </section>
 
-        <div v-if="offer.status === 'pending'" class="actions">
+        <BashAgreement
+          title="Profit-participation agreement"
+          :version="offer.agreementVersion"
+          :sections="investorAgreement(offer)"
+        />
+
+        <div v-if="offer.status === 'pending'" class="actions-block">
+          <section class="inkind">
+            <h2>Pay part in kind (optional)</h2>
+            <p class="lede small">
+              Add gear or services you are contributing and their approximate CAD value. The in-kind total can't be more than your stake.
+            </p>
+            <div v-for="(row, i) in inKindRows" :key="i" class="item">
+              <label class="field">
+                <span>Item</span>
+                <select v-model="row.type">
+                  <option v-for="t in IN_KIND_TYPES" :key="t.value" :value="t.value">{{ t.label }}</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Value, CAD</span>
+                <input v-model="row.valueCad" type="number" min="1" step="1" inputmode="decimal" />
+              </label>
+              <label class="field">
+                <span>{{ row.type === 'other' ? 'Describe it' : 'Note (optional)' }}</span>
+                <input v-model="row.description" maxlength="120" />
+              </label>
+              <button type="button" class="ghost" @click="removeItem(i)">Remove</button>
+            </div>
+            <button type="button" class="ghost" :disabled="inKindRows.length >= MAX_ITEMS" @click="addItem">Add in-kind item</button>
+            <p class="lede small">In-kind total: ${{ money(inKindTotal) }}</p>
+
+            <table class="split">
+              <caption>Cash you would pay</caption>
+              <thead>
+                <tr><th>Investors</th><th>Stake</th><th>In kind</th><th>Cash</th></tr>
+              </thead>
+              <tbody>
+                <tr v-for="split in splitsView" :key="split.ways">
+                  <td>{{ split.ways }}</td>
+                  <td>${{ money(split.stakeCad) }}</td>
+                  <td>${{ money(inKindOn(split.stakeCad)) }}</td>
+                  <td>${{ money(cashDue(split.stakeCad)) }}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <p v-if="inKindError" class="error" role="alert">{{ inKindError }}</p>
+            <label class="check">
+              <input v-model="cashConfirmed" type="checkbox" />
+              <span>I confirm I will pay the rest of my stake in cash.</span>
+            </label>
+          </section>
+
+          <label class="check">
+            <input v-model="agreementRead" type="checkbox" />
+            <span>I have read the agreement above and agree to its terms.</span>
+          </label>
+
           <h2>Would you be interested?</h2>
-          <button type="button" :disabled="busy" @click="respond('accepted')">Yes, I'm in</button>
-          <button type="button" class="ghost" :disabled="busy" @click="respond('declined')">No, thanks</button>
+          <div class="actions">
+            <button type="button" :disabled="!canAccept" @click="respond('accepted')">Yes, I'm in</button>
+            <button type="button" class="ghost" :disabled="busy" @click="respond('declined')">No, thanks</button>
+          </div>
         </div>
-        <p v-else class="lede">
-          You {{ offer.status === 'accepted' ? 'accepted' : 'declined' }} this offer. Contact the Bash team to change it.
-        </p>
+        <template v-else>
+          <p class="lede">
+            You {{ offer.status === 'accepted' ? 'accepted' : 'declined' }} this offer. Contact the Bash team to change it.
+          </p>
+          <ul v-if="offer.status === 'accepted' && offer.inKindItems?.length" class="inkind-list">
+            <li v-for="(item, i) in offer.inKindItems" :key="i">
+              {{ IN_KIND_LABELS[item.type] }}<span v-if="item.description"> · {{ item.description }}</span>: ${{ money(item.valueCad) }} in kind
+            </li>
+          </ul>
+        </template>
       </template>
 
       <p v-if="error" class="error" role="alert">{{ error }}</p>
@@ -77,6 +144,8 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import { investorAgreement } from '@/config/bashAgreements'
+import BashAgreement from '@/components/BashAgreement.vue'
 
 const FUNCTIONS = 'https://us-central1-thebashfestivall.cloudfunctions.net'
 
@@ -88,6 +157,36 @@ const error = ref('')
 
 const money = (value) => Number(value || 0).toFixed(2)
 
+const MAX_ITEMS = 10
+const IN_KIND_TYPES = [
+  { value: 'speaker_rig', label: 'Speaker rig' },
+  { value: 'lights', label: 'Lights' },
+  { value: 'other', label: 'Other' },
+]
+const IN_KIND_LABELS = Object.fromEntries(IN_KIND_TYPES.map((t) => [t.value, t.label]))
+const inKindRows = ref([])
+const cashConfirmed = ref(false)
+const agreementRead = ref(false)
+
+const addItem = () => inKindRows.value.push({ type: 'speaker_rig', description: '', valueCad: '' })
+const removeItem = (index) => inKindRows.value.splice(index, 1)
+
+const inKindTotal = computed(() => inKindRows.value.reduce((sum, row) => sum + (Number(row.valueCad) || 0), 0))
+const inKindOn = (stakeCad) => Math.min(inKindTotal.value, stakeCad)
+const cashDue = (stakeCad) => Math.max(0, stakeCad - inKindTotal.value)
+
+// Mirrors the server's checks so the Accept button only enables when the server would accept.
+const inKindError = computed(() => {
+  if (!offer.value) return ''
+  for (const row of inKindRows.value) {
+    if (!(Number(row.valueCad) > 0)) return 'Enter a CAD value above zero for each item.'
+    if (row.type === 'other' && !row.description.trim()) return 'Describe each "Other" item.'
+  }
+  if (inKindTotal.value > offer.value.amountCad) return 'In-kind cannot be more than your stake.'
+  return ''
+})
+const canAccept = computed(() => cashConfirmed.value && agreementRead.value && !inKindError.value && !busy.value)
+
 // Pivots the scenarios into one table per split count, so the investor compares options side by side.
 const splitsView = computed(() => {
   if (!offer.value) return []
@@ -97,7 +196,6 @@ const splitsView = computed(() => {
     return {
       ways,
       stakeCad: first.stakeCad,
-      cashDueCad: first.cashDueCad,
       rows: offer.value.scenarios.map((scenario) => {
         const split = scenario.splits.find((s) => s.ways === ways)
         return { salesPct: scenario.salesPct, payoutCad: split.payoutCad, profitCad: split.profitCad }
@@ -133,7 +231,17 @@ async function respond(response) {
   error.value = ''
   busy.value = true
   try {
-    await post('bashInvestorRespond', { token: route.params.token, email: email.value, response })
+    const body = { token: route.params.token, email: email.value, response }
+    if (response === 'accepted') {
+      body.inKindItems = inKindRows.value.map((row) => ({
+        type: row.type,
+        description: row.description.trim(),
+        valueCad: Number(row.valueCad),
+      }))
+      body.cashRemainderConfirmed = cashConfirmed.value
+      body.agreementAccepted = agreementRead.value
+    }
+    await post('bashInvestorRespond', body)
     offer.value = await post('bashInvestorView', { token: route.params.token, email: email.value })
   } catch (e) {
     error.value = e.message
@@ -239,6 +347,61 @@ button:disabled {
   flex-wrap: wrap;
   gap: 1rem;
   align-items: center;
+}
+
+.actions-block {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.inkind {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: end;
+}
+
+.item button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  font-size: 0.95rem;
+}
+
+.check input {
+  width: auto;
+  margin-top: 0.3rem;
+}
+
+select {
+  background: transparent;
+  color: #fff;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+  padding: 0.5rem 0;
+  font: inherit;
+  font-size: 1rem;
+}
+
+option {
+  color: #000;
+}
+
+.inkind-list {
+  padding-left: 1.2rem;
+  line-height: 1.8;
 }
 
 .split {

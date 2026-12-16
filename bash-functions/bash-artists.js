@@ -1,5 +1,6 @@
 import { randomInt } from 'node:crypto'
 import { ARTIST_TERMS } from './bash-pricing.js'
+import { ARTIST_AGREEMENT_VERSION } from './bash-agreements.js'
 
 // No look-alike characters (0/o, 1/l/i), so codes survive being read aloud or typed from a screen.
 const CODE_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'
@@ -61,6 +62,7 @@ const offerView = (code, artist, commissionPerTicketCad) => ({
   basePayoutCad: artist.basePayoutCad ?? ARTIST_TERMS.basePayoutCad,
   commissionPerTicketCad,
   buyerDiscountCad: ARTIST_TERMS.buyerDiscountCad,
+  agreementVersion: ARTIST_AGREEMENT_VERSION,
 })
 
 
@@ -187,6 +189,7 @@ export function createArtistHandlers({
         const result = await repo.sign(code, {
           signature,
           signedAt: now(),
+          agreementVersion: ARTIST_AGREEMENT_VERSION,
           passOrder: { name: artist.name, email, tierLabel: artist.role === 'crew' ? 'Crew pass' : 'Artist pass' },
         })
         if (result.status === 'not_found') return fail(res, 404, offerNotFound)

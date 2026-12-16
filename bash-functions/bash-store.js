@@ -229,11 +229,11 @@ export function createInvestorRepo({ getDb }) {
       await offers().doc(token).set(data)
     },
 
-    async setStatus(token, status) {
+    async setStatus(token, status, extra = {}) {
       const ref = offers().doc(token)
       const snap = await ref.get()
       if (!snap.exists) return false
-      await ref.update({ status, respondedAt: new Date().toISOString() })
+      await ref.update({ ...extra, status, respondedAt: new Date().toISOString() })
       return true
     },
 
@@ -292,7 +292,7 @@ export function createArtistRepo({ getDb }) {
       return true
     },
 
-    async sign(code, { signature, signedAt, passOrder }) {
+    async sign(code, { signature, signedAt, passOrder, agreementVersion }) {
       const ref = artists().doc(code)
       return getDb().runTransaction(async (tx) => {
         const snap = await tx.get(ref)
@@ -313,7 +313,7 @@ export function createArtistRepo({ getDb }) {
           createdAt: signedAt,
           paidAt: signedAt,
         })
-        tx.update(ref, { status: 'signed', signature, signedAt, passOrderId: passRef.id })
+        tx.update(ref, { status: 'signed', signature, signedAt, agreementVersion, passOrderId: passRef.id })
         return { status: 'signed', passOrderId: passRef.id }
       })
     },

@@ -1,11 +1,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { BASH_PRICE_LADDER } from './bash-pricing.js'
+import { INVESTOR_AGREEMENT_VERSION } from './bash-agreements.js'
 import {
   breakdownFromBudget,
   computeOfferScenarios,
   createInvestorHandlers,
   ticketRevenueAtCapacity,
+  validateInKind,
   validateOffer,
 } from './bash-investors.js'
 
@@ -40,10 +42,10 @@ function fakeRepo(seed = []) {
     async create(token, data) {
       rows.set(token, { token, ...data })
     },
-    async setStatus(token, status) {
+    async setStatus(token, status, extra = {}) {
       const row = rows.get(token)
       if (!row) return false
-      row.status = status
+      Object.assign(row, extra, { status })
       return true
     },
     async remove(token) {
@@ -86,17 +88,18 @@ test('2-way split gives the base amount; 3-way gives the adjusted stake and same
   assert.equal(quarter.grossProfitCad, 750)
   assert.equal(quarter.poolCad, 375)
   assert.equal(quarter.splits[0].stakeCad, 100)
-  assert.equal(quarter.splits[0].payoutCad, 187.5)
+  assert.equal(quarter.splits[0].payoutCad, 287.5)
   assert.equal(quarter.splits[1].stakeCad, 66.67)
-  assert.equal(quarter.splits[1].payoutCad, 125)
-  assert.equal(quarter.splits[2].payoutCad, 93.75)
+  assert.equal(quarter.splits[1].payoutCad, 191.67)
+  assert.equal(quarter.splits[2].payoutCad, 143.75)
 })
 
 test('100% sales reaches the full pool', () => {
   const full = computeOfferScenarios({ deal, amountCad: 100 }).scenarios[2]
   assert.equal(full.grossProfitCad, 6000)
   assert.equal(full.poolCad, 3000)
-  assert.equal(full.splits[0].payoutCad, 1500)
+  assert.equal(full.splits[0].payoutCad, 1600)
+  assert.equal(full.splits[0].profitCad, 1500)
 })
 
 test('in-kind value counts toward the stake and reduces cash due', () => {
@@ -112,13 +115,13 @@ test('in-kind value counts toward the stake and reduces cash due', () => {
   assert.equal(threeWay.cashDueCad, 0)
 })
 
-test('no profit pays no profit share', () => {
+test('no profit pays no profit share, but the stake is still returned', () => {
   const loss = { ...deal, committedCad: 9000 }
   const quarter = computeOfferScenarios({ deal: loss, amountCad: 100 }).scenarios[0]
   assert.equal(quarter.grossProfitCad, -7250)
   assert.equal(quarter.poolCad, 0)
-  assert.equal(quarter.splits[0].payoutCad, 0)
-  assert.equal(quarter.splits[0].profitCad, -100)
+  assert.equal(quarter.splits[0].payoutCad, 100)
+  assert.equal(quarter.splits[0].profitCad, 0)
 })
 
 test('validateOffer accepts a blank email and rejects bad input', () => {
@@ -195,13 +198,35 @@ test('view and respond only work with the matching email', async () => {
   assert.equal(view.body.name, 'Chris')
 
   const accept = fakeRes()
-  await h.respond({ method: 'POST', body: { token: ID, email: 'chris@example.com', response: 'accepted' } }, accept)
+  await h.respond({ method: 'POST', body: { token: ID, email: 'chris@example.com', response: 'accepted', cashRemainderConfirmed: true, agreementAccepted: true, inKindItems: [{ type: 'lights', valueCad: 100 }] } }, accept)
   assert.equal(accept.statusCode, 200)
   assert.equal(repo.rows.get(ID).status, 'accepted')
+  assert.equal(repo.rows.get(ID).inKindCad, 100)
+  assert.equal(repo.rows.get(ID).agreementVersion, INVESTOR_AGREEMENT_VERSION)
+  assert.deepEqual(repo.rows.get(ID).inKindItems, [{ type: 'lights', description: '', valueCad: 100 }])
+
+  const unsigned = fakeRes()
+  await h.respond({ method: 'POST', body: { token: ID, email: 'chris@example.com', response: 'accepted', cashRemainderConfirmed: true, agreementAccepted: false } }, unsigned)
+  assert.equal(unsigned.statusCode, 400)
 
   const bad = fakeRes()
   await h.respond({ method: 'POST', body: { token: ID, email: 'chris@example.com', response: 'maybe' } }, bad)
   assert.equal(bad.statusCode, 400)
+})
+
+test('validateInKind requires cash confirmation and caps in-kind at the stake', () => {
+  assert.match(validateInKind([], 300, false).error, /Confirm/)
+  assert.match(validateInKind(undefined, 300).error, /Confirm/)
+  assert.deepEqual(validateInKind([], 300, true).value, { inKindItems: [], inKindCad: 0 })
+  const ok = validateInKind([{ type: 'speaker_rig', valueCad: 200 }, { type: 'other', description: ' Cables ', valueCad: 50 }], 300, true)
+  assert.deepEqual(ok.value, {
+    inKindItems: [{ type: 'speaker_rig', description: '', valueCad: 200 }, { type: 'other', description: 'Cables', valueCad: 50 }],
+    inKindCad: 250,
+  })
+  assert.match(validateInKind([{ type: 'speaker_rig', valueCad: 400 }], 300, true).error, /more than your stake/)
+  assert.match(validateInKind([{ type: 'drums', valueCad: 100 }], 300, true).error, /type/)
+  assert.match(validateInKind([{ type: 'lights', valueCad: 0 }], 300, true).error, /above zero/)
+  assert.match(validateInKind([{ type: 'other', valueCad: 50 }], 300, true).error, /Describe/)
 })
 
 test('setStatus, remove and unknown actions', async () => {

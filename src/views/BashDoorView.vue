@@ -2,6 +2,7 @@
   <main class="door">
     <div class="frame" aria-hidden="true"></div>
     <section class="mat">
+      <BashNav />
       <header>
         <p class="kicker">The Bash</p>
         <h1>door scanner</h1>
@@ -36,6 +37,7 @@
 </template>
 
 <script setup>
+import BashNav from '@/components/BashNav.vue'
 import { computed, ref } from 'vue'
 import { onAuthStateChanged } from 'firebase/auth'
 import { QrcodeStream } from 'vue-qrcode-reader'

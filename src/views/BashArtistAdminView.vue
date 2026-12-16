@@ -2,7 +2,7 @@
   <main class="admin">
     <section class="mat">
       <p class="kicker">The Bash · artists</p>
-      <p class="lede"><router-link to="/admin/bash/budget">Open the budget →</router-link></p>
+      <BashNav />
 
         <form class="stack" @submit.prevent="invite">
           <h2>Invite a DJ or crew member</h2>
@@ -88,6 +88,7 @@
 </template>
 
 <script setup>
+import BashNav from '@/components/BashNav.vue'
 import { onMounted, reactive, ref } from 'vue'
 import { onAuthStateChanged } from 'firebase/auth'
 import { festivall_auth } from '@/firebase'

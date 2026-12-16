@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { computePayouts, createArtistCode, createArtistHandlers, publicLineup } from './bash-artists.js'
+import { ARTIST_AGREEMENT_VERSION } from './bash-agreements.js'
 
 function fakeRes() {
   return {
@@ -29,11 +30,11 @@ function fakeRepo(initial = {}) {
     async get(code) {
       return rows.get(code) ?? null
     },
-    async sign(code, { signature, signedAt, passOrder }) {
+    async sign(code, { signature, signedAt, passOrder, agreementVersion }) {
       const artist = rows.get(code)
       if (!artist) return { status: 'not_found' }
       if (artist.status === 'signed') return { status: 'already_signed', passOrderId: artist.passOrderId }
-      Object.assign(artist, { status: 'signed', signature, signedAt, passOrderId: 'pass-1' })
+      Object.assign(artist, { status: 'signed', signature, signedAt, agreementVersion, passOrderId: 'pass-1' })
       return { status: 'signed', passOrderId: 'pass-1', passOrder }
     },
     async setPerformed(code, performed) {
@@ -202,6 +203,13 @@ test('signing issues the promo link and is idempotent', async () => {
   await handlers.sign(req({ code: 'abcde', email: 'dj@example.com', signature: 'DJ Name', agree: true }), second)
   assert.equal(second.statusCode, 200)
   assert.equal(second.body.passOrderId, 'pass-1')
+})
+
+test('signing records the agreement version it was made against', async () => {
+  const repo = fakeRepo({ abcde: { name: 'DJ', email: 'dj@example.com', status: 'invited' } })
+  const handlers = createArtistHandlers(deps(repo))
+  await handlers.sign(req({ code: 'abcde', email: 'dj@example.com', signature: 'DJ Name', agree: true }), fakeRes())
+  assert.equal(repo.rows.get('abcde').agreementVersion, ARTIST_AGREEMENT_VERSION)
 })
 
 test('admin check blocks a request without a valid admin session', async () => {
