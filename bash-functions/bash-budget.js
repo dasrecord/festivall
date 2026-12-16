@@ -1,4 +1,4 @@
-import { ARTIST_TERMS } from './bash-pricing.js'
+import { ARTIST_TERMS, DRINK_COST_CAD, DRINK_PRICE_CAD } from './bash-pricing.js'
 
 // Manual expense categories. DJ and crew costs are derived from bash_artists, not entered by hand.
 export const EXPENSE_CATEGORIES = ['infrastructure', 'marketing', 'food', 'miscellaneous']
@@ -29,7 +29,8 @@ function personLine(artist, artistOrders, commissionPerTicketCad) {
 }
 
 // Money view for the Bash. Committed = everything owed or spent. Paid = money already out the door.
-// Ticket revenue uses baseCad, which excludes the card fee passed to buyers.
+// Ticket revenue uses baseCad, which excludes the card fee passed to buyers. An order's baseCad includes its drinks,
+// so drink revenue is split out and drink cost is committed.
 export function computeBudget({ artists, orders, items, commissionPerTicketCad }) {
   const artistOrders = orders.filter((order) => order.promoKind === 'artist')
   const people = artists
@@ -53,15 +54,19 @@ export function computeBudget({ artists, orders, items, commissionPerTicketCad }
   const manualPaid = EXPENSE_CATEGORIES.reduce((sum, c) => sum + categories[c].paidCad, 0)
 
   const otherItems = items.filter((item) => item.kind === 'revenue')
-  const ticketsCad = sumOf(orders, 'baseCad')
+  const drinkCount = orders.reduce((sum, order) => sum + (order.drinkCount || 0), 0)
+  const drinksCad = cents(drinkCount * DRINK_PRICE_CAD)
+  const drinkCostCad = cents(drinkCount * DRINK_COST_CAD)
+  const ticketsCad = cents(sumOf(orders, 'baseCad') - drinksCad)
   const otherCad = sumOf(otherItems, 'amount')
-  const revenueCad = cents(ticketsCad + otherCad)
+  const revenueCad = cents(ticketsCad + drinksCad + otherCad)
 
-  const committedCad = cents(sumOf(people, 'totalCad') + manualCommitted)
+  const committedCad = cents(sumOf(people, 'totalCad') + manualCommitted + drinkCostCad)
   const paidCad = cents(personPaid(people) + manualPaid)
 
   return {
-    revenue: { ticketsCad, ticketCount: orders.length, otherCad, totalCad: revenueCad, items: otherItems },
+    revenue: { ticketsCad, ticketCount: orders.length, drinksCad, drinkCount, otherCad, totalCad: revenueCad, items: otherItems },
+    drinks: { revenueCad: drinksCad, costCad: drinkCostCad, marginCad: cents(drinksCad - drinkCostCad) },
     djs: { lines: djs, committedCad: sumOf(djs, 'totalCad'), paidCad: personPaid(djs) },
     crew: { lines: crew, committedCad: sumOf(crew, 'totalCad'), paidCad: personPaid(crew) },
     categories,

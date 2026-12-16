@@ -2,6 +2,8 @@
 export const BASH_CAPACITY = 300
 export const REUNION_DISCOUNT_PERCENT = 50
 export const DRINK_PRICE_CAD = 5
+// Planning estimate of what each drink costs you (beer or cooler by the case). Budget only, not charged to buyers.
+export const DRINK_COST_CAD = 3
 export const MAX_DRINKS_PER_ORDER = 5
 
 // DJ terms. Mirrors `artistTerms` in src/config/theBashConfig.js.

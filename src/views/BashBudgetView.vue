@@ -13,6 +13,53 @@
           <div><span>Net</span><strong :class="budget.totals.netCad < 0 ? 'neg' : 'pos'">${{ money(budget.totals.netCad) }}</strong></div>
         </div>
 
+        <h2>Projection</h2>
+        <p class="lede">
+          What-if only, nothing is saved. Uses your real DJ and crew commitments and the ticket ladder ($20 early bird up to 100, then $25).
+        </p>
+        <div class="projection">
+          <label>
+            <span>Tickets sold: {{ projectionInput.tickets }}</span>
+            <input v-model.number="projectionInput.tickets" type="range" min="0" max="150" step="1" />
+          </label>
+          <label>
+            <span>Venue: ${{ projectionInput.venue }}</span>
+            <input v-model.number="projectionInput.venue" type="range" min="0" max="1500" step="10" />
+            <span class="presets">
+              <button type="button" class="ghost small" @click="projectionInput.venue = 550">$550</button>
+              <button type="button" class="ghost small" @click="projectionInput.venue = 850">$850</button>
+            </span>
+          </label>
+          <label>
+            <span>Drinks per ticket: {{ projectionInput.drinksPerTicket }}</span>
+            <input v-model.number="projectionInput.drinksPerTicket" type="range" min="0" max="5" step="0.5" />
+          </label>
+          <label>
+            <span>Cost per drink: ${{ money(projectionInput.drinkCost) }}</span>
+            <input v-model.number="projectionInput.drinkCost" type="range" min="1" max="6" step="0.25" />
+          </label>
+        </div>
+
+        <div class="summary">
+          <div><span>Projected revenue</span><strong>${{ money(projection.revenue) }}</strong></div>
+          <div><span>Projected spend</span><strong>${{ money(projection.expenses) }}</strong></div>
+          <div><span>Projected net</span><strong :class="projection.net < 0 ? 'neg' : 'pos'">${{ money(projection.net) }}</strong></div>
+          <div>
+            <span>Break-even tickets</span>
+            <strong>{{ breakEvenTickets ?? 'Not reached' }}</strong>
+          </div>
+        </div>
+
+        <div class="donut-wrap">
+          <div class="donut" :style="donutStyle" role="img" aria-label="Projected spending by category"></div>
+          <ul class="legend">
+            <li v-for="slice in projection.slices" :key="slice.label">
+              <span class="swatch" :style="{ background: slice.color }"></span>
+              {{ slice.label }} · ${{ money(slice.value) }}
+            </li>
+          </ul>
+        </div>
+
         <h2>Revenue</h2>
         <p class="lede">
           {{ budget.revenue.ticketCount }} tickets sold through the site: ${{ money(budget.revenue.ticketsCad) }}
@@ -32,6 +79,12 @@
           <input v-model="revenueForm.amount" type="number" min="0.01" step="0.01" placeholder="CAD" required />
           <button type="submit" :disabled="busy">Add revenue</button>
         </form>
+
+        <h2>Drinks</h2>
+        <p class="lede">
+          {{ budget.revenue.drinkCount }} drinks sold at $5: ${{ money(budget.drinks.revenueCad) }} in sales,
+          ${{ money(budget.drinks.costCad) }} in cost, ${{ money(budget.drinks.marginCad) }} margin.
+        </p>
 
         <h2>DJs</h2>
         <p class="lede">Base fee plus $3 per ticket sold with the DJ's code. Base is committed once a DJ is signed.</p>
@@ -113,7 +166,7 @@
 
 <script setup>
 import BashNav from '@/components/BashNav.vue'
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { onAuthStateChanged } from 'firebase/auth'
 import { festivall_auth } from '@/firebase'
 
@@ -200,6 +253,62 @@ async function load() {
     error.value = e.message
   }
 }
+
+// Mirrors bash-pricing.js. Keep in sync if prices change.
+const BASH_CAPACITY = 300
+const EARLY_BIRD_PRICE = 20
+const REGULAR_PRICE = 25
+const EARLY_BIRD_CAP = 100
+const DRINK_PRICE = 5
+
+const projectionInput = reactive({ tickets: 40, venue: 550, drinksPerTicket: 1, drinkCost: 3 })
+const PALETTE = ['#ffffff', '#cfcfcf', '#a0a0a0', '#7a7a7a', '#5a5a5a', '#3d3d3d', '#e8e8e8', '#8f8f8f']
+
+const ticketRevenue = (n) =>
+  Math.min(n, EARLY_BIRD_CAP) * EARLY_BIRD_PRICE + Math.max(0, n - EARLY_BIRD_CAP) * REGULAR_PRICE
+
+function projectFor(n) {
+  const p = projectionInput
+  const drinks = n * Number(p.drinksPerTicket)
+  const raw = [
+    { label: 'Venue', value: Number(p.venue) || 0 },
+    { label: 'DJs', value: budget.value.djs.committedCad },
+    { label: 'Crew', value: budget.value.crew.committedCad },
+    { label: 'Drinks cost', value: drinks * Number(p.drinkCost) },
+    ...categories.map((c) => ({ label: `Other ${c.title.toLowerCase()}`, value: budget.value.categories[c.key].committedCad })),
+  ]
+  const slices = raw
+    .filter((s) => s.value > 0)
+    .map((s, i) => ({ ...s, color: PALETTE[i % PALETTE.length] }))
+  const expenses = slices.reduce((sum, s) => sum + s.value, 0)
+  const revenue = ticketRevenue(n) + drinks * DRINK_PRICE + budget.value.revenue.otherCad
+  return { slices, expenses, revenue, net: revenue - expenses }
+}
+
+const projection = computed(() => {
+  if (!budget.value) return { slices: [], expenses: 0, revenue: 0, net: 0 }
+  return projectFor(Math.max(0, Number(projectionInput.tickets) || 0))
+})
+
+const breakEvenTickets = computed(() => {
+  if (!budget.value) return null
+  for (let n = 0; n <= BASH_CAPACITY; n++) {
+    if (projectFor(n).net >= 0) return n
+  }
+  return null
+})
+
+const donutStyle = computed(() => {
+  const total = projection.value.expenses
+  if (!total) return { background: 'rgba(255, 255, 255, 0.1)' }
+  let acc = 0
+  const stops = projection.value.slices.map((s) => {
+    const start = acc
+    acc += (s.value / total) * 100
+    return `${s.color} ${start}% ${acc}%`
+  })
+  return { background: `conic-gradient(${stops.join(', ')})` }
+})
 
 onMounted(load)
 </script>
@@ -340,6 +449,73 @@ td {
 .lede {
   margin: 0;
   line-height: 1.5;
+}
+
+.projection {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1.2rem;
+}
+
+.projection label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.projection input[type='range'] {
+  flex: none;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  accent-color: #fff;
+}
+
+.presets {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.donut-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  align-items: center;
+}
+
+.donut {
+  position: relative;
+  width: 12rem;
+  height: 12rem;
+  border-radius: 50%;
+  flex: none;
+}
+
+.donut::after {
+  content: '';
+  position: absolute;
+  inset: 28%;
+  border-radius: 50%;
+  background: #111;
+}
+
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.95rem;
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-right: 0.5rem;
+  vertical-align: middle;
 }
 
 .error {

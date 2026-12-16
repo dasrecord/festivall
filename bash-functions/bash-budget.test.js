@@ -190,3 +190,14 @@ test('update rejects unknown actions and non-admins', async () => {
   await handlers(repos, { admin: false }).update({ method: 'POST', body: { action: 'addItem' } }, denied)
   assert.equal(denied.statusCode, 401)
 })
+
+test('computeBudget splits drink revenue from tickets and commits drink cost', () => {
+  const drinkOrders = [{ baseCad: 35, drinkCount: 2 }, { baseCad: 25, drinkCount: 0 }]
+  const budget = computeBudget({ artists: [], orders: drinkOrders, items: [], commissionPerTicketCad: 3 })
+  assert.equal(budget.revenue.drinksCad, 10)
+  assert.equal(budget.revenue.ticketsCad, 50)
+  assert.equal(budget.revenue.totalCad, 60)
+  assert.equal(budget.drinks.costCad, 6)
+  assert.equal(budget.drinks.marginCad, 4)
+  assert.equal(budget.totals.committedCad, 6)
+})
