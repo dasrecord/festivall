@@ -1,12 +1,18 @@
 <template>
-  <div class="form-container" :style="{ backgroundImage: `url(${backgroundImage})` }">
+  <div
+    class="form-container"
+    :class="{ 'bash-surface bash-hunt': bash }"
+    :style="bash ? null : { backgroundImage: `url(${backgroundImage})` }"
+    @pointermove="bash && moveSpotlight($event)"
+  >
     <!-- Difficulty Selector -->
     <div class="form-slide" :class="{ active: difficulty === null, previous: difficulty !== null }">
       <div class="difficulty-selector">
-        <h1>Reunion<br>Scavenger Hunt</h1>
+        <h1 v-if="bash" class="bash-title">The Bash<br>Scavenger Hunt</h1>
+        <h1 v-else>Reunion<br>Scavenger Hunt</h1>
         <p class="selector-subtitle">Choose your path</p>
         <div class="difficulty-options">
-          <div class="difficulty-option junior" @click="selectDifficulty('junior')">
+          <div v-if="!bash" class="difficulty-option junior" @click="selectDifficulty('junior')">
             <span class="diff-icon">🧒</span>
             <h2>Junior</h2>
             <p>12 challenges</p>
@@ -44,7 +50,7 @@
       <div class="nav-score" v-if="showFeedback">Score: {{ calculateScore() }}/{{ countScoredQuestions() }}</div>
       <div class="nav-hints" v-if="difficulty === 'senior' && Object.keys(hintsUsed).length > 0">💡 {{ Object.keys(hintsUsed).length }} hints used<br />{{ Object.keys(hintsUsed).length > 1 ? 's' : '' }} (-{{ Object.keys(hintsUsed).length }} pts)</div>
       <button v-if="difficulty === 'senior'" class="leaderboard-link-btn nav-toolkit-btn" @click="viewingToolkit = true">🧰</button>
-      <button class="leaderboard-link-btn nav-map-btn" @click="$router.push({ path: '/reunionmap', query: id_code ? { id_code } : {} })">🗺️</button>
+      <button v-if="!bash" class="leaderboard-link-btn nav-map-btn" @click="$router.push({ path: '/reunionmap', query: id_code ? { id_code } : {} })">🗺️</button>
       <button class="leaderboard-link-btn nav-leaderboard-btn" @click="openLeaderboard">🏆</button>
     </div>
 
@@ -121,8 +127,25 @@
           <!-- Input for answers -->
           <p v-if="lockedAnswers[index]" class="answer-locked-note">Points Collected. Well done.</p>
 
+          <div v-if="question.validation?.type === 'sha256' && !lockedAnswers[index]" class="qr-scan">
+            <div v-if="scanningIndex === index" class="qr-scan-box">
+              <QrcodeStream camera="environment" @detect="(codes) => onQrDetect(index, codes)" @error="onScanError" />
+              <button class="qr-scan-cancel" @click="closeScanner">Cancel</button>
+            </div>
+            <button v-else class="qr-scan-open" @click="openScanner(index)">📷 Scan the host's QR</button>
+            <p v-if="scanError" class="qr-scan-error">{{ scanError }}</p>
+          </div>
+
           <input
-            v-if="question.type === 'text' && !lockedAnswers[index]"
+            v-if="question.type === 'text' && question.validation?.type === 'date' && !lockedAnswers[index]"
+            type="date"
+            min="1900-01-01"
+            :max="todayIso"
+            v-model="answers[index]"
+            @change="checkAnswer(index)"
+          />
+          <input
+            v-else-if="question.type === 'text' && !lockedAnswers[index]"
             type="text"
             v-model="answers[index]"
             @input="handleInput(index)"
@@ -203,7 +226,7 @@
             </ol>
             <p v-else class="lb-empty">No scores yet</p>
           </div>
-          <div class="lb-section">
+          <div v-if="!bash" class="lb-section">
             <h3>🧒 Junior — Top 5</h3>
             <ol v-if="leaderboardData.junior.length">
               <li v-for="(e, i) in leaderboardData.junior" :key="i">
@@ -266,11 +289,33 @@ import cypher from '@/assets/images/icons/cypher.svg'
 import sequence from '@/assets/images/icons/sequence.svg'
 import puzzle from '@/assets/images/icons/quiz.svg'
 import scavengerQuestions from '@/data/scavengerQuestions.json'
+import bashScavengerQuestions from '@/data/bashScavengerQuestions.json'
 import { reunion_db } from '@/firebase.js'
 import { doc, updateDoc, arrayUnion, collection, query, orderBy, limit, getDocs } from 'firebase/firestore'
+import { moveSpotlight } from '@/composables/useBashSpotlight.js'
+import '@/styles/bash.css'
+import { QrcodeStream } from 'vue-qrcode-reader'
+
+const BASH_HUNT_BASE = 'https://us-central1-thebashfestivall.cloudfunctions.net'
+const BASH_SEED_KEY = 'bash_hunt_seed'
+
+function bashSeed() {
+  let seed = localStorage.getItem(BASH_SEED_KEY)
+  if (!seed) {
+    const bytes = crypto.getRandomValues(new Uint8Array(16))
+    seed = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+    localStorage.setItem(BASH_SEED_KEY, seed)
+  }
+  return seed
+}
 
 export default {
-  props: ['id_code', 'fullName'],
+  components: { QrcodeStream },
+  props: {
+    id_code: { type: String, default: '' },
+    fullName: { type: String, default: '' },
+    bash: { type: Boolean, default: false },
+  },
   data() {
     return {
       difficulty: null, // null | 'junior' | 'senior'
@@ -331,19 +376,26 @@ export default {
       leaderboardData: { senior: [], junior: [] },
       leaderboardLoading: false,
       scoreSubmitted: false,
+      bashCode: '',
       hostValidationKey: 'a2c4e2026', // change this to your onsite host key
       showFeedback: false,  // set true to reveal per-question correct/incorrect and nav score
       hintState: {},  // per-question hint reveal state: null | 'warn1' | 'warn2' | 'shown'
       hintsUsed: {},  // per-question flag set when hint is revealed
-      lockedAnswers: {} // per-question lock state after host verification
+      lockedAnswers: {}, // per-question lock state after host verification
+      scanningIndex: null, // question index whose camera is open
+      scanError: ''
     }
   },
   computed: {
+    todayIso() {
+      return new Date().toISOString().slice(0, 10)
+    },
     questions() {
       const icons = { quest, trivia, riddle, cypher, sequence, puzzle }
       const images = { binary, chess_2 }
-      const base =
-        this.difficulty === 'junior'
+      const base = this.bash
+        ? bashScavengerQuestions.questionsSenior
+        : this.difficulty === 'junior'
           ? this.rawQuestions.questionsJunior
           : this.difficulty === 'senior'
             ? this.rawQuestions.questionsSenior
@@ -413,6 +465,7 @@ export default {
     }
   },
   methods: {
+    moveSpotlight,
     selectDifficulty(mode) {
       this.difficulty = mode
       try {
@@ -522,7 +575,7 @@ export default {
       this.hintsUsed[index] = true
       this.$forceUpdate()
       this.persistProgress()
-      if (this.id_code) {
+      if (this.id_code && !this.bash) {
         try {
           await updateDoc(doc(reunion_db, REUNION_FESTIVAL.collections.participants, this.id_code), {
             'scavenger_hunt.hintsUsed': arrayUnion(index)
@@ -565,8 +618,25 @@ export default {
         return
       }
 
+      if (question.validation?.type === 'date') {
+        this.feedback[index] = input === question.validation.value ? 'correct' : 'incorrect'
+        return
+      }
+
       if (question.validation?.type === 'regex') {
         this.feedback[index] = question.validation.pattern.test(input) ? 'correct' : 'incorrect'
+        return
+      }
+
+      if (question.validation?.type === 'sha256') {
+        const hash = await this.sha256Hex(input)
+        const ok = hash === question.validation.hash
+        this.feedback[index] = ok ? 'correct' : 'incorrect'
+        if (ok) {
+          this.lockedAnswers = Object.assign({}, this.lockedAnswers, { [index]: true })
+          this.answers = Object.assign([], this.answers, { [index]: 'VERIFIED' })
+          this.persistProgress()
+        }
         return
       }
 
@@ -622,6 +692,26 @@ export default {
         .map((b) => b.toString(16).padStart(2, '0'))
         .join('')
     },
+    openScanner(index) {
+      this.scanError = ''
+      this.scanningIndex = index
+    },
+    closeScanner() {
+      this.scanningIndex = null
+    },
+    onScanError(error) {
+      this.scanError = error?.name === 'NotAllowedError'
+        ? 'Camera access is blocked. Allow it in your browser settings, or type the code.'
+        : 'Could not open the camera. Type the code instead.'
+    },
+    async onQrDetect(index, codes) {
+      if (this.scanningIndex !== index) return
+      const raw = codes?.[0]?.rawValue
+      if (!raw) return
+      this.scanningIndex = null
+      this.answers = Object.assign([], this.answers, { [index]: raw })
+      await this.checkAnswer(index)
+    },
     calculateScore() {
       const correct = this.feedback.filter(
         (status, index) => status === 'correct' && this.questions[index]?.type === 'text'
@@ -647,6 +737,9 @@ export default {
     async sendScore() {
       const score = this.calculateScore()
       const total = this.countScoredQuestions()
+      if (this.bash) {
+        return this.sendBashScore(score, total)
+      }
       const modeLabel =
         this.difficulty === 'senior' ? ':mortar_board: *SENIOR*' : ':children_crossing: *JUNIOR*'
       const payload = {
@@ -695,6 +788,37 @@ export default {
     formatText(text) {
       return text.replace(/\n/g, '<br>')
     },
+    async sendBashScore(score, total) {
+      try {
+        const response = await fetch(`${BASH_HUNT_BASE}/bashHuntSubmit`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            seed: bashSeed(),
+            score,
+            total,
+            mode: this.difficulty,
+            hintsUsed: Object.keys(this.hintsUsed).length
+          })
+        })
+        if (response.status === 409) {
+          alert('This device’s hunt code collided with another player. Clear site data and try again.')
+          return
+        }
+        if (!response.ok) {
+          alert('Failed to submit score. Please try again.')
+          return
+        }
+        const result = await response.json()
+        this.bashCode = result.code
+        this.scoreSubmitted = true
+        alert(`Score submitted as ${result.code}! Opening leaderboard...`)
+        await this.openLeaderboard()
+      } catch (error) {
+        console.error('Error sending Bash score:', error)
+        alert('An error occurred while submitting your score.')
+      }
+    },
     async openLeaderboard() {
       this.viewingLeaderboard = true
       await this.loadLeaderboard()
@@ -708,6 +832,15 @@ export default {
     async loadLeaderboard() {
       this.leaderboardLoading = true
       try {
+        if (this.bash) {
+          const response = await fetch(`${BASH_HUNT_BASE}/bashHuntLeaderboard`)
+          if (!response.ok) throw new Error(`Leaderboard request failed: ${response.status}`)
+          const { entries } = await response.json()
+          const toBashEntry = (e) => ({ name: e.code, score: e.score, total: e.total })
+          this.leaderboardData.senior = (entries?.senior ?? []).map(toBashEntry)
+          this.leaderboardData.junior = (entries?.junior ?? []).map(toBashEntry)
+          return
+        }
         const snap = await getDocs(
           query(
             collection(reunion_db, REUNION_FESTIVAL.collections.participants),
@@ -877,6 +1010,28 @@ button:disabled {
   color: rgba(120, 255, 120, 0.95);
   font-weight: 700;
   margin: 0.75rem 0;
+}
+
+.qr-scan {
+  margin: 0.75rem 0;
+}
+
+.qr-scan-box {
+  width: min(320px, 100%);
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  overflow: hidden;
+  position: relative;
+}
+
+.qr-scan-open,
+.qr-scan-cancel {
+  margin-top: 0.5rem;
+}
+
+.qr-scan-error {
+  color: #ff8080;
+  margin: 0.5rem 0 0;
 }
 
 .score {
@@ -1440,4 +1595,139 @@ button:disabled {
   color: limegreen;
   font-weight: bold;
 }
+
+/* Bash mode: monochrome spotlight surface, Quasimoda type, no Reunion imagery */
+@font-face {
+  font-family: 'Quasimoda Light';
+  src: url('/fonts/Quasimoda-Light.otf') format('opentype');
+  font-display: swap;
+}
+
+.bash-hunt {
+  font-family: 'Quasimoda Light', sans-serif;
+  color: #fff;
+}
+
+.bash-hunt .bash-title {
+  font-family: 'Quasimoda Light', sans-serif;
+}
+
+.bash-hunt h1,
+.bash-hunt h2 {
+  font-family: 'Quasimoda Light', sans-serif;
+  font-weight: 300;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+
+.bash-hunt h1 b,
+.bash-hunt h2 b,
+.bash-hunt strong {
+  font-weight: 400;
+}
+
+.bash-hunt .bash-title {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+}
+
+.bash-hunt .difficulty-option,
+.bash-hunt button {
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: transparent;
+  color: #fff;
+  font-family: inherit;
+}
+
+.bash-hunt .difficulty-option:hover,
+.bash-hunt button:hover {
+  background: #fff;
+  color: #000;
+}
+
+.bash-hunt.form-container {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.bash-hunt input[type='date'] {
+  color-scheme: dark;
+  text-align: center;
+  font-family: inherit;
+}
+
+@media (max-width: 600px) {
+  .bash-hunt .quick-nav {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    transform: none;
+    padding: 8px 10px;
+    gap: 8px;
+    border-radius: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .bash-hunt .nav-dots {
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .bash-hunt .nav-dot {
+    width: 26px;
+    height: 26px;
+    font-size: 11px;
+  }
+
+  .bash-hunt .nav-score,
+  .bash-hunt .nav-hints {
+    width: 100%;
+    padding: 0;
+    border: none;
+    text-align: center;
+  }
+
+  .bash-hunt .form-slide {
+    justify-content: flex-start;
+    padding: 150px 12px 16px;
+    box-sizing: border-box;
+    overflow-y: auto;
+  }
+
+  .bash-hunt .question {
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    padding: 1.25rem 1rem;
+  }
+
+  .bash-hunt .question h1,
+  .bash-hunt .question h2 {
+    font-size: 1.1rem;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+  }
+
+  .bash-hunt .category-icon {
+    width: 72px;
+    height: 72px;
+  }
+
+  .bash-hunt input {
+    font-size: 16px;
+  }
+
+  .bash-hunt .controls {
+    gap: 0.5rem;
+  }
+
+  .bash-hunt .controls button {
+    padding: 0.6rem 0.9rem;
+  }
+}
 </style>
+

@@ -30,6 +30,7 @@ defineProps({
   border: 1px solid rgba(255, 255, 255, 0.2);
   padding: 1rem 1.2rem;
   font-family: 'Quasimoda Light', 'Helvetica Neue', Arial, sans-serif;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), transparent 60%);
 }
 
 header {
@@ -38,6 +39,8 @@ header {
   align-items: baseline;
   gap: 1rem;
   margin-bottom: 0.75rem;
+  padding-bottom: 0.6rem;
+  background: linear-gradient(90deg, #fff, rgba(255, 255, 255, 0.2)) left bottom / 100% 1px no-repeat;
 }
 
 .kicker,
@@ -52,10 +55,12 @@ header {
 .body {
   max-height: 24rem;
   overflow-y: auto;
-  padding-right: 0.5rem;
+  padding: 0.5rem 0.5rem 0.5rem 0;
   font-size: 0.9rem;
   line-height: 1.5;
   color: rgba(255, 255, 255, 0.85);
+  mask-image: linear-gradient(to bottom, transparent, #000 1.5rem, #000 calc(100% - 2.5rem), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 1.5rem, #000 calc(100% - 2.5rem), transparent);
 }
 
 h3 {
@@ -63,7 +68,10 @@ h3 {
   font-size: 0.8rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #fff;
+  background: linear-gradient(90deg, #fff 30%, rgba(255, 255, 255, 0.45));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 p {
@@ -73,5 +81,30 @@ p {
 ul {
   margin: 0.3rem 0 0.4rem;
   padding-left: 1.2rem;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .body > h3,
+    .body > p,
+    .body > ul {
+      animation: reveal linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% cover 35%;
+    }
+
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        filter: blur(6px);
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        filter: blur(0);
+        transform: none;
+      }
+    }
+  }
 }
 </style>

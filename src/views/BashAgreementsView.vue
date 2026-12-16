@@ -1,5 +1,5 @@
 <template>
-  <main class="agreements">
+  <main class="agreements" @pointermove="onMove">
     <p class="kicker">The Bash 2027 · agreements</p>
     <h1>{{ current.heading }}</h1>
     <p class="lede">{{ current.lede }}</p>
@@ -10,7 +10,7 @@
         :to="`/bash/agreements/${tab.kind}`"
         :aria-current="tab.kind === kind ? 'page' : undefined"
         :class="{ current: tab.kind === kind }"
-      >{{ tab.label }}</router-link>
+      ><span>{{ tab.label }}</span></router-link>
     </nav>
     <BashAgreement
       :title="current.title"
@@ -28,6 +28,12 @@ import BashAgreement from '@/components/BashAgreement.vue'
 import { artistAgreement, investorAgreement, AGREEMENT_VERSIONS } from '@/config/bashAgreements'
 
 const route = useRoute()
+
+function onMove(e) {
+  const box = e.currentTarget.getBoundingClientRect()
+  e.currentTarget.style.setProperty('--mx', `${e.clientX - box.left}px`)
+  e.currentTarget.style.setProperty('--my', `${e.clientY - box.top}px`)
+}
 const kind = computed(() => (route.params.kind === 'investor' ? 'investor' : 'artist'))
 
 const tabs = [
@@ -80,7 +86,33 @@ const current = computed(() => {
   min-height: 100vh;
   color: #fff;
   font-family: 'Quasimoda Light', 'Helvetica Neue', Arial, sans-serif;
-  background: linear-gradient(180deg, #0b0b12 0%, #1a1027 100%);
+  background: #000;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.agreements::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(520px circle at var(--mx, 70%) var(--my, 20%), rgba(255, 255, 255, 0.22), transparent 70%),
+    linear-gradient(180deg, #000 0%, #151515 55%, #000 100%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.agreements::after {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  z-index: -1;
+  opacity: 0.18;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  pointer-events: none;
 }
 
 .kicker {
@@ -93,7 +125,13 @@ const current = computed(() => {
 
 h1 {
   margin: 0 0 0.5rem;
-  font-size: 2rem;
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  background: linear-gradient(100deg, #fff 0%, #fff 35%, #6b6b6b 70%, #000 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .lede,
@@ -109,15 +147,36 @@ h1 {
 }
 
 .tabs a {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   padding: 0.4rem 0.9rem;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  color: #fff;
+  border: 1px solid #fff;
   text-decoration: none;
   font-size: 0.85rem;
   letter-spacing: 0.06em;
 }
 
-.tabs a.current {
-  background: rgba(255, 255, 255, 0.12);
+.tabs a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.tabs a:hover::before,
+.tabs a:focus-visible::before,
+.tabs a.current::before {
+  transform: scaleX(1);
+}
+
+.tabs a span {
+  display: inline-block;
+  color: #fff;
+  mix-blend-mode: difference;
 }
 </style>

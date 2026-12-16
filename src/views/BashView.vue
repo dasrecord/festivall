@@ -33,19 +33,41 @@
     <footer class="footer">
       <p>{{ THE_BASH.name }} · {{ THE_BASH.tagline }}</p>
     </footer>
+
+    <div v-if="showEasterEgg" class="egg" role="dialog" aria-modal="true" @pointerdown.stop>
+      <div class="egg-card">
+        <p class="egg-line">Wow. You must really want access real bad!</p>
+        <template v-if="signedIn">
+          <p class="egg-sub">Insider detected. Scanner check-in is one click away.</p>
+          <RouterLink class="egg-cta" to="/login">Log in</RouterLink>
+        </template>
+        <template v-else>
+          <p class="egg-sub">Ask us about how to win bitcoin.</p>
+        </template>
+        <button class="egg-close" type="button" @click="showEasterEgg = false">close</button>
+      </div>
+    </div>
   </main>
 </template>
 
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { RouterLink } from 'vue-router'
+import { onAuthStateChanged } from 'firebase/auth'
 import { THE_BASH } from '@/config/theBashConfig.js'
+import { festivall_auth } from '@/firebase.js'
 
+const EGG_TAPS = 21
+const tapCount = ref(0)
+const showEasterEgg = ref(false)
+const signedIn = ref(false)
 const titleEl = ref(null)
 const canvasEl = ref(null)
 const letters = computed(() => [...THE_BASH.name].map((c) => (c === ' ' ? '\u00a0' : c)))
 const lineup = ref([])
 const lineupLoading = ref(true)
+
+let unsubscribeAuth = null
 
 // Only signed artists appear; a failed request shows the same empty state rather than unsigned names.
 async function loadLineup() {
@@ -164,6 +186,8 @@ function explodeTitle(x, y) {
 }
 
 function onTap(e) {
+  tapCount.value += 1
+  if (tapCount.value === EGG_TAPS) showEasterEgg.value = true
   if (reduceMotion) return
   spawnParticles(e.clientX, e.clientY)
   explodeTitle(e.clientX, e.clientY)
@@ -175,11 +199,15 @@ onMounted(() => {
   ctx = canvasEl.value?.getContext('2d') ?? null
   resizeCanvas()
   window.addEventListener('resize', resizeCanvas)
+  unsubscribeAuth = onAuthStateChanged(festivall_auth, (user) => {
+    signedIn.value = !!user
+  })
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', resizeCanvas)
   cancelAnimationFrame(raf)
+  unsubscribeAuth?.()
 })
 </script>
 
@@ -317,5 +345,56 @@ onBeforeUnmount(() => {
   margin-top: auto;
   font-size: 0.7rem;
   opacity: 0.5;
+}
+
+.egg {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(14px);
+}
+
+.egg-card {
+  max-width: 28rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  text-align: center;
+  background: #000;
+}
+
+.egg-line {
+  font-size: 1.4rem;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.egg-sub {
+  margin: 0;
+  opacity: 0.7;
+}
+
+.egg-cta,
+.egg-close {
+  align-self: center;
+  padding: 0.6rem 1.2rem;
+  border: 1px solid #fff;
+  color: #fff;
+  background: transparent;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.egg-cta:hover,
+.egg-close:hover {
+  background: #fff;
+  color: #000;
 }
 </style>

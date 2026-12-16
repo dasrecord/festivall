@@ -352,6 +352,13 @@ const routes = [
     meta: { showHeader: false }
   },
   {
+    path: '/bash/scavengerhunt',
+    name: 'bash-scavengerhunt',
+    component: ScavengerHuntView,
+    props: { bash: true },
+    meta: { showHeader: false }
+  },
+  {
     path: '/bash/agreements/:kind(artist|investor)',
     name: 'bash-agreements',
     component: BashAgreementsView,

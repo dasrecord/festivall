@@ -5,6 +5,7 @@ import { getFirestore } from 'firebase-admin/firestore'
 import { defineBoolean, defineSecret, defineString } from 'firebase-functions/params'
 import { onRequest } from 'firebase-functions/v2/https'
 import { createBashCheckoutHandler, createBashWebhookHandler } from './bash-handler.js'
+import { createHuntHandlers, createHuntRepo } from './bash-hunt.js'
 import { createArtistHandlers } from './bash-artists.js'
 import { computeBudget, createBudgetHandlers } from './bash-budget.js'
 import { createBashEmailer } from './bash-email.js'
@@ -58,6 +59,7 @@ const logError = (error) => console.error('Bash request failed:', error)
 const bashDb = () => getFirestore(app)
 const store = createBashStore({ getDb: bashDb })
 const artistRepo = createArtistRepo({ getDb: bashDb })
+const huntHandlers = () => createHuntHandlers({ repo: createHuntRepo({ getDb: bashDb }) })
 const budgetRepo = createBudgetRepo({ getDb: bashDb })
 const investorRepo = createInvestorRepo({ getDb: bashDb })
 const reunionCodeTaken = createReunionCodeTaken({ isReunionCode })
@@ -194,6 +196,21 @@ export const bashArtistPayouts = onRequest(
 export const bashLineup = onRequest(
   { region: 'us-central1', invoker: 'public', cors: allowedOrigins },
   (req, res) => artistHandlers().lineup(req, res)
+)
+
+export const bashHuntCode = onRequest(
+  { region: 'us-central1', invoker: 'public', cors: allowedOrigins },
+  (req, res) => huntHandlers().code(req, res)
+)
+
+export const bashHuntSubmit = onRequest(
+  { region: 'us-central1', invoker: 'public', cors: allowedOrigins },
+  (req, res) => huntHandlers().submit(req, res)
+)
+
+export const bashHuntLeaderboard = onRequest(
+  { region: 'us-central1', invoker: 'public', cors: allowedOrigins },
+  (req, res) => huntHandlers().leaderboard(req, res)
 )
 
 export const bashBudget = onRequest(

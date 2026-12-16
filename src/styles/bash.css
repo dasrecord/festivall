@@ -1,0 +1,78 @@
+.bash-surface {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  font-family: 'Quasimoda Light', 'Helvetica Neue', Arial, sans-serif;
+  --mx: 70%;
+  --my: 20%;
+}
+
+.bash-surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(520px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.22), transparent 70%),
+    linear-gradient(180deg, #000 0%, #151515 55%, #000 100%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.bash-surface::after {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  z-index: -1;
+  opacity: 0.18;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+.bash-kicker {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.bash-title {
+  background: linear-gradient(100deg, #fff 0%, #fff 35%, #6b6b6b 70%, #000 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bash-card {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 1.25rem;
+}
+
+.bash-btn {
+  border: 1px solid #fff;
+  background: transparent;
+  color: #fff;
+  padding: 0.6rem 1rem;
+  font: inherit;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.bash-btn:hover {
+  background: #fff;
+  color: #000;
+}
+
+.bash-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
