@@ -6,12 +6,12 @@ import { festivall_db } from '@/firebase.js'
 import { estimateWeddingGig, WEDDING_RATES } from '../../functions/wedding-pricing.js'
 
 useHead({
-  title: 'Wedding Booking — Das Record | Festivall',
+  title: 'Wedding Bookings — Festivall | Festivall',
   meta: [
     {
       name: 'description',
       content:
-        'Book Das Record for your wedding: DJ, MC, ceremony and cocktail audio, lighting, and a flipbook keepsake station.'
+        'Book Festivall wedding: DJ, MC, ceremony and cocktail audio, lighting, and a flipbook keepsake station.'
     }
   ]
 })
@@ -338,7 +338,7 @@ async function resumeProgress() {
   <main class="wedding-intake">
     <header>
       <img class="brand-mark" src="/festivall_emblem_black.png" alt="" aria-hidden="true" />
-      <p class="eyebrow">Das Record · Weddings</p>
+      <p class="eyebrow">Festivall · Weddings</p>
       <h1>Book your wedding music</h1>
       <p>
         Tell us about the day and we'll send a quote. The estimate below updates as you fill in the
@@ -424,6 +424,22 @@ async function resumeProgress() {
             <span class="service-desc">{{ option.description }}</span>
           </label>
         </div>
+        <figure class="flipbook-preview">
+          <div class="flipbook-frame">
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/hdPUHX47cuk"
+              title="Flipbook keepsake station in action"
+              loading="lazy"
+              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          </div>
+          <figcaption>
+            See the flipbook station in action: guests record a short clip and take home a printed
+            paper flipbook.
+          </figcaption>
+        </figure>
         <p class="hint">Pricing for your selections appears in the estimate.</p>
       </section>
 
@@ -841,6 +857,33 @@ textarea:focus {
   .service-grid {
     grid-template-columns: 1fr;
   }
+}
+.flipbook-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0.5rem;
+}
+.flipbook-frame {
+  width: min(240px, 70%);
+  aspect-ratio: 9 / 16;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid var(--gold);
+  box-shadow: 0 4px 14px rgba(60, 45, 15, 0.2);
+  background: var(--ink);
+}
+.flipbook-frame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.flipbook-preview figcaption {
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-align: center;
+  max-width: 420px;
 }
 .hint {
   font-size: 0.9rem;
