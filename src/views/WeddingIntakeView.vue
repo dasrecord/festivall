@@ -900,27 +900,41 @@ legend {
   flex: 1;
 }
 .draft-panel {
-  border-top: 1px dashed #c9a24a;
   margin-top: 2rem;
-  padding-top: 1.5rem;
+}
+
+.draft-panel label {
+  margin: 0.4rem 0 0;
 }
 
 .draft-resume {
   display: grid;
-  gap: 0.75rem;
-  margin-top: 1rem;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.draft-resume label {
+  margin: 0;
 }
 
 .draft-button {
-  background: #fff;
-  border: 1px solid #111;
-  color: #111;
+  justify-self: start;
+  width: auto;
+  display: inline-block;
   margin-top: 0.5rem;
+  padding: 0.55rem 1.1rem;
+  background: var(--white);
+  color: var(--ink);
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
 }
 
 .draft-button:hover:not(:disabled) {
-  background: #111;
-  color: #fff;
+  background: var(--gold-light);
 }
 
 .link-button {
@@ -943,6 +957,7 @@ legend {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  margin: 0;
   white-space: nowrap;
   padding: 0.35rem 0.75rem;
   border: 1px solid rgba(20, 20, 20, 0.25);
