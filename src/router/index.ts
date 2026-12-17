@@ -782,6 +782,17 @@ const routes = [
     meta: { requiresAuth: true, showHeader: false }
   },
   {
+    path: '/wedding-intake',
+    name: 'wedding-intake',
+    component: () => import('@/views/WeddingIntakeView.vue')
+  },
+  {
+    path: '/admin/weddings',
+    name: 'wedding-admin',
+    component: () => import('@/views/AdminWeddingInquiriesView.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
     path: '/songrequest',
     name: 'songrequest',
     component: SongRequestView,

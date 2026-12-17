@@ -98,6 +98,30 @@ reaching the SPA instead of the function; verify that both the function and
 Hosting rewrites have been deployed. Cloud Functions, Cloud Run, and Firestore
 usage may incur charges.
 
+### Wedding booking intake
+
+Public page at `/wedding-intake` (linked from Services). Submissions go straight
+to the Festivall Firestore collection `wedding_inquiries`; the live estimate uses
+`functions/wedding-pricing.js` (rates in `WEDDING_RATES`; run
+`node --test wedding-pricing.test.js` in `functions/` after changing them).
+Signed-in admins review requests at `/admin/weddings` and set each status. The
+music section stores one `songs` array per request (category, track, link).
+
+Before deployment, add this rule to the Festivall project's Firestore rules
+(replace the admin UID with yours). Do not replace the whole ruleset:
+
+```text
+match /wedding_inquiries/{id} {
+  allow create: if request.resource.data.status == 'new'
+    && request.resource.data.source == 'website'
+    && request.resource.data.email is string
+    && request.resource.data.email.size() < 200;
+  allow read, update: if request.auth != null
+    && request.auth.uid == 'dAqoRFRNBGS8gXJ9gGAOMmIMIuO2';
+  allow delete: if false;
+}
+```
+
 ### Livestream artist intake
 
 Signed-in Festivall admins can open **Livestream Artist Intake** from the

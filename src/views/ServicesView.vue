@@ -38,6 +38,15 @@
     </div>
     <div class="service">
       <h1>
+        <RouterLink to="/wedding-intake">Weddings</RouterLink>
+      </h1>
+      <p>
+        Planning a wedding? Get DJ, MC, and lighting<br />
+        with a quote in minutes.
+      </p>
+    </div>
+    <div class="service">
+      <h1>
         <RouterLink to="/art-and-photography">Art & Photography</RouterLink>
       </h1>
       <p>Looking for a photographer or artist for your event?<br />Drop us a line.</p>
