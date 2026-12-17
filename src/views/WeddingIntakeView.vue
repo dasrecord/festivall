@@ -337,6 +337,7 @@ async function resumeProgress() {
 <template>
   <main class="wedding-intake">
     <header>
+      <img class="brand-mark" src="/festivall_emblem_black.png" alt="" aria-hidden="true" />
       <p class="eyebrow">Das Record · Weddings</p>
       <h1>Book your wedding music</h1>
       <p>
@@ -650,6 +651,8 @@ async function resumeProgress() {
 
 <style scoped>
 .wedding-intake {
+  position: relative;
+  isolation: isolate;
   --cream: #f6efe0;
   --beige: #ebe0c8;
   --ink: #141414;
@@ -670,6 +673,26 @@ async function resumeProgress() {
 header {
   text-align: center;
   margin-bottom: 2.5rem;
+}
+.brand-mark {
+  display: block;
+  width: 64px;
+  height: auto;
+  margin: 0 auto 0.75rem;
+  opacity: 0.85;
+}
+.wedding-intake::before {
+  content: '';
+  position: absolute;
+  top: 9rem;
+  left: 50%;
+  width: min(440px, 90vw);
+  aspect-ratio: 402 / 269;
+  transform: translateX(-50%);
+  background: url('/festivall_emblem_black.png') center / contain no-repeat;
+  opacity: 0.05;
+  pointer-events: none;
+  z-index: -1;
 }
 .eyebrow {
   color: var(--muted);
