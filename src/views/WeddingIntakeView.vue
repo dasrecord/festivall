@@ -241,6 +241,7 @@ const draftMessage = ref('')
 const draftError = ref('')
 const draftBusy = ref(false)
 const draftOpen = ref(false)
+const flipbookPlaying = ref(false)
 const resumeCode = ref('')
 const resumeEmail = ref('')
 
@@ -425,20 +426,36 @@ async function resumeProgress() {
           </label>
         </div>
         <figure class="flipbook-preview">
+          <figcaption class="flipbook-label">Flipbook keepsake preview</figcaption>
           <div class="flipbook-frame">
+            <button
+              v-if="!flipbookPlaying"
+              type="button"
+              class="flipbook-poster"
+              aria-label="Play the flipbook station preview"
+              @click="flipbookPlaying = true"
+            >
+              <img
+                src="https://i.ytimg.com/vi/hdPUHX47cuk/hq2.jpg"
+                alt=""
+                loading="lazy"
+                width="480"
+                height="360"
+              />
+              <span class="flipbook-play" aria-hidden="true">▶</span>
+            </button>
             <iframe
-              src="https://www.youtube-nocookie.com/embed/hdPUHX47cuk"
+              v-else
+              src="https://www.youtube-nocookie.com/embed/hdPUHX47cuk?autoplay=1"
               title="Flipbook keepsake station in action"
-              loading="lazy"
-              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               referrerpolicy="strict-origin-when-cross-origin"
               allowfullscreen
             ></iframe>
           </div>
-          <figcaption>
-            See the flipbook station in action: guests record a short clip and take home a printed
-            paper flipbook.
-          </figcaption>
+          <p class="flipbook-caption">
+            Guests record a short clip at the station and take home a printed paper flipbook.
+          </p>
         </figure>
         <p class="hint">Pricing for your selections appears in the estimate.</p>
       </section>
@@ -862,28 +879,70 @@ textarea:focus {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
   margin: 1.25rem 0 0.5rem;
+  padding: 1rem 1rem 1.1rem;
+  background: linear-gradient(180deg, var(--cream), var(--beige));
+  border: 1px solid #e4d8bd;
+  border-radius: 8px;
+}
+.flipbook-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 .flipbook-frame {
-  width: min(240px, 70%);
+  position: relative;
+  width: min(180px, 60%);
   aspect-ratio: 9 / 16;
-  border-radius: 14px;
+  border-radius: 10px;
   overflow: hidden;
-  border: 2px solid var(--gold);
-  box-shadow: 0 4px 14px rgba(60, 45, 15, 0.2);
+  border: 1px solid var(--gold);
+  box-shadow: 0 3px 10px rgba(60, 45, 15, 0.15);
   background: var(--ink);
 }
-.flipbook-frame iframe {
+.flipbook-frame iframe,
+.flipbook-poster,
+.flipbook-poster img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   border: 0;
 }
-.flipbook-preview figcaption {
+.flipbook-poster {
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+.flipbook-poster img {
+  object-fit: cover;
+}
+.flipbook-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 3px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--gold-light), var(--gold));
+  color: var(--ink);
+  font-size: 1rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+.flipbook-caption {
+  margin: 0;
   font-size: 0.85rem;
   color: var(--muted);
   text-align: center;
-  max-width: 420px;
+  max-width: 380px;
 }
 .hint {
   font-size: 0.9rem;
