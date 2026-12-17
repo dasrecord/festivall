@@ -1,4 +1,5 @@
 import { REUNION_ADMIN_UIDS } from '../../functions/admin-uids.js'
+import { CALENDAR_LIVESTREAMS } from '../data/livestreams.generated.js'
 
 // Central festival date config — update here to reflect everywhere
 export const REUNION_FESTIVAL = {
@@ -20,6 +21,8 @@ export const REUNION_FESTIVAL = {
   lineupRevealDate: new Date(2027, 7, 1),               // Aug 1: lineup link becomes visible
   festivalOpenDate: new Date(2027, 8, 3, 12, 0, 0),    // Sept 3 12pm: scavenger hunt opens
   gateCloseTime: '2:00 AM',                            // Nightly Front Gate closing time
+  timeZone: 'America/Regina',
+  location: 'Reunion Festival grounds, near Saskatoon, SK', // public; exact site is on /reunionlocation
 
   // Lineup clock, 24h. Hours of 24+ mean the next morning (29 = 5 AM).
   schedule: {
@@ -311,7 +314,16 @@ export const REUNION_FESTIVAL = {
     },
   },
   insiderTag: 'Backstage Pass',
-  nextStream: {
+  // Next upcoming #livestream event from Google Calendar (npm run calendar:sync); fallbackStream otherwise.
+  get livestreams() {
+    return CALENDAR_LIVESTREAMS.map((s) => ({ ...s, startsAt: new Date(s.startsAt) }))
+  },
+  get nextStream() {
+    const now = Date.now()
+    return this.livestreams.find((s) => s.startsAt.getTime() + s.durationMinutes * 60_000 > now)
+      || this.fallbackStream
+  },
+  fallbackStream: {
     title: 'Next Up: joiboi',
     startsAt: new Date('2026-11-20T19:00:00-06:00'),
     durationMinutes: 180,

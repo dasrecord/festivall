@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "run-p type-check \"build-only {@}\" --",
-    "build-only": "vite build && node scripts/inject-og-tags.js",
+    "build-only": "node scripts/generate-festivall-calendar.js && vite build && node scripts/inject-og-tags.js",
     "preview": "vite preview",
     "type-check": "vue-tsc --build --force",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix --ignore-path .gitignore",
@@ -16,7 +16,9 @@
     "check-etransfer": "node ./scripts/check-etransfer.js",
     "start-live-bridge": "node ./scripts/live-bridge.js",
     "generate-fonts": "node ./scripts/generate-fonts.js",
-    "sync-badges": "node ./scripts/sync-badges.js"
+    "sync-badges": "node ./scripts/sync-badges.js",
+    "calendar:sync": "node ./scripts/sync-google-calendar.js && node ./scripts/parse-show-history.js",
+    "calendar:publish": "node ./scripts/generate-festivall-calendar.js"
   },
   "dependencies": {
     "@vueuse/head": "^2.0.0",

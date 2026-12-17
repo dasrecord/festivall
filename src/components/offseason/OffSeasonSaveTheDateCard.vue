@@ -12,7 +12,7 @@ const icsStamp = (date) => date.toISOString().replace(/[-:]/g, '').replace(/\.\d
 const start = REUNION_FESTIVAL.fridayDate
 const end = REUNION_FESTIVAL.mondayDate
 const title = `Reunion Festival ${REUNION_FESTIVAL.year}`
-const location = 'Reunion Festival grounds, near Saskatoon, SK'
+const location = REUNION_FESTIVAL.location
 
 const googleUrl =
   'https://calendar.google.com/calendar/render?' +

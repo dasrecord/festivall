@@ -1,0 +1,43 @@
+name: Daily Google Calendar sync
+'on':
+  schedule:
+    - cron: '0 11 * * *' # 5 AM Saskatoon
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: calendar-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Sync #gig and #livestream events
+        env:
+          GOOGLE_CALENDAR_ICS_URL: ${{ secrets.GOOGLE_CALENDAR_ICS_URL }}
+          GOOGLE_PERSONAL_CALENDAR_ICS_URL: ${{ secrets.GOOGLE_PERSONAL_CALENDAR_ICS_URL }}
+        run: npm run calendar:sync
+      - name: Commit changes and deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add src/data/shows_calendar.json src/data/shows.json src/data/livestreams.generated.js
+          if git diff --cached --quiet; then
+            echo "Calendar unchanged; nothing to deploy."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Sync show history and livestreams from Google Calendar'
+          git push origin main
+          # Pushes made with GITHUB_TOKEN don't trigger the push deploy, so start it directly.
+          gh workflow run firebase-hosting-merge.yml --ref main

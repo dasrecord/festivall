@@ -1,25 +1,4 @@
-const formatStamp = (date) => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
-const escapeText = (value) => value.replace(/\\/g, '\\\\').replace(/\r\n|\r|\n/g, '\\n')
-  .replace(/,/g, '\\,').replace(/;/g, '\\;')
-
-function foldLine(line) {
-  const encoder = new TextEncoder()
-  const parts = []
-  let part = ''
-  let bytes = 0
-  for (const character of line) {
-    const size = encoder.encode(character).length
-    if (bytes + size > 75) {
-      parts.push(part)
-      part = ' '
-      bytes = 1
-    }
-    part += character
-    bytes += size
-  }
-  parts.push(part)
-  return parts.join('\r\n')
-}
+import { escapeText, formatStamp, serializeCalendar } from './ics.js'
 
 export function formatStreamDate(stream) {
   return new Intl.DateTimeFormat('en-CA', {
@@ -66,5 +45,5 @@ export function createStreamCalendar(stream, channel, now = new Date()) {
     'END:VEVENT',
     'END:VCALENDAR',
   ]
-  return lines.map(foldLine).join('\r\n') + '\r\n'
+  return serializeCalendar(lines)
 }

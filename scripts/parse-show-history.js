@@ -7,6 +7,10 @@
  * and emits a clean, deduplicated JSON file at
  *   src/data/shows.json
  *
+ * When the CSV is absent, src/data/shows_archive.json (the frozen CSV import) is
+ * the baseline. #gig events from src/data/shows_calendar.json (written by
+ * sync-google-calendar.js) replace matching rows, then shows_manual.json fills gaps.
+ *
  * Dedup rules:
  *  - Any event whose title ends with "(Day X/Y)" where X > 1 is treated as a
  *    continuation of the corresponding "(Day 1/Y)" event and is dropped from
@@ -25,7 +29,9 @@ const __dirname = path.dirname(__filename)
 const ROOT = path.resolve(__dirname, '..')
 
 const INPUT = path.join(ROOT, 'src/data/show_history.csv')
+const ARCHIVE = path.join(ROOT, 'src/data/shows_archive.json')
 const MANUAL = path.join(ROOT, 'src/data/shows_manual.json')
+const CALENDAR = path.join(ROOT, 'src/data/shows_calendar.json')
 const OUTPUT = path.join(ROOT, 'src/data/shows.json')
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -82,9 +88,21 @@ function parseProvince(venue) {
   return m ? m[1] : ''
 }
 
+// "22:00 – 02:00" → 4, "3 hours" → 3; null when the length is unknown ("All day", start only).
+function showHours(time) {
+  const stated = (time || '').match(/^([\d.]+)\s*h(?:ou)?rs?$/i)
+  if (stated) return Number(stated[1])
+  const range = (time || '').match(/^(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})$/)
+  if (!range) return null
+  const [, h1, m1, h2, m2] = range.map(Number)
+  let minutes = h2 * 60 + m2 - (h1 * 60 + m1)
+  if (minutes <= 0) minutes += 24 * 60
+  return Math.round(minutes / 6) / 10
+}
+
 // ── Parse ──────────────────────────────────────────────────────────────────
 
-const raw = fs.readFileSync(INPUT, 'utf8')
+const raw = fs.existsSync(INPUT) ? fs.readFileSync(INPUT, 'utf8') : ''
 const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0)
 
 const events = []
@@ -158,6 +176,24 @@ for (const e of events) {
   }
 }
 
+// Without the CSV export, the frozen archive of it is the baseline.
+if (!fs.existsSync(INPUT)) {
+  const archive = JSON.parse(fs.readFileSync(ARCHIVE, 'utf8'))
+  for (const a of archive.shows) {
+    const [yy, mm, dd] = a.date.split('-').map(Number)
+    shows.push({
+      year: yy,
+      month: mm,
+      day: dd,
+      title: a.title,
+      venue: a.fullVenue || a.venue || '',
+      time: a.time || '',
+      days: a.days || 1,
+      manualTags: a.tags || [],
+    })
+  }
+}
+
 // Sort chronologically
 shows.sort((a, b) => {
   if (a.year !== b.year) return a.year - b.year
@@ -166,16 +202,56 @@ shows.sort((a, b) => {
   return (a.time || '').localeCompare(b.time || '')
 })
 
+const showKey = (year, month, day, title) =>
+  `${year}-${month}-${day}|${(title || '').replace(/#\w+/g, '').replace(/\s+/g, ' ').toLowerCase().trim()}`
+
+// ── Merge Google Calendar #gig events (replace matching CSV rows) ─────────
+let calendarCount = 0
+if (fs.existsSync(CALENDAR)) {
+  const calendarRaw = JSON.parse(fs.readFileSync(CALENDAR, 'utf8'))
+  for (const c of (calendarRaw.shows || [])) {
+    const [yy, mm, dd] = c.date.split('-').map(Number)
+    const entry = {
+      year: yy,
+      month: mm,
+      day: dd,
+      title: c.title,
+      venue: c.venue || '',
+      time: c.time || '',
+      days: c.days || 1,
+      manualTags: Array.isArray(c.tags) ? c.tags : [],
+      link: c.link,
+      role: c.role,
+      with: c.with,
+    }
+    const key = showKey(yy, mm, dd, c.title)
+    const index = shows.findIndex(s => showKey(s.year, s.month, s.day, s.title) === key)
+    if (index === -1) shows.push(entry)
+    else shows[index] = entry
+    calendarCount++
+  }
+}
+
 // ── Merge manual extras ───────────────────────────────────────────────────
 let manualCount = 0
 if (fs.existsSync(MANUAL)) {
   const manualRaw = JSON.parse(fs.readFileSync(MANUAL, 'utf8'))
   const existingKeys = new Set(
-    shows.map(s => `${s.year}-${s.month}-${s.day}|${s.title.toLowerCase().trim()}`)
+    shows.map(s => showKey(s.year, s.month, s.day, s.title))
   )
   for (const m of (manualRaw.shows || [])) {
     const [yy, mm, dd] = m.date.split('-').map(Number)
-    const key = `${yy}-${mm}-${dd}|${(m.title || '').toLowerCase().trim()}`
+    const key = showKey(yy, mm, dd, m.title)
+    if (m.override) {
+      // Overrides change only the fields they list on an existing show, and never add one.
+      const existing = shows.find(s => showKey(s.year, s.month, s.day, s.title) === key)
+      if (existing) {
+        for (const field of ['venue', 'time', 'days']) if (m[field] !== undefined) existing[field] = m[field]
+      } else {
+        console.warn(`! Override for ${m.date} "${m.title}" matched no show`)
+      }
+      continue
+    }
     if (existingKeys.has(key)) continue
     shows.push({
       year: yy,
@@ -189,14 +265,15 @@ if (fs.existsSync(MANUAL)) {
     })
     manualCount++
   }
-  // Re-sort after merging
-  shows.sort((a, b) => {
-    if (a.year !== b.year) return a.year - b.year
-    if (a.month !== b.month) return a.month - b.month
-    if (a.day !== b.day) return a.day - b.day
-    return (a.time || '').localeCompare(b.time || '')
-  })
 }
+
+// Re-sort after merging
+shows.sort((a, b) => {
+  if (a.year !== b.year) return a.year - b.year
+  if (a.month !== b.month) return a.month - b.month
+  if (a.day !== b.day) return a.day - b.day
+  return (a.time || '').localeCompare(b.time || '')
+})
 
 // Format display fields
 const formatted = shows.map(s => {
@@ -235,8 +312,12 @@ const formatted = shows.map(s => {
     city: cityLabel,
     fullVenue: s.venue,
     time: s.time,
+    hours: showHours(s.time),
     days: s.days,
     tags,
+    ...(s.link && { link: s.link }),
+    ...(s.role && { role: s.role }),
+    ...(s.with && { with: s.with }),
   }
 })
 
@@ -248,12 +329,16 @@ const years = formatted.length
   ? [formatted[0].date.slice(0, 4), formatted[formatted.length - 1].date.slice(0, 4)]
   : []
 
+// Keep the old timestamp when nothing changed so scheduled syncs don't commit noise.
+const previous = fs.existsSync(OUTPUT) ? JSON.parse(fs.readFileSync(OUTPUT, 'utf8')) : null
+const unchanged = previous && JSON.stringify(previous.shows) === JSON.stringify(formatted)
+
 const stats = {
   total: formatted.length,
   uniqueVenues: venues.size,
   uniqueCities: cities.size,
   yearRange: years.length ? `${years[0]}–${years[1]}` : '',
-  generated: new Date().toISOString(),
+  generated: unchanged ? previous.stats.generated : new Date().toISOString(),
 }
 
 // ── Write ──────────────────────────────────────────────────────────────────
@@ -263,6 +348,7 @@ fs.writeFileSync(OUTPUT, JSON.stringify(output, null, 2))
 
 console.log(`✓ Parsed ${events.length} raw events`)
 console.log(`✓ Deduplicated to ${formatted.length} unique shows`)
+if (calendarCount) console.log(`✓ Merged ${calendarCount} Google Calendar #gig events from shows_calendar.json`)
 if (manualCount) console.log(`✓ Merged ${manualCount} manual extras from shows_manual.json`)
 console.log(`✓ ${venues.size} venues, ${cities.size} cities, range ${stats.yearRange}`)
 console.log(`✓ Wrote ${path.relative(ROOT, OUTPUT)}`)

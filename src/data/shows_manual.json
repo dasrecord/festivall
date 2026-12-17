@@ -66,6 +66,14 @@
       "venue": "The Beaumont Studios, 316 W 5th Ave, Vancouver, BC, Canada",
       "time": "22:00 – 03:00",
       "days": 2
+    },
+    {
+      "_note": "The calendar event is all-day; the set was 3 hours. Set override: true to change only the listed fields of a synced show.",
+      "date": "2025-08-30",
+      "title": "Reunion Set",
+      "time": "3 hours",
+      "days": 1,
+      "override": true
     }
   ]
 }

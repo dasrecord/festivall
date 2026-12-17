@@ -1,12 +1,1188 @@
 {
   "stats": {
-    "total": 210,
-    "uniqueVenues": 68,
-    "uniqueCities": 11,
-    "yearRange": "2015–2026",
-    "generated": "2026-06-03T05:32:10.415Z"
+    "total": 335,
+    "uniqueVenues": 89,
+    "uniqueCities": 15,
+    "yearRange": "2014–2027",
+    "generated": "2026-12-17T19:53:57.142Z"
   },
   "shows": [
+    {
+      "date": "2014-01-11",
+      "displayDate": "Jan 11, 2014",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2014-05-12",
+      "displayDate": "May 12, 2014",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2014-06-12",
+      "displayDate": "Jun 12, 2014",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2014-10-17",
+      "displayDate": "Oct 17, 2014",
+      "title": "Rock Sugar",
+      "venue": "Rock Sugar",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Rock Sugar, 3110 8 St E #7, Saskatoon, SK S7H 0W2",
+      "time": "22:00 – 00:00",
+      "hours": 2,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2014-10-18",
+      "displayDate": "Oct 18, 2014",
+      "title": "Spadina Freehouse",
+      "venue": "Spadina Freehouse",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Spadina Freehouse, 608 Spadina Crescent E, Saskatoon, SK S7K 3G8",
+      "time": "23:00 – 02:00",
+      "hours": 3,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2014-10-24",
+      "displayDate": "Oct 24, 2014",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2014-10-25",
+      "displayDate": "Oct 25, 2014",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2014-10-31",
+      "displayDate": "Oct 31, 2014",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2014-10-31",
+      "displayDate": "Oct 31, 2014",
+      "title": "Louis Pub",
+      "venue": "Louis Pub",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Louis Pub, 93 Campus Dr, Saskatoon, SK S7N 5B2",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2014-11-28",
+      "displayDate": "Nov 28, 2014",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2014-11-29",
+      "displayDate": "Nov 29, 2014",
+      "title": "Rosetown Community Hall",
+      "venue": "Rosetown Community Hall",
+      "city": "1005 Main Street",
+      "fullVenue": "Rosetown Community Hall, 1005 Main Street",
+      "time": "20:00 – 01:00",
+      "hours": 5,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2014-12-12",
+      "displayDate": "Dec 12, 2014",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2014-12-13",
+      "displayDate": "Dec 13, 2014",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2014-12-16",
+      "displayDate": "Dec 16, 2014",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2014-12-20",
+      "displayDate": "Dec 20, 2014",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-01-05",
+      "displayDate": "Jan 5, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-01-08",
+      "displayDate": "Jan 8, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-01-16",
+      "displayDate": "Jan 16, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-01-17",
+      "displayDate": "Jan 17, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-01-23",
+      "displayDate": "Jan 23, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-01-30",
+      "displayDate": "Jan 30, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-01-31",
+      "displayDate": "Jan 31, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-02-01",
+      "displayDate": "Feb 1, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-02-05",
+      "displayDate": "Feb 5, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-02-10",
+      "displayDate": "Feb 10, 2015",
+      "title": "Innovation Place",
+      "venue": "Innovation Place",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Innovation Place, 15 Innovation Boulevard #114, Saskatoon, SK S7N 2X8",
+      "time": "10:00 – 16:00",
+      "hours": 6,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-02-10",
+      "displayDate": "Feb 10, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-02-13",
+      "displayDate": "Feb 13, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-02-14",
+      "displayDate": "Feb 14, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-02-20",
+      "displayDate": "Feb 20, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-02-21",
+      "displayDate": "Feb 21, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-02-27",
+      "displayDate": "Feb 27, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-02-28",
+      "displayDate": "Feb 28, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-03-01",
+      "displayDate": "Mar 1, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-03-07",
+      "displayDate": "Mar 7, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-03-10",
+      "displayDate": "Mar 10, 2015",
+      "title": "Innovation Place",
+      "venue": "Innovation Place",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Innovation Place, 15 Innovation Boulevard #114, Saskatoon, SK S7N 2X8",
+      "time": "10:00 – 16:00",
+      "hours": 6,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-03-13",
+      "displayDate": "Mar 13, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-03-14",
+      "displayDate": "Mar 14, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-03-20",
+      "displayDate": "Mar 20, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-03-21",
+      "displayDate": "Mar 21, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-03-27",
+      "displayDate": "Mar 27, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-03-28",
+      "displayDate": "Mar 28, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-04-01",
+      "displayDate": "Apr 1, 2015",
+      "title": "Louis Pub",
+      "venue": "Louis Pub",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Louis Pub, 93 Campus Dr, Saskatoon, SK S7N 5B2",
+      "time": "10:00 – 00:00",
+      "hours": 14,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-04-07",
+      "displayDate": "Apr 7, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-04-09",
+      "displayDate": "Apr 9, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-04-10",
+      "displayDate": "Apr 10, 2015",
+      "title": "Innovation Place",
+      "venue": "Innovation Place",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Innovation Place, 15 Innovation Boulevard #114, Saskatoon, SK S7N 2X8",
+      "time": "10:00 – 16:00",
+      "hours": 6,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-04-17",
+      "displayDate": "Apr 17, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-04-18",
+      "displayDate": "Apr 18, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-04-24",
+      "displayDate": "Apr 24, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-04-25",
+      "displayDate": "Apr 25, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-04-26",
+      "displayDate": "Apr 26, 2015",
+      "title": "Broadway Theatre",
+      "venue": "Broadway Theatre",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Broadway Theatre, 715 Broadway Ave, Saskatoon, SK S7N 1B3",
+      "time": "18:00 – 20:00",
+      "hours": 2,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-05-06",
+      "displayDate": "May 6, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-05-09",
+      "displayDate": "May 9, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-05-14",
+      "displayDate": "May 14, 2015",
+      "title": "Banjo Outpost",
+      "venue": "Banjo Outpost",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Banjo Outpost, 124 2 Ave N, Saskatoon, SK S7K 2B2",
+      "time": "22:00 – 01:00",
+      "hours": 3,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-05-15",
+      "displayDate": "May 15, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-05-16",
+      "displayDate": "May 16, 2015",
+      "title": "Cosmopolitain Industries",
+      "venue": "Cosmopolitain Industries",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Cosmopolitain Industries, 28 34 St E, Saskatoon, SK S7K 3Y2",
+      "time": "11:00 – 12:00",
+      "hours": 1,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-05-16",
+      "displayDate": "May 16, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-05-22",
+      "displayDate": "May 22, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-05-23",
+      "displayDate": "May 23, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-05-29",
+      "displayDate": "May 29, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-05-30",
+      "displayDate": "May 30, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-05-31",
+      "displayDate": "May 31, 2015",
+      "title": "Rotary Park",
+      "venue": "Rotary Park",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Rotary Park, Saskatchewan Crescent E, Saskatoon, SK",
+      "time": "08:00 – 10:00",
+      "hours": 2,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-05-31",
+      "displayDate": "May 31, 2015",
+      "title": "Albert Community Centre",
+      "venue": "Albert Community Centre",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Albert Community Centre, 610 Clarence Ave S, Saskatoon, SK S7H 2E2",
+      "time": "23:00 – 01:00",
+      "hours": 2,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-06-03",
+      "displayDate": "Jun 3, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-06-06",
+      "displayDate": "Jun 6, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-06-10",
+      "displayDate": "Jun 10, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-06-11",
+      "displayDate": "Jun 11, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-06-13",
+      "displayDate": "Jun 13, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-06-19",
+      "displayDate": "Jun 19, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-06-20",
+      "displayDate": "Jun 20, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-06-26",
+      "displayDate": "Jun 26, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-06-27",
+      "displayDate": "Jun 27, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-07-02",
+      "displayDate": "Jul 2, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-07-03",
+      "displayDate": "Jul 3, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-07-08",
+      "displayDate": "Jul 8, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-07-11",
+      "displayDate": "Jul 11, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-07-17",
+      "displayDate": "Jul 17, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-07-18",
+      "displayDate": "Jul 18, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-07-24",
+      "displayDate": "Jul 24, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-07-25",
+      "displayDate": "Jul 25, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-07-31",
+      "displayDate": "Jul 31, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-08-05",
+      "displayDate": "Aug 5, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-08-08",
+      "displayDate": "Aug 8, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-08-14",
+      "displayDate": "Aug 14, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-08-15",
+      "displayDate": "Aug 15, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-08-21",
+      "displayDate": "Aug 21, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-08-22",
+      "displayDate": "Aug 22, 2015",
+      "title": "Harvour Event Centre",
+      "venue": "Harvour Event Centre",
+      "city": "Vancouver, BC",
+      "fullVenue": "Harvour Event Centre, 555 W Hastings St, Vancouver, BC V6B 4N4",
+      "time": "10:00 – 00:00",
+      "hours": 14,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-08-28",
+      "displayDate": "Aug 28, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-08-29",
+      "displayDate": "Aug 29, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-09-01",
+      "displayDate": "Sep 1, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-09-05",
+      "displayDate": "Sep 5, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-09-10",
+      "displayDate": "Sep 10, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-09-18",
+      "displayDate": "Sep 18, 2015",
+      "title": "Spadina Freehouse",
+      "venue": "Spadina Freehouse",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Spadina Freehouse, 608 Spadina Crescent E, Saskatoon, SK S7K 3G8",
+      "time": "23:00 – 02:00",
+      "hours": 3,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-09-19",
+      "displayDate": "Sep 19, 2015",
+      "title": "Delta Bessborough",
+      "venue": "Delta Bessborough",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Delta Bessborough, 601 Spadina Crescent E, Saskatoon, SK S7K 3G8",
+      "time": "18:00 – 20:00",
+      "hours": 2,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-09-25",
+      "displayDate": "Sep 25, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-09-26",
+      "displayDate": "Sep 26, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-10-01",
+      "displayDate": "Oct 1, 2015",
+      "title": "Louis Pub",
+      "venue": "Louis Pub",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Louis Pub, 93 Campus Dr, Saskatoon, SK S7N 5B2",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-10-04",
+      "displayDate": "Oct 4, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2015-10-07",
+      "displayDate": "Oct 7, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
     {
       "date": "2015-10-10",
       "displayDate": "Oct 10, 2015 (2d)",
@@ -15,7 +1191,20 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
+      "tags": []
+    },
+    {
+      "date": "2015-10-14",
+      "displayDate": "Oct 14, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
       "tags": []
     },
     {
@@ -26,6 +1215,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -37,6 +1227,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -48,6 +1239,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -59,6 +1251,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -70,6 +1263,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -81,7 +1275,20 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
+      "tags": []
+    },
+    {
+      "date": "2015-11-04",
+      "displayDate": "Nov 4, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
       "tags": []
     },
     {
@@ -92,6 +1299,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -103,6 +1311,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -114,6 +1323,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -125,6 +1335,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -136,6 +1347,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -147,6 +1359,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -158,6 +1371,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -169,6 +1383,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -180,6 +1395,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -191,7 +1407,20 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
+      "tags": []
+    },
+    {
+      "date": "2015-12-09",
+      "displayDate": "Dec 9, 2015",
+      "title": "Congress Beer House",
+      "venue": "Congress Beer House",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
+      "time": "22:00 – 02:00",
+      "hours": 4,
+      "days": 1,
       "tags": []
     },
     {
@@ -202,6 +1431,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -213,6 +1443,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -224,6 +1455,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -235,6 +1467,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -246,6 +1479,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -257,6 +1491,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -268,6 +1503,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -279,6 +1515,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -290,6 +1527,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -301,6 +1539,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -312,6 +1551,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -323,6 +1563,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -334,6 +1575,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -345,6 +1587,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -356,6 +1599,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -367,6 +1611,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -378,6 +1623,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -389,6 +1635,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -400,6 +1647,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -411,6 +1659,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -422,6 +1671,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -433,6 +1683,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -444,6 +1695,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -455,6 +1707,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -466,6 +1719,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -477,6 +1731,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -488,6 +1743,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -499,6 +1755,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -510,6 +1767,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -521,6 +1779,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -532,6 +1791,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -543,6 +1803,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Prairie Sun Brewery, 2020 Quebec Ave, Saskatoon, SK S7K 1W5, Canada",
       "time": "23:00 – 00:00",
+      "hours": 1,
       "days": 1,
       "tags": []
     },
@@ -554,6 +1815,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Spadina Freehouse, 608 Spadina Crescent E, Saskatoon, SK S7K 3G8, Canada",
       "time": "21:00 – 02:00",
+      "hours": 5,
       "days": 2,
       "tags": []
     },
@@ -565,6 +1827,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -576,6 +1839,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Avenue South, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -587,6 +1851,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -598,6 +1863,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Delta Bessborough, 601 Spadina Crescent E, Saskatoon, SK S7K 3G8, Canada",
       "time": "20:00 – 21:30",
+      "hours": 1.5,
       "days": 1,
       "tags": []
     },
@@ -609,6 +1875,7 @@
       "city": "",
       "fullVenue": "",
       "time": "All day",
+      "hours": null,
       "days": 1,
       "tags": []
     },
@@ -620,6 +1887,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Prairie Sun Brewery, 2020 Quebec Ave, Saskatoon, SK S7K 1W5, Canada",
       "time": "22:00 – 23:00",
+      "hours": 1,
       "days": 1,
       "tags": []
     },
@@ -631,6 +1899,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "705 Broadway Ave, Saskatoon, SK S7N 1B3, Canada",
       "time": "19:00 – 20:00",
+      "hours": 1,
       "days": 1,
       "tags": []
     },
@@ -642,6 +1911,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -653,6 +1923,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Legacy Lounge, 2404 8 St E, Saskatoon, SK S7H 0V6, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -664,6 +1935,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -675,6 +1947,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "The Grazing Goat, 210 20 Street West, Saskatoon, SK S7M 0W9, Canada",
       "time": "21:00 – 02:00",
+      "hours": 5,
       "days": 2,
       "tags": []
     },
@@ -686,6 +1959,7 @@
       "city": "",
       "fullVenue": "",
       "time": "21:00 – 02:00",
+      "hours": 5,
       "days": 2,
       "tags": []
     },
@@ -697,6 +1971,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -708,6 +1983,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -719,6 +1995,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -730,6 +2007,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "The Grazing Goat, 210 20 Street West, Saskatoon, SK S7M 0W9, Canada",
       "time": "17:00 – 23:00",
+      "hours": 6,
       "days": 1,
       "tags": []
     },
@@ -741,6 +2019,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -752,6 +2031,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -763,6 +2043,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "1002 Broadway Ave, Saskatoon, SK S7N 1B9, Canada",
       "time": "17:45 – 18:45",
+      "hours": 1,
       "days": 1,
       "tags": []
     },
@@ -774,6 +2055,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -785,6 +2067,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -796,6 +2079,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Una Pizza + Wine, 707 Broadway Ave, Saskatoon, SK S7N 1B3, Canada",
       "time": "22:00 – 01:00",
+      "hours": 3,
       "days": 2,
       "tags": []
     },
@@ -807,6 +2091,7 @@
       "city": "",
       "fullVenue": "",
       "time": "22:00 – 01:00",
+      "hours": 3,
       "days": 2,
       "tags": []
     },
@@ -818,6 +2103,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -829,6 +2115,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -840,6 +2127,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -851,6 +2139,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -862,6 +2151,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "The Grazing Goat, 210 20 Street West, Saskatoon, SK S7M 0W9, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -873,6 +2163,7 @@
       "city": "Waskesiu Lake, SK",
       "fullVenue": "Waskesiu Lake, SK S0J, Canada",
       "time": "18:00 – 21:00",
+      "hours": 3,
       "days": 1,
       "tags": []
     },
@@ -884,6 +2175,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "The Grazing Goat, 210 20 Street West, Saskatoon, SK S7M 0W9, Canada",
       "time": "19:00 – 23:00",
+      "hours": 4,
       "days": 1,
       "tags": []
     },
@@ -895,6 +2187,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "The Grazing Goat, 210 20 Street West, Saskatoon, SK S7M 0W9, Canada",
       "time": "20:00 – 13:00",
+      "hours": 17,
       "days": 2,
       "tags": []
     },
@@ -906,6 +2199,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "The Grazing Goat, 210 20 Street West, Saskatoon, SK S7M 0W9, Canada",
       "time": "20:00 – 00:00",
+      "hours": 4,
       "days": 1,
       "tags": []
     },
@@ -917,6 +2211,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "614 11th St E, Saskatoon, SK S7N 0G3, Canada",
       "time": "20:00 – 21:30",
+      "hours": 1.5,
       "days": 1,
       "tags": []
     },
@@ -928,6 +2223,7 @@
       "city": "",
       "fullVenue": "",
       "time": "17:00 – 18:00",
+      "hours": 1,
       "days": 1,
       "tags": []
     },
@@ -939,6 +2235,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Una Pizza + Wine, 707 Broadway Ave, Saskatoon, SK S7N 1B3, Canada",
       "time": "21:00 – 01:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -950,6 +2247,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "TCU Place, 35 22nd Street East, Saskatoon, SK S7K 0C8, Canada",
       "time": "23:30 – 03:00",
+      "hours": 3.5,
       "days": 2,
       "tags": []
     },
@@ -961,6 +2259,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Una Pizza + Wine, 707 Broadway Ave, Saskatoon, SK S7N 1B3, Canada",
       "time": "21:00 – 01:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -972,6 +2271,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Capitol Music Club Events, 244 1st Avenue North, Saskatoon, SK S7K 1X2, Canada",
       "time": "21:00 – 01:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -983,6 +2283,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Una Pizza + Wine, 707 Broadway Ave, Saskatoon, SK S7N 1B3, Canada",
       "time": "21:00 – 01:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -994,6 +2295,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "The Grazing Goat, 210 20 Street West, Saskatoon, SK S7M 0W9, Canada",
       "time": "21:00 – 00:00",
+      "hours": 3,
       "days": 1,
       "tags": [
         "livestream"
@@ -1007,6 +2309,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "The Grazing Goat, 210 20 Street West, Saskatoon, SK S7M 0W9, Canada",
       "time": "18:00 – 22:00",
+      "hours": 4,
       "days": 1,
       "tags": []
     },
@@ -1018,6 +2321,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "The Grazing Goat, 210 20 Street West, Saskatoon, SK S7M 0W9, Canada",
       "time": "18:00 – 22:00",
+      "hours": 4,
       "days": 1,
       "tags": [
         "livestream"
@@ -1031,6 +2335,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "130 Blackburn Crescent, Saskatoon, SK S7V 1E7, Canada",
       "time": "20:30 – 23:30",
+      "hours": 3,
       "days": 1,
       "tags": [
         "livestream"
@@ -1044,6 +2349,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "2101 Lansdowne Ave, Saskatoon, SK S7J 1G6, Canada",
       "time": "All day",
+      "hours": null,
       "days": 1,
       "tags": []
     },
@@ -1055,6 +2361,7 @@
       "city": "",
       "fullVenue": "",
       "time": "17:00 – 18:00",
+      "hours": 1,
       "days": 1,
       "tags": []
     },
@@ -1066,6 +2373,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "The Grazing Goat, 210 20 Street West, Saskatoon, SK S7M 0W9, Canada",
       "time": "21:00 – 00:00",
+      "hours": 3,
       "days": 1,
       "tags": [
         "livestream"
@@ -1079,6 +2387,7 @@
       "city": "Waskesiu Lake, SK",
       "fullVenue": "Waskesiu Lake, Prince Albert National Park, SK S0J, Canada",
       "time": "18:00 – 22:00",
+      "hours": 4,
       "days": 1,
       "tags": []
     },
@@ -1090,6 +2399,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "The Grazing Goat, 210 20 Street West, Saskatoon, SK S7M 0W9, Canada",
       "time": "20:00 – 23:00",
+      "hours": 3,
       "days": 1,
       "tags": [
         "livestream"
@@ -1103,6 +2413,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": [
         "livestream"
@@ -1116,6 +2427,7 @@
       "city": "",
       "fullVenue": "",
       "time": "15:00 – 16:00",
+      "hours": 1,
       "days": 1,
       "tags": []
     },
@@ -1127,6 +2439,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Broadway Avenue, Broadway Ave, Saskatoon, SK, Canada",
       "time": "10:00 – 14:00",
+      "hours": 4,
       "days": 1,
       "tags": []
     },
@@ -1138,6 +2451,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "The Grazing Goat, 210 20 Street West, Saskatoon, SK S7M 0W9, Canada",
       "time": "19:00 – 22:00",
+      "hours": 3,
       "days": 1,
       "tags": []
     },
@@ -1149,6 +2463,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": [
         "livestream"
@@ -1162,6 +2477,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Prairieland Park, 503 Ruth St W, Saskatoon, SK S7J 0S6, Canada",
       "time": "10:00 – 18:00",
+      "hours": 8,
       "days": 1,
       "tags": [
         "livestream"
@@ -1175,6 +2491,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Prairieland Park, 503 Ruth St W, Saskatoon, SK S7J 0S6, Canada",
       "time": "10:00 – 17:00",
+      "hours": 7,
       "days": 1,
       "tags": [
         "livestream"
@@ -1188,6 +2505,7 @@
       "city": "",
       "fullVenue": "",
       "time": "19:00 – 20:00",
+      "hours": 1,
       "days": 1,
       "tags": [
         "livestream"
@@ -1201,6 +2519,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": [
         "livestream"
@@ -1214,6 +2533,7 @@
       "city": "Grasswood, SK",
       "fullVenue": "German Cultural Centre, 1B1 Canada, 160 Cartwright Ave, Grasswood, SK S7T, Canada",
       "time": "20:00 – 23:30",
+      "hours": 3.5,
       "days": 1,
       "tags": []
     },
@@ -1225,6 +2545,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "1002 Broadway Ave, Saskatoon, SK S7N 1B9",
       "time": "19:30 – 20:30",
+      "hours": 1,
       "days": 1,
       "tags": [
         "livestream"
@@ -1238,6 +2559,7 @@
       "city": "Regina, SK",
       "fullVenue": "Saskatchewan Science Centre, 2903 Powerhouse Dr, Regina, SK S4N 0A1, Canada",
       "time": "12:00 – 18:00",
+      "hours": 6,
       "days": 1,
       "tags": [
         "livestream"
@@ -1251,6 +2573,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Saskatoon Event Centre, 1201 Alberta Ave, Saskatoon, SK S7K 7Y6, Canada",
       "time": "20:00 – 00:00",
+      "hours": 4,
       "days": 1,
       "tags": []
     },
@@ -1262,6 +2585,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Capitol Music Club Events, 244 1st Avenue North, Saskatoon, SK S7K 1X2, Canada",
       "time": "22:00 – 23:30",
+      "hours": 1.5,
       "days": 1,
       "tags": [
         "livestream"
@@ -1275,6 +2599,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Free Flow Dance Center, 224 25 St W, Saskatoon, SK S7L 0C4, Canada",
       "time": "19:30 – 22:30",
+      "hours": 3,
       "days": 1,
       "tags": [
         "livestream"
@@ -1288,6 +2613,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "1002 Broadway Ave, Saskatoon, SK S7N 1B9, Canada",
       "time": "19:00 – 20:00",
+      "hours": 1,
       "days": 1,
       "tags": []
     },
@@ -1299,6 +2625,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Cosmopolitan Senior Citizens Centre, 614 11th St E, Saskatoon, SK S7N 0G3, Canada",
       "time": "19:00 – 01:00",
+      "hours": 6,
       "days": 2,
       "tags": [
         "isthisarave",
@@ -1313,6 +2640,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "TCU Place, 35 22nd Street East, Saskatoon, SK S7K 0C8, Canada",
       "time": "17:00 – 20:00",
+      "hours": 3,
       "days": 1,
       "tags": []
     },
@@ -1324,6 +2652,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Vangelis Tavern, 801 Broadway Ave, Saskatoon, SK S7N 1B5, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": [
         "livestream"
@@ -1337,6 +2666,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Dino's Bar and Grill, 906 Central Ave, Saskatoon, SK S7N 1R3, Canada",
       "time": "21:00 – 01:00",
+      "hours": 4,
       "days": 2,
       "tags": [
         "livestream"
@@ -1350,6 +2680,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Vangelis Tavern, 801 Broadway Ave, Saskatoon, SK S7N 1B5, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": [
         "gig"
@@ -1363,6 +2694,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "TCU Place, 35 22 St E, Saskatoon, SK S7K 0C8, Canada",
       "time": "18:00 – 19:00",
+      "hours": 1,
       "days": 1,
       "tags": [
         "gig"
@@ -1376,6 +2708,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "TCU Place, 35 22 St E, Saskatoon, SK S7K 0C8, Canada",
       "time": "20:00 – 00:00",
+      "hours": 4,
       "days": 1,
       "tags": [
         "gig",
@@ -1390,6 +2723,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "O'Brians Event Centre, 241 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
       "time": "21:00 – 01:00",
+      "hours": 4,
       "days": 2,
       "tags": [
         "gig"
@@ -1403,10 +2737,23 @@
       "city": "Saskatoon, SK",
       "fullVenue": "120 2 Ave N, Saskatoon, SK S7K 2B2",
       "time": "17:30 – 20:00",
+      "hours": 2.5,
       "days": 1,
       "tags": [
         "gig"
       ]
+    },
+    {
+      "date": "2016-12-16",
+      "displayDate": "Dec 16, 2016",
+      "title": "Show",
+      "venue": "1002 Broadway Ave",
+      "city": "Saskatoon, SK",
+      "fullVenue": "1002 Broadway Ave, Saskatoon, SK S7N 1B9, Canada",
+      "time": "19:00 – 20:30",
+      "hours": 1.5,
+      "days": 1,
+      "tags": []
     },
     {
       "date": "2016-12-30",
@@ -1416,6 +2763,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "1002 Broadway Ave, Saskatoon, SK S7N 1B9, Canada",
       "time": "19:00 – 20:30",
+      "hours": 1.5,
       "days": 1,
       "tags": [
         "gig"
@@ -1429,6 +2777,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Capitol Music Club Events, 244 1st Avenue North, Saskatoon, SK S7K 1X2, Canada",
       "time": "21:00 – 22:15",
+      "hours": 1.3,
       "days": 1,
       "tags": [
         "gig",
@@ -1443,6 +2792,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "244 1st Ave N, Saskatoon, SK S7K 1X2, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": [
         "gig",
@@ -1457,11 +2807,24 @@
       "city": "Saskatoon, SK",
       "fullVenue": "O'Brians Event Centre, 241 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
       "time": "23:00 – 00:00",
+      "hours": 1,
       "days": 1,
       "tags": [
         "gig",
         "livestream"
       ]
+    },
+    {
+      "date": "2017-01-21",
+      "displayDate": "Jan 21, 2017",
+      "title": "Prairieland Park",
+      "venue": "Prairieland Park",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Prairieland Park, 503 Ruth St W, Saskatoon, SK S7J 0S6, Canada",
+      "time": "18:00 – 21:00",
+      "hours": 3,
+      "days": 1,
+      "tags": []
     },
     {
       "date": "2017-02-06",
@@ -1471,6 +2834,7 @@
       "city": "",
       "fullVenue": "",
       "time": "03:17 – 07:17",
+      "hours": 4,
       "days": 1,
       "tags": [
         "gig"
@@ -1484,6 +2848,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Yerrama Yoga Sanctuary, 219 21st St E A, Saskatoon, SK S7K 0B7, Canada",
       "time": "19:00 – 00:00",
+      "hours": 5,
       "days": 1,
       "tags": [
         "gig",
@@ -1498,6 +2863,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Cosmopolitan Senior Citizens Centre, 614 11th St E, Saskatoon, SK S7N 0G3, Canada",
       "time": "18:30 – 00:30",
+      "hours": 6,
       "days": 2,
       "tags": [
         "gig"
@@ -1511,6 +2877,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Yerrama Yoga Sanctuary, 219 21st St E A, Saskatoon, SK S7K 0B7, Canada",
       "time": "12:00 – 13:30",
+      "hours": 1.5,
       "days": 1,
       "tags": [
         "gig"
@@ -1524,6 +2891,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Yerrama Yoga Sanctuary, 219 21st St E A, Saskatoon, SK S7K 0B7, Canada",
       "time": "12:00 – 13:30",
+      "hours": 1.5,
       "days": 1,
       "tags": [
         "gig"
@@ -1537,6 +2905,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Melody Bar, 255 3 Ave S, Saskatoon, SK S7K 1M3, Canada",
       "time": "21:00 – 01:00",
+      "hours": 4,
       "days": 2,
       "tags": [
         "gig"
@@ -1550,6 +2919,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Capitol Music Club, 244 1st Avenue North, Saskatoon, SK S7K 1X2, Canada",
       "time": "20:30 – 23:00",
+      "hours": 2.5,
       "days": 1,
       "tags": [
         "gig"
@@ -1563,6 +2933,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Marquis Hall, 97 Campus Dr, Saskatoon, SK S7N 4L3, Canada",
       "time": "15:30 – 21:30",
+      "hours": 6,
       "days": 1,
       "tags": [
         "gig"
@@ -1576,6 +2947,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Melody Bar, 255 3 Ave S, Saskatoon, SK S7K 1M3, Canada",
       "time": "20:30 – 00:00",
+      "hours": 3.5,
       "days": 1,
       "tags": [
         "gig"
@@ -1589,6 +2961,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Melody Bar, 255 3 Ave S, Saskatoon, SK S7K 1M3, Canada",
       "time": "19:00 – 23:00",
+      "hours": 4,
       "days": 1,
       "tags": [
         "gig"
@@ -1602,6 +2975,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Melody Bar, 255 3 Ave S, Saskatoon, SK S7K 1M3, Canada",
       "time": "19:00 – 23:00",
+      "hours": 4,
       "days": 1,
       "tags": [
         "gig"
@@ -1615,6 +2989,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Village Guitar & Amp Co., 432 432 20th Street West, Saskatoon, SK S7M 0X4, Canada",
       "time": "21:00 – 02:00",
+      "hours": 5,
       "days": 2,
       "tags": [
         "gig"
@@ -1628,6 +3003,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Saskatoon Event Centre, 1201 Alberta Ave, Saskatoon, SK S7K 7Y6, Canada",
       "time": "21:00 – 02:00",
+      "hours": 5,
       "days": 2,
       "tags": [
         "gig"
@@ -1641,6 +3017,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "416 21st St E, Saskatoon, SK S7K 0C2, Canada",
       "time": "19:30 – 23:30",
+      "hours": 4,
       "days": 1,
       "tags": [
         "gig"
@@ -1654,6 +3031,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "The Underground Cafe, 430 20 St W, Saskatoon, SK S7M 0X4, Canada",
       "time": "20:00 – 00:00",
+      "hours": 4,
       "days": 1,
       "tags": [
         "gig"
@@ -1667,10 +3045,35 @@
       "city": "Saskatoon, SK",
       "fullVenue": "The Underground Cafe, 430 20 St W, Saskatoon, SK S7M 0X4, Canada",
       "time": "20:00 – 00:00",
+      "hours": 4,
       "days": 1,
       "tags": [
         "gig"
       ]
+    },
+    {
+      "date": "2017-05-19",
+      "displayDate": "May 19, 2017",
+      "title": "Show",
+      "venue": "414 Avenue B South",
+      "city": "Saskatoon",
+      "fullVenue": "414 Avenue B South, Saskatoon, Saskatchewan S7M 1M8",
+      "time": "20:00 – 23:00",
+      "hours": 3,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2017-05-27",
+      "displayDate": "May 27, 2017",
+      "title": "St. Joseph's Parish",
+      "venue": "St. Joseph's Parish",
+      "city": "Saskatoon, SK",
+      "fullVenue": "St. Joseph's Parish, 535 8 St E, Saskatoon, SK S7H 0P9",
+      "time": "18:00 – 22:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
     },
     {
       "date": "2017-06-01",
@@ -1680,10 +3083,23 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Flint, 259 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
       "time": "19:00 – 00:00",
+      "hours": 5,
       "days": 1,
       "tags": [
         "gig"
       ]
+    },
+    {
+      "date": "2017-06-17",
+      "displayDate": "Jun 17, 2017",
+      "title": "The Willows Golf & Country Club",
+      "venue": "The Willows Golf & Country Club",
+      "city": "Saskatoon, SK",
+      "fullVenue": "The Willows Golf & Country Club, E, 382 Cartwright St, Furdale, SK S7T 1B1, Canada, Saskatoon, SK",
+      "time": "19:00 – 00:00",
+      "hours": 5,
+      "days": 1,
+      "tags": []
     },
     {
       "date": "2017-06-24",
@@ -1693,6 +3109,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Vangelis Tavern, 801 Broadway Ave, Saskatoon, SK S7N 1B5, Canada",
       "time": "20:00 – 02:00",
+      "hours": 6,
       "days": 2,
       "tags": [
         "gig"
@@ -1706,6 +3123,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Prairieland Park, Ruth Street West, Saskatoon, SK, Canada",
       "time": "17:00 – 18:00",
+      "hours": 1,
       "days": 1,
       "tags": [
         "gig"
@@ -1719,6 +3137,7 @@
       "city": "Vancouver, BC",
       "fullVenue": "Engineering Student Centre, UBC Engineering Courtyard, 2335 Engineering Rd, Vancouver, BC V6T 1Z4, Canada",
       "time": "23:00 – 04:00",
+      "hours": 5,
       "days": 2,
       "tags": [
         "gig"
@@ -1732,6 +3151,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Melody Bar, 255 3 Ave S, Saskatoon, SK S7K 1M3, Canada",
       "time": "21:00 – 00:00",
+      "hours": 3,
       "days": 1,
       "tags": [
         "gig"
@@ -1745,10 +3165,23 @@
       "city": "Vancouver, BC",
       "fullVenue": "The Cambrian Hall, 215 E 17th Ave, Vancouver, BC V5V 1A6, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": [
         "gig"
       ]
+    },
+    {
+      "date": "2018-06-21",
+      "displayDate": "Jun 21, 2018",
+      "title": "One Arrow Reserve",
+      "venue": "One Arrow Reserve",
+      "city": "One Arrow Reserve",
+      "fullVenue": "One Arrow Reserve",
+      "time": "00:00 – 04:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
     },
     {
       "date": "2018-07-27",
@@ -1758,6 +3191,7 @@
       "city": "Squamish, BC",
       "fullVenue": "Cheekye, Squamish, BC V0N 1H0, Canada",
       "time": "All day",
+      "hours": null,
       "days": 4,
       "tags": [
         "gig"
@@ -1771,6 +3205,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "610 2nd Ave N, Saskatoon, SK S7K 2C8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": [
         "gig"
@@ -1784,10 +3219,23 @@
       "city": "Vancouver, BC",
       "fullVenue": "6133 University Blvd, Vancouver, BC V6T 1Z1, Canada",
       "time": "19:30 – 23:30",
+      "hours": 4,
       "days": 1,
       "tags": [
         "gig"
       ]
+    },
+    {
+      "date": "2019-02-18",
+      "displayDate": "Feb 18, 2019",
+      "title": "Show",
+      "venue": "302 W Hastings St",
+      "city": "Vancouver, BC",
+      "fullVenue": "302 W Hastings St, Vancouver, BC V6B 2N4",
+      "time": "09:00 – 12:00",
+      "hours": 3,
+      "days": 1,
+      "tags": []
     },
     {
       "date": "2019-06-01",
@@ -1797,6 +3245,7 @@
       "city": "",
       "fullVenue": "",
       "time": "19:00 – 23:00",
+      "hours": 4,
       "days": 1,
       "tags": [
         "gig"
@@ -1810,6 +3259,7 @@
       "city": "-106.116100",
       "fullVenue": "52.671446, -106.116100",
       "time": "19:00 – 20:00",
+      "hours": 1,
       "days": 1,
       "tags": [
         "gig"
@@ -1823,6 +3273,7 @@
       "city": "Vancouver, BC",
       "fullVenue": "Cafe Deux Soleils, 2096 Commercial Dr, Vancouver, BC V5N 4B2, Canada",
       "time": "23:00 – 01:00",
+      "hours": 2,
       "days": 2,
       "tags": [
         "gig"
@@ -1836,6 +3287,7 @@
       "city": "Vancouver, BC",
       "fullVenue": "Falconetti's East Side Grill, 1812 Commercial Dr, Vancouver, BC V5N 4A5, Canada",
       "time": "18:00 – 22:00",
+      "hours": 4,
       "days": 1,
       "tags": [
         "gig"
@@ -1849,6 +3301,7 @@
       "city": "Vancouver, BC",
       "fullVenue": "Cafe Deux Soleils @ 2096 Commercial Dr, Vancouver, BC V5N 4B2, Canada",
       "time": "22:00 – 01:30",
+      "hours": 3.5,
       "days": 2,
       "tags": [
         "gig"
@@ -1862,6 +3315,7 @@
       "city": "",
       "fullVenue": "",
       "time": "22:00 – 00:00",
+      "hours": 2,
       "days": 1,
       "tags": [
         "gig"
@@ -1875,6 +3329,7 @@
       "city": "Vancouver, BC",
       "fullVenue": "Lonsdale Quay Hotel, 123 Carrie Cates Ct, North Vancouver, BC V7M 3K7, Canada",
       "time": "17:00 – 20:00",
+      "hours": 3,
       "days": 1,
       "tags": [
         "gig"
@@ -1888,6 +3343,7 @@
       "city": "",
       "fullVenue": "",
       "time": "13:00 – 14:00",
+      "hours": 1,
       "days": 1,
       "tags": [
         "gig"
@@ -1901,6 +3357,7 @@
       "city": "Elstow, SK",
       "fullVenue": "near Elstow, SK",
       "time": "13:00",
+      "hours": null,
       "days": 4,
       "tags": [
         "gig"
@@ -1914,7 +3371,20 @@
       "city": "Vancouver, BC",
       "fullVenue": "Vancouver, BC",
       "time": "20:00 – 00:30",
+      "hours": 4.5,
       "days": 2,
+      "tags": []
+    },
+    {
+      "date": "2022-08-03",
+      "displayDate": "Aug 3, 2022",
+      "title": "Show",
+      "venue": "Elstow",
+      "city": "Elstow, SK",
+      "fullVenue": "Elstow, SK",
+      "time": "13:00 – 15:00",
+      "hours": 2,
+      "days": 1,
       "tags": []
     },
     {
@@ -1925,6 +3395,7 @@
       "city": "Vancouver, BC",
       "fullVenue": "Vancouver, BC",
       "time": "20:00 – 00:30",
+      "hours": 4.5,
       "days": 2,
       "tags": []
     },
@@ -1936,6 +3407,7 @@
       "city": "Vancouver, BC",
       "fullVenue": "The Beaumont Studios, 316 W 5th Ave, Vancouver, BC, Canada",
       "time": "21:00 – 01:00",
+      "hours": 4,
       "days": 2,
       "tags": []
     },
@@ -1947,6 +3419,7 @@
       "city": "Vancouver, BC",
       "fullVenue": "Corduroy Restaurant, 1943 Cornwall Ave, Vancouver, BC V6J 1C8, Canada",
       "time": "19:00 – 23:00",
+      "hours": 4,
       "days": 1,
       "tags": [
         "gig"
@@ -1960,6 +3433,7 @@
       "city": "Vancouver, BC",
       "fullVenue": "Corduroy Restaurant, 1943 Cornwall Ave, Vancouver, BC V6J 1C8, Canada",
       "time": "19:00 – 23:00",
+      "hours": 4,
       "days": 1,
       "tags": [
         "gig"
@@ -1973,6 +3447,7 @@
       "city": "Smithers, BC",
       "fullVenue": "Bulkley Valley Brewery, 3860 1 Ave, Smithers, BC V0J 2N2, Canada",
       "time": "22:00 – 01:00",
+      "hours": 3,
       "days": 2,
       "tags": [
         "gig",
@@ -1987,6 +3462,7 @@
       "city": "Vancouver, BC",
       "fullVenue": "Corduroy Restaurant, 1943 Cornwall Ave, Vancouver, BC V6J 1C8, Canada",
       "time": "23:00 – 03:00",
+      "hours": 4,
       "days": 2,
       "tags": [
         "gig"
@@ -2000,6 +3476,7 @@
       "city": "Vancouver, BC",
       "fullVenue": "The Art Party, 328 W Hastings St #110, Vancouver, BC V6B 1K6, Canada",
       "time": "18:00 – 21:00",
+      "hours": 3,
       "days": 1,
       "tags": []
     },
@@ -2011,6 +3488,7 @@
       "city": "YELLOWHEAD COUNTY, AB",
       "fullVenue": "56010 Range Rd 152, YELLOWHEAD COUNTY, AB T7E 3R7",
       "time": "All day",
+      "hours": null,
       "days": 3,
       "tags": [
         "gig",
@@ -2025,6 +3503,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "3902 Millar Ave #20, Saskatoon, SK S7P 0B1, Canada",
       "time": "21:00 – 03:00",
+      "hours": 6,
       "days": 2,
       "tags": [
         "gig",
@@ -2039,6 +3518,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Congress Beer House, 215 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
       "time": "22:00 – 02:00",
+      "hours": 4,
       "days": 2,
       "tags": [
         "gig",
@@ -2053,6 +3533,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Earls Kitchen + Bar, 610 2nd Ave N, Saskatoon, SK S7K 2C7, Canada",
       "time": "14:00 – 17:00",
+      "hours": 3,
       "days": 1,
       "tags": [
         "tour"
@@ -2066,10 +3547,23 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Bokeh on the Plaza, 480 2 Ave S, Saskatoon, SK S7K 5R4, Canada",
       "time": "21:00 – 00:00",
+      "hours": 3,
       "days": 1,
       "tags": [
         "tour"
       ]
+    },
+    {
+      "date": "2023-08-26",
+      "displayDate": "Aug 26, 2023",
+      "title": "Show",
+      "venue": "1303 Fletcher Rd",
+      "city": "Saskatoon, SK",
+      "fullVenue": "1303 Fletcher Rd, Saskatoon, SK S7M 5H5, Canada",
+      "time": "17:00 – 23:00",
+      "hours": 6,
+      "days": 1,
+      "tags": []
     },
     {
       "date": "2023-11-18",
@@ -2079,6 +3573,7 @@
       "city": "Vancouver, BC",
       "fullVenue": "The Beaumont Studios, 316 W 5th Ave, Vancouver, BC, Canada",
       "time": "22:00 – 03:00",
+      "hours": 5,
       "days": 2,
       "tags": []
     },
@@ -2090,6 +3585,7 @@
       "city": "Vancouver, BC",
       "fullVenue": "Corduroy Restaurant, 1943 Cornwall Ave, Vancouver, BC V6J 1C8, Canada",
       "time": "16:00 – 19:00",
+      "hours": 3,
       "days": 1,
       "tags": [
         "gig"
@@ -2103,6 +3599,19 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Cosmo Seniors Centre, Saskatoon, SK, Canada",
       "time": "10:00 – 12:00",
+      "hours": 2,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2024-02-10",
+      "displayDate": "Feb 10, 2024",
+      "title": "Bokeh on the Plaza",
+      "venue": "Bokeh on the Plaza",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Bokeh on the Plaza, 480 2 Ave S, Saskatoon, SK S7K 5R4, Canada",
+      "time": "21:00 – 00:00",
+      "hours": 3,
       "days": 1,
       "tags": []
     },
@@ -2114,6 +3623,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Bokeh on the Plaza, 480 2 Ave S, Saskatoon, SK S7K 5R4, Canada",
       "time": "21:00 – 00:00",
+      "hours": 3,
       "days": 1,
       "tags": []
     },
@@ -2125,6 +3635,19 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Bokeh on the Plaza, 480 2 Ave S, Saskatoon, SK S7K 5R4, Canada",
       "time": "21:00 – 00:00",
+      "hours": 3,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2024-08-24",
+      "displayDate": "Aug 24, 2024",
+      "title": "Vibestown Festival",
+      "venue": "Vibestown Festival",
+      "city": "Yellowhead County",
+      "fullVenue": "Vibestown Festival, 56010 Range Road 152, Yellowhead County, Alberta",
+      "time": "2 hours",
+      "hours": 2,
       "days": 1,
       "tags": []
     },
@@ -2136,6 +3659,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Bokeh on the Plaza, 480 2 Ave S, Saskatoon, SK S7K 5R4, Canada",
       "time": "21:00 – 00:00",
+      "hours": 3,
       "days": 1,
       "tags": [
         "gig"
@@ -2149,6 +3673,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Lakeview Church, 19 Glazier Rd, Saskatoon, SK S7K 3J8, Canada",
       "time": "18:00 – 12:00",
+      "hours": 18,
       "days": 2,
       "tags": [
         "gig"
@@ -2162,10 +3687,21 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Finns Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",
       "time": "20:30 – 23:30",
+      "hours": 3,
       "days": 1,
-      "tags": [
-        "gig"
-      ]
+      "tags": []
+    },
+    {
+      "date": "2025-03-08",
+      "displayDate": "Mar 8, 2025",
+      "title": "All Styles Jam",
+      "venue": "St. Michael Community School",
+      "city": "Saskatoon, SK",
+      "fullVenue": "St. Michael Community School, 22 33 St E, Saskatoon, SK S7K 0R7, Canada",
+      "time": "12:00 – 16:30",
+      "hours": 4.5,
+      "days": 1,
+      "tags": []
     },
     {
       "date": "2025-03-08",
@@ -2175,10 +3711,59 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Finns Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",
       "time": "16:30 – 21:30",
+      "hours": 5,
       "days": 1,
       "tags": [
         "gig"
       ]
+    },
+    {
+      "date": "2025-04-20",
+      "displayDate": "Apr 20, 2025",
+      "title": "The Green Moon",
+      "venue": "The Green Moon - Curated Cannabis",
+      "city": "Saskatoon, SK",
+      "fullVenue": "The Green Moon - Curated Cannabis, 610 Duchess St, Saskatoon, SK S7K 0R1, Canada",
+      "time": "12:00 – 16:20",
+      "hours": 4.3,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2025-04-26",
+      "displayDate": "Apr 26, 2025",
+      "title": "Haven Residency",
+      "venue": "105 21st St E unit 7",
+      "city": "Saskatoon, SK",
+      "fullVenue": "105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",
+      "time": "23:00 – 03:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2025-05-10",
+      "displayDate": "May 10, 2025",
+      "title": "Haven Residency ft. Kris Jones",
+      "venue": "105 21st St E unit 7",
+      "city": "Saskatoon, SK",
+      "fullVenue": "105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",
+      "time": "23:00 – 03:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2025-05-24",
+      "displayDate": "May 24, 2025",
+      "title": "Haven Residency ft. Joiboi",
+      "venue": "105 21st St E unit 7",
+      "city": "Saskatoon, SK",
+      "fullVenue": "105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",
+      "time": "23:00 – 03:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
     },
     {
       "date": "2025-05-30",
@@ -2188,6 +3773,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",
       "time": "21:00 – 00:00",
+      "hours": 3,
       "days": 1,
       "tags": [
         "gig"
@@ -2201,6 +3787,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",
       "time": "21:00 – 00:00",
+      "hours": 3,
       "days": 1,
       "tags": [
         "gig"
@@ -2214,10 +3801,23 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Gather Local Market, 414 Avenue B S, Saskatoon, SK S7M 5G9, Canada",
       "time": "13:00 – 17:00",
+      "hours": 4,
       "days": 1,
       "tags": [
         "gig"
       ]
+    },
+    {
+      "date": "2025-06-07",
+      "displayDate": "Jun 7, 2025",
+      "title": "Haven Residency ft. Kris Jones",
+      "venue": "105 21st St E unit 7",
+      "city": "Saskatoon, SK",
+      "fullVenue": "105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",
+      "time": "23:00 – 03:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
     },
     {
       "date": "2025-06-13",
@@ -2227,6 +3827,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",
       "time": "20:00 – 00:00",
+      "hours": 4,
       "days": 1,
       "tags": [
         "gig"
@@ -2240,6 +3841,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",
       "time": "20:00 – 00:00",
+      "hours": 4,
       "days": 1,
       "tags": [
         "gig"
@@ -2253,10 +3855,23 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",
       "time": "20:00 – 00:00",
+      "hours": 4,
       "days": 1,
       "tags": [
         "gig"
       ]
+    },
+    {
+      "date": "2025-06-20",
+      "displayDate": "Jun 20, 2025",
+      "title": "Haven Residency ft. DJ Kade",
+      "venue": "105 21st St E unit 7",
+      "city": "Saskatoon, SK",
+      "fullVenue": "105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",
+      "time": "23:00 – 03:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
     },
     {
       "date": "2025-06-21",
@@ -2266,6 +3881,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",
       "time": "20:00 – 00:00",
+      "hours": 4,
       "days": 1,
       "tags": [
         "gig"
@@ -2279,6 +3895,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",
       "time": "20:00 – 00:00",
+      "hours": 4,
       "days": 1,
       "tags": [
         "gig"
@@ -2292,6 +3909,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",
       "time": "21:00 – 00:00",
+      "hours": 3,
       "days": 1,
       "tags": [
         "gig"
@@ -2305,6 +3923,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",
       "time": "20:00 – 00:00",
+      "hours": 4,
       "days": 1,
       "tags": [
         "gig"
@@ -2318,10 +3937,35 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",
       "time": "21:00 – 00:00",
+      "hours": 3,
       "days": 1,
       "tags": [
         "gig"
       ]
+    },
+    {
+      "date": "2025-07-05",
+      "displayDate": "Jul 5, 2025",
+      "title": "Haven Residency ft. Mr. Fudge",
+      "venue": "105 21st St E unit 7",
+      "city": "Saskatoon, SK",
+      "fullVenue": "105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",
+      "time": "23:00 – 03:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
+    },
+    {
+      "date": "2025-07-12",
+      "displayDate": "Jul 12, 2025",
+      "title": "Vibestown Festival",
+      "venue": "Vibestown Festival",
+      "city": "Yellowhead County",
+      "fullVenue": "Vibestown Festival, 56010 Range Road 152, Yellowhead County, Alberta",
+      "time": "2 hours",
+      "hours": 2,
+      "days": 1,
+      "tags": []
     },
     {
       "date": "2025-07-18",
@@ -2331,6 +3975,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",
       "time": "21:00 – 00:00",
+      "hours": 3,
       "days": 1,
       "tags": [
         "gig"
@@ -2344,10 +3989,23 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",
       "time": "21:00 – 00:00",
+      "hours": 3,
       "days": 1,
       "tags": [
         "gig"
       ]
+    },
+    {
+      "date": "2025-07-19",
+      "displayDate": "Jul 19, 2025",
+      "title": "Haven Residency ft. Snakeman",
+      "venue": "105 21st St E unit 7",
+      "city": "Saskatoon, SK",
+      "fullVenue": "105 21st St E unit 7, Saskatoon, SK S7K 0B3, Canada",
+      "time": "23:00 – 03:00",
+      "hours": 4,
+      "days": 1,
+      "tags": []
     },
     {
       "date": "2025-07-25",
@@ -2357,6 +4015,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",
       "time": "20:00 – 00:00",
+      "hours": 4,
       "days": 1,
       "tags": [
         "gig"
@@ -2370,6 +4029,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",
       "time": "20:00 – 00:00",
+      "hours": 4,
       "days": 1,
       "tags": [
         "gig"
@@ -2383,6 +4043,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",
       "time": "21:00 – 00:00",
+      "hours": 3,
       "days": 1,
       "tags": [
         "gig"
@@ -2396,6 +4057,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Night Market YXE, 251 3 Ave S, Saskatoon, SK S7K 1M4, Canada",
       "time": "22:00 – 01:00",
+      "hours": 3,
       "days": 2,
       "tags": [
         "gig"
@@ -2409,6 +4071,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Finn's Irish Pub, Core Neighborhood Area, 924 Spadina Crescent E, Saskatoon, SK S7K 3H5, Canada",
       "time": "21:00 – 00:00",
+      "hours": 3,
       "days": 1,
       "tags": [
         "gig"
@@ -2422,6 +4085,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "19 Glazier Rd, Saskatoon, SK S7K 3J8, Canada",
       "time": "21:30 – 23:00",
+      "hours": 1.5,
       "days": 1,
       "tags": [
         "gig"
@@ -2435,10 +4099,23 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",
       "time": "21:00 – 00:00",
+      "hours": 3,
       "days": 1,
       "tags": [
         "gig"
       ]
+    },
+    {
+      "date": "2025-08-30",
+      "displayDate": "Aug 30, 2025",
+      "title": "Reunion Set",
+      "venue": "",
+      "city": "",
+      "fullVenue": "",
+      "time": "3 hours",
+      "hours": 3,
+      "days": 1,
+      "tags": []
     },
     {
       "date": "2025-09-13",
@@ -2448,6 +4125,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Bon Temps Cafe, 223 2 Ave S, Saskatoon, SK S7K 0B4, Canada",
       "time": "21:00 – 00:00",
+      "hours": 3,
       "days": 1,
       "tags": [
         "gig"
@@ -2461,6 +4139,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Green Room, 243 2 Ave S, Saskatoon, SK S7K 1K8, Canada",
       "time": "21:00 – 23:00",
+      "hours": 2,
       "days": 1,
       "tags": [
         "gig"
@@ -2474,6 +4153,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "The Midnight Oil, 204 3 Ave S, Saskatoon, SK S7K 1M1, Canada",
       "time": "20:00 – 12:00",
+      "hours": 16,
       "days": 2,
       "tags": [
         "gig"
@@ -2487,6 +4167,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "The Green Moon - Curated Cannabis, 610 Duchess St, Saskatoon, SK S7K 0R1, Canada",
       "time": "13:00 – 17:00",
+      "hours": 4,
       "days": 1,
       "tags": [
         "gig"
@@ -2500,6 +4181,7 @@
       "city": "Saskatoon, SK",
       "fullVenue": "Holy Cross High School, 2115 Mceown Ave, Saskatoon, SK S7J 3K8, Canada",
       "time": "18:00 – 01:00",
+      "hours": 7,
       "days": 2,
       "tags": [
         "gig"
@@ -2513,10 +4195,23 @@
       "city": "",
       "fullVenue": "",
       "time": "18:00 – 22:00",
+      "hours": 4,
       "days": 1,
       "tags": [
         "gig"
       ]
+    },
+    {
+      "date": "2026-07-12",
+      "displayDate": "Jul 12, 2026",
+      "title": "Vibestown Festival",
+      "venue": "Vibestown Festival",
+      "city": "Yellowhead County",
+      "fullVenue": "Vibestown Festival, 56010 Range Road 152, Yellowhead County, Alberta",
+      "time": "4 hours",
+      "hours": 4,
+      "days": 1,
+      "tags": []
     },
     {
       "date": "2026-07-30",
@@ -2526,10 +4221,23 @@
       "city": "Caron No. 162, SK",
       "fullVenue": "Besant Campground, SK-1, Caron No. 162, SK S0H 3E0, Canada",
       "time": "All day",
+      "hours": null,
       "days": 3,
       "tags": [
         "gig"
       ]
+    },
+    {
+      "date": "2027-02-06",
+      "displayDate": "Feb 6, 2027",
+      "title": "Jay Slay | Just Amber | Das Record",
+      "venue": "Kalahari Lounge and Club",
+      "city": "Saskatoon, SK",
+      "fullVenue": "Kalahari Lounge and Club, 120 2nd Ave N, Saskatoon, SK S7K 2B2, Canada",
+      "time": "22:00 – 23:00",
+      "hours": 1,
+      "days": 1,
+      "tags": []
     }
   ]
 }

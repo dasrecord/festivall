@@ -336,12 +336,47 @@ forward so older posters remain accurate.
 
 ### Off-season livestream schedule
 
-Update `REUNION_FESTIVAL.nextStream` in `src/config/festivalConfig.js` for each
-stream. Set `startsAt` with the correct UTC offset, `durationMinutes`, `timeZone`
-(an IANA time zone such as `America/Regina`), and the title. The displayed date
+Streams come from `#livestream` events in Google Calendar (see Google Calendar
+sync below); `REUNION_FESTIVAL.fallbackStream` in `src/config/festivalConfig.js`
+is used when none is upcoming. Set its `startsAt` with the correct UTC offset,
+`durationMinutes`, `timeZone` (an IANA time zone such as `America/Regina`),
+and the title. The displayed date
 and downloadable calendar event use this schedule and the configured Twitch
 channel. The event includes display reminders one day and four hours before the
 start; calendar apps may handle imported reminders differently.
+
+### Google Calendar sync
+
+Your Google Calendar feeds the site; tag events in the title or description.
+
+- `#gig`: added to the show history on `/medprep/cv` (`src/data/shows.json`).
+  Optional public lines in the description: `link: https://...`, `role: ...`,
+  `with: ...`. Nothing else from the description is published.
+- `#livestream`: the next upcoming one becomes `REUNION_FESTIVAL.nextStream`
+  (off-season stream card and its calendar download). Its duration is the
+  event length. `fallbackStream` in `src/config/festivalConfig.js` is used when
+  none is upcoming.
+
+Set the secret iCal addresses (Settings → Integrate calendar) in `.env`:
+`GOOGLE_CALENDAR_ICS_URL` for the FESTIVALL calendar and
+`GOOGLE_PERSONAL_CALENDAR_ICS_URL` for your default calendar, where personal
+`#gig` events live. Tags work in either calendar. Then run `npm run calendar:sync` and commit
+the generated `src/data/shows_calendar.json`, `src/data/shows.json` and
+`src/data/livestreams.generated.js`. Keep the secret address out of git.
+
+The `Daily Google Calendar sync` GitHub Action does this every morning (or on
+demand from the Actions tab) using the `GOOGLE_CALENDAR_ICS_URL` and
+`GOOGLE_PERSONAL_CALENDAR_ICS_URL` repository secrets. When the calendar changed, it commits to `main` and starts the Firebase
+Hosting deploy.
+
+### Festivall public calendar
+
+`npm run calendar:publish` (also run by every build) writes
+`public/calendar/festivall.ics` from the Reunion, Bash and Bitcoin Block Party
+configs plus synced livestreams. Subscribe to
+`https://festivall.ca/calendar/festivall.ics` in Google Calendar (Other
+calendars → From URL); Google refreshes subscriptions every few hours. The Bash
+is left out while its config `date` is `T.B.A`.
 
 ### Stripe card payments (Reunion tickets and meals)
 
