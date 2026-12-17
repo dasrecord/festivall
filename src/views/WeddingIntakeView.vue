@@ -361,7 +361,7 @@ async function resumeProgress() {
   <main class="wedding-intake">
     <header>
       <img class="brand-mark" src="/festivall_emblem_black.png" alt="" aria-hidden="true" />
-      <p class="eyebrow">Festivall · Weddings</p>
+      <p class="eyebrow">Weddings</p>
       <h1>Book your wedding music</h1>
       <p>
         Tell us about the day and we'll send a quote. The estimate below updates as you fill in the
