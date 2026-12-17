@@ -110,7 +110,10 @@ const form = reactive({
   hasPower: 'yes',
   hasWall: 'yes',
   distanceKm: 109,
-  mustPlays: ['', '', '', '', ''] as string[],
+  mustPlays: Array.from({ length: 5 }, () => ({ track: '', link: '' })) as {
+    track: string
+    link: string
+  }[],
   doNotPlays: [''] as string[],
   genres: [] as string[],
   subgenres: [] as string[],
@@ -207,7 +210,9 @@ async function submit() {
   try {
     const answers: Record<string, unknown> = { ...form }
     delete answers.website
-    answers.mustPlays = form.mustPlays.map((s) => s.trim()).filter(Boolean)
+    answers.mustPlays = form.mustPlays
+      .map((m) => ({ track: m.track.trim(), link: m.link.trim() }))
+      .filter((m) => m.track || m.link)
     answers.doNotPlays = form.doNotPlays.map((s) => s.trim()).filter(Boolean)
     if (!form.services.includes('cocktail')) delete answers.cocktailHours
     const songList = MUSIC_CATEGORIES.flatMap((c) => {
@@ -268,6 +273,18 @@ function applyDraft(draft: Record<string, unknown>) {
     if (typeof value === typeof current && Array.isArray(value) === Array.isArray(current)) {
       target[key] = value
     }
+  }
+  const savedMustPlays = draft.mustPlays
+  if (Array.isArray(savedMustPlays)) {
+    form.mustPlays = Array.from({ length: 5 }, (_, i) => {
+      const saved: unknown = savedMustPlays[i]
+      if (typeof saved === 'string') return { track: saved, link: '' }
+      if (saved && typeof saved === 'object') {
+        const entry = saved as { track?: unknown; link?: unknown }
+        return { track: String(entry.track ?? ''), link: String(entry.link ?? '') }
+      }
+      return { track: '', link: '' }
+    })
   }
   const savedSongs = draft.songs as Record<string, { track?: unknown; link?: unknown }> | undefined
   if (savedSongs && typeof savedSongs === 'object') {
@@ -525,10 +542,20 @@ async function resumeProgress() {
         </div>
         <fieldset class="must-plays">
           <legend>Must-play songs (up to 5)</legend>
-          <label v-for="(_, index) in form.mustPlays" :key="index">
-            Song {{ index + 1 }}
-            <input v-model="form.mustPlays[index]" type="text" placeholder="Artist - Track" />
-          </label>
+          <div v-for="(entry, index) in form.mustPlays" :key="index" class="song-row">
+            <label>
+              Song {{ index + 1 }}
+              <input
+                v-model="entry.track"
+                type="text"
+                placeholder="Artist - Track (Remix or Version)"
+              />
+            </label>
+            <label>
+              Link
+              <input v-model="entry.link" type="url" placeholder="Spotify or download link" />
+            </label>
+          </div>
         </fieldset>
 
         <fieldset class="do-not-play">
