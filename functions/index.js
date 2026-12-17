@@ -12,6 +12,8 @@ import { createAdminLiveHandler } from './admin-live-handler.js'
 import { createShortLinksHandler } from './short-links-handler.js'
 import { createLivestreamHandler } from './livestream-handler.js'
 import { createLivestreamStore } from './livestream-store.js'
+import { createWeddingDraftHandler } from './wedding-drafts.js'
+import { createWeddingDraftStore } from './wedding-draft-store.js'
 import { createStripeCheckoutHandler, createStripeWebhookHandler } from './stripe-handler.js'
 import { createStripeStore } from './stripe-store.js'
 import { createReunionNotifier } from './reunion-notifications.js'
@@ -26,7 +28,7 @@ const stripeSecretKey = defineSecret('STRIPE_SECRET_KEY')
 const stripeWebhookSecret = defineSecret('STRIPE_WEBHOOK_SECRET')
 const reunionLookupSecret = defineSecret('REUNION_LOOKUP_SECRET')
 // Off by default so dev and test payments don't post to Slack or send email. Set to true in production.
-const notificationsEnabled = defineBoolean('REUNION_NOTIFICATIONS_ENABLED', { default: false })
+const notificationsEnabled = defineBoolean('NOTIFICATIONS_ENABLED', { default: false })
 const adminSecret = 'LIVE_BRIDGE_ADMIN_SECRET'
 const ticketTemplate = readFileSync(new URL('./email-templates/ticket_delivery_template.txt', import.meta.url), 'utf8')
 
@@ -103,6 +105,15 @@ export const livestreamIntake = onRequest(
     isAdmin: (uid) => REUNION_ADMIN_UIDS.includes(uid),
     store: createLivestreamStore(getFirestore(app)),
     logError: (error) => console.error('Livestream intake request failed:', error)
+  })
+)
+
+export const weddingDrafts = onRequest(
+  { region: 'us-central1', invoker: 'public' },
+  createWeddingDraftHandler({
+    store: createWeddingDraftStore(getFirestore(app)),
+    postRelay: (path, body) => postRelay(path, body),
+    logError: (error) => console.error('Wedding draft request failed:', error)
   })
 )
 

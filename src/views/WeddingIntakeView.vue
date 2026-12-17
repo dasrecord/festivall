@@ -17,14 +17,59 @@ useHead({
 })
 
 const SERVICE_OPTIONS = [
-  { value: 'dj', label: 'DJ / music' },
-  { value: 'mc', label: 'MC / hosting' },
-  { value: 'ceremony', label: 'Ceremony audio' },
-  { value: 'cocktail', label: 'Cocktail hour audio' },
-  { value: 'lighting', label: `Lighting (+$${WEDDING_RATES.lightingAddon})` },
-  { value: 'flipbook', label: `Flipbook keepsake station (+$${WEDDING_RATES.flipbookAddon}), guests take home a printed flipbook` },
-  { value: 'livestream', label: 'Livestream of the ceremony' },
-  { value: 'photo', label: 'Photo / video (quoted separately)' }
+  {
+    value: 'dj',
+    label: 'DJ / music',
+    description:
+      'Skillful and experienced DJs mix your wedding music at the perfect energy level for every phase of the event.'
+  },
+  {
+    value: 'mc',
+    label: 'MC / hosting',
+    description:
+      'Introductions, toasts, and announcements, plus cues that keep the timeline on schedule.'
+  },
+  {
+    value: 'ceremony',
+    label: 'Ceremony audio',
+    description:
+      'Speakers and wired microphones set up for the vows, readings, and processional, so every guest can hear clearly.'
+  },
+  {
+    value: 'cocktail',
+    label: 'Cocktail hour audio',
+    description:
+      'Separate background music for cocktail hour, on its own setup, so the DJ set can start fresh when the reception begins.'
+  },
+  {
+    value: 'lighting',
+    label: 'Lighting',
+    description:
+      'LED wash lights in colour, set around the room to set the mood for the reception and dance floor.'
+  },
+  {
+    value: 'flipbook',
+    label: 'Flipbook keepsake station',
+    description:
+      'Guests step up to a video capture station and record a short clip. The app turns the best moments into a printed paper flipbook they take home as a keepsake of the night.'
+  },
+  {
+    value: 'masteredMix',
+    label: 'Mastered wedding mix file',
+    description:
+      'Your full wedding music set, mixed and mastered into a single high-quality file you keep, so the night can be replayed for years.'
+  },
+  {
+    value: 'livestream',
+    label: 'Livestream of the ceremony',
+    description: 'The ceremony streamed live for family and friends who cannot attend in person.'
+  },
+  {
+    value: 'photo',
+    label: 'Photo / video',
+    description:
+      'Photo and video coverage is quoted separately. Tell us what you need and we will connect you with the right people.'
+  }
 ]
 
 const MUSIC_CATEGORIES = [
@@ -57,6 +102,7 @@ const form = reactive({
   setting: 'indoor',
   guestCount: '',
   hours: WEDDING_RATES.baseHours,
+  cocktailHours: 1,
   ceremonyTime: '',
   receptionStart: '',
   receptionEnd: '',
@@ -64,8 +110,10 @@ const form = reactive({
   hasPower: 'yes',
   hasWall: 'yes',
   distanceKm: 109,
-  mustPlay: '',
-  doNotPlay: '',
+  mustPlays: ['', '', '', '', ''] as string[],
+  doNotPlays: [''] as string[],
+  genres: [] as string[],
+  subgenres: [] as string[],
   musicStyles: '',
   familyRequests: '',
   mcNotes: '',
@@ -79,9 +127,35 @@ const songs = reactive<Record<string, { track: string; link: string }>>(
   Object.fromEntries(MUSIC_CATEGORIES.map((c) => [c.key, { track: '', link: '' }]))
 )
 
+const GENRE_OPTIONS = [
+  'Pop',
+  'Top 40 / current hits',
+  'Hip-hop & R&B',
+  'Rock',
+  'Country',
+  'Latin',
+  'Throwbacks (60s to 2000s)',
+  'Dance & electronic',
+  'Jazz & classics',
+  'Other / world'
+]
+
+const ELECTRONIC_SUBGENRE_OPTIONS = [
+  'House',
+  'Trance',
+  'Disco',
+  'Funk & soul',
+  'UK garage',
+  'Drum & bass',
+  'Future bass',
+  'Dubstep',
+  'Trap'
+]
+
 const estimate = computed(() =>
   estimateWeddingGig({
     hours: Number(form.hours),
+    cocktailHours: Number(form.cocktailHours),
     services: form.services,
     distanceKm: Number(form.distanceKm)
   })
@@ -100,10 +174,23 @@ const requiredMissing = computed(() => {
   return missing
 })
 
+function toggleIn(list: string[], value: string) {
+  const index = list.indexOf(value)
+  if (index === -1) list.push(value)
+  else list.splice(index, 1)
+}
+
 function toggleService(value: string) {
-  const index = form.services.indexOf(value)
-  if (index === -1) form.services.push(value)
-  else form.services.splice(index, 1)
+  toggleIn(form.services, value)
+}
+
+function addDoNotPlay() {
+  form.doNotPlays.push('')
+}
+
+function removeDoNotPlay(index: number) {
+  form.doNotPlays.splice(index, 1)
+  if (!form.doNotPlays.length) form.doNotPlays.push('')
 }
 
 async function submit() {
@@ -120,6 +207,9 @@ async function submit() {
   try {
     const answers: Record<string, unknown> = { ...form }
     delete answers.website
+    answers.mustPlays = form.mustPlays.map((s) => s.trim()).filter(Boolean)
+    answers.doNotPlays = form.doNotPlays.map((s) => s.trim()).filter(Boolean)
+    if (!form.services.includes('cocktail')) delete answers.cocktailHours
     const songList = MUSIC_CATEGORIES.flatMap((c) => {
       const entry = songs[c.key]
       const track = entry.track.trim()
@@ -138,9 +228,105 @@ async function submit() {
     submitted.value = true
   } catch (cause) {
     console.error('Unable to submit wedding inquiry:', cause)
-    error.value = 'Something went wrong sending your request. Please try again or email us directly.'
+    error.value =
+      'Something went wrong sending your request. Please try again or email us directly.'
   } finally {
     submitting.value = false
+  }
+}
+
+const draftEmail = ref('')
+const draftCode = ref('')
+const draftMessage = ref('')
+const draftError = ref('')
+const draftBusy = ref(false)
+const resumeCode = ref('')
+const resumeEmail = ref('')
+
+function draftPayload() {
+  const draft: Record<string, unknown> = { ...form }
+  delete draft.website
+  draft.songs = Object.fromEntries(
+    MUSIC_CATEGORIES.map((c) => [c.key, { track: songs[c.key].track, link: songs[c.key].link }])
+  )
+  return draft
+}
+
+function applyDraft(draft: Record<string, unknown>) {
+  const target = form as Record<string, unknown>
+  for (const key of Object.keys(form)) {
+    if (key === 'website' || !(key in draft)) continue
+    const value = draft[key]
+    const current = target[key]
+    if (typeof value === typeof current && Array.isArray(value) === Array.isArray(current)) {
+      target[key] = value
+    }
+  }
+  const savedSongs = draft.songs as Record<string, { track?: unknown; link?: unknown }> | undefined
+  if (savedSongs && typeof savedSongs === 'object') {
+    for (const c of MUSIC_CATEGORIES) {
+      const entry = savedSongs[c.key]
+      if (entry) songs[c.key] = { track: String(entry.track ?? ''), link: String(entry.link ?? '') }
+    }
+  }
+}
+
+async function postDraft(path: string, body: Record<string, unknown>) {
+  const response = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  })
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) throw new Error(data.error || 'Something went wrong. Please try again.')
+  return data
+}
+
+async function saveProgress() {
+  draftError.value = ''
+  draftMessage.value = ''
+  const email = (draftEmail.value || form.email).trim()
+  if (!email) {
+    draftError.value = 'Add an email address to save your progress.'
+    return
+  }
+  draftBusy.value = true
+  try {
+    const data = await postDraft('/api/wedding-draft/save', {
+      code: draftCode.value || undefined,
+      email,
+      draft: draftPayload()
+    })
+    draftCode.value = data.code
+    draftMessage.value = data.updated
+      ? 'Progress saved. Your code is unchanged.'
+      : `We emailed your save code to ${email}. It works for 30 days.`
+  } catch (cause) {
+    draftError.value = cause instanceof Error ? cause.message : 'Could not save your progress.'
+  } finally {
+    draftBusy.value = false
+  }
+}
+
+async function resumeProgress() {
+  draftError.value = ''
+  draftMessage.value = ''
+  const code = resumeCode.value.trim().toLowerCase()
+  const email = resumeEmail.value.trim()
+  if (!code || !email) {
+    draftError.value = 'Enter your save code and the email it was sent to.'
+    return
+  }
+  draftBusy.value = true
+  try {
+    const data = await postDraft('/api/wedding-draft/load', { code, email })
+    applyDraft(data.draft)
+    draftCode.value = code
+    draftMessage.value = 'Your saved answers are loaded. Review them, then send your request.'
+  } catch (cause) {
+    draftError.value = cause instanceof Error ? cause.message : 'Could not load your progress.'
+  } finally {
+    draftBusy.value = false
   }
 }
 </script>
@@ -151,8 +337,8 @@ async function submit() {
       <p class="eyebrow">Das Record · Weddings</p>
       <h1>Book your wedding music</h1>
       <p>
-        Tell us about the day and we'll send a quote. The estimate below updates as you fill in
-        the form. Final pricing is confirmed after we talk.
+        Tell us about the day and we'll send a quote. The estimate below updates as you fill in the
+        form. Final pricing is confirmed after we talk.
       </p>
     </header>
 
@@ -191,13 +377,22 @@ async function submit() {
             <option value="both">Both (ceremony outdoor, reception indoor)</option>
           </select>
         </label>
-        <label>Approximate guest count<input v-model="form.guestCount" type="number" min="0" /></label>
+        <label
+          >Approximate guest count<input v-model="form.guestCount" type="number" min="0"
+        /></label>
         <label>Ceremony time<input v-model="form.ceremonyTime" type="time" /></label>
         <label>Reception start<input v-model="form.receptionStart" type="time" /></label>
         <label>Reception end<input v-model="form.receptionEnd" type="time" /></label>
         <label>
-          Hours of service needed
+          Reception hours of service needed
           <input v-model="form.hours" type="number" min="1" step="0.5" />
+        </label>
+        <label v-if="form.services.includes('cocktail')">
+          Cocktail hour length (hours)
+          <input v-model="form.cocktailHours" type="number" min="0" step="0.5" />
+          <span class="hint">
+            Cocktail hour starts before the reception, so it is billed as time on the clock.
+          </span>
         </label>
         <label>
           Approximate distance from our base (km, one way)
@@ -207,16 +402,25 @@ async function submit() {
 
       <section>
         <h2>Services *</h2>
-        <div class="checks">
-          <label v-for="option in SERVICE_OPTIONS" :key="option.value" class="check">
-            <input
-              type="checkbox"
-              :checked="form.services.includes(option.value)"
-              @change="toggleService(option.value)"
-            />
-            {{ option.label }}
+        <div class="service-grid">
+          <label
+            v-for="option in SERVICE_OPTIONS"
+            :key="option.value"
+            class="service-card"
+            :class="{ selected: form.services.includes(option.value) }"
+          >
+            <span class="service-head">
+              <input
+                type="checkbox"
+                :checked="form.services.includes(option.value)"
+                @change="toggleService(option.value)"
+              />
+              <span class="service-title">{{ option.label }}</span>
+            </span>
+            <span class="service-desc">{{ option.description }}</span>
           </label>
         </div>
+        <p class="hint">Pricing for your selections appears in the estimate.</p>
       </section>
 
       <section>
@@ -263,22 +467,97 @@ async function submit() {
             />
           </label>
         </div>
-        <label>Must-play songs<textarea v-model="form.mustPlay" rows="3" /></label>
-        <label>Do-not-play songs or genres<textarea v-model="form.doNotPlay" rows="3" /></label>
-        <label>Preferred styles or eras<input v-model="form.musicStyles" type="text" /></label>
-        <label>Family traditions or special requests<textarea v-model="form.familyRequests" rows="3" /></label>
-        <label>MC notes (names, pronunciations, toasts, announcements)<textarea v-model="form.mcNotes" rows="3" /></label>
+        <fieldset class="must-plays">
+          <legend>Must-play songs (up to 5)</legend>
+          <label v-for="(_, index) in form.mustPlays" :key="index">
+            Song {{ index + 1 }}
+            <input v-model="form.mustPlays[index]" type="text" placeholder="Artist - Track" />
+          </label>
+        </fieldset>
+
+        <fieldset class="do-not-play">
+          <legend>Songs you do not want played</legend>
+          <p class="hint">List specific songs only. Add as many as you need.</p>
+          <div v-for="(_, index) in form.doNotPlays" :key="index" class="list-row">
+            <input
+              v-model="form.doNotPlays[index]"
+              type="text"
+              placeholder="Artist - Track"
+              :aria-label="`Do-not-play song ${index + 1}`"
+            />
+            <button type="button" class="link-button" @click="removeDoNotPlay(index)">
+              Remove
+            </button>
+          </div>
+          <button type="button" class="link-button" @click="addDoNotPlay">+ Add a song</button>
+        </fieldset>
+
+        <fieldset class="genres">
+          <legend>Music styles you like</legend>
+          <div class="chip-grid">
+            <label
+              v-for="genre in GENRE_OPTIONS"
+              :key="genre"
+              class="chip"
+              :class="{ selected: form.genres.includes(genre) }"
+            >
+              <input
+                type="checkbox"
+                :checked="form.genres.includes(genre)"
+                @change="toggleIn(form.genres, genre)"
+              />
+              {{ genre }}
+            </label>
+          </div>
+          <details v-if="form.genres.includes('Dance & electronic')" class="subgenres" open>
+            <summary>Electronic subgenres (optional)</summary>
+            <div class="chip-grid">
+              <label
+                v-for="sub in ELECTRONIC_SUBGENRE_OPTIONS"
+                :key="sub"
+                class="chip"
+                :class="{ selected: form.subgenres.includes(sub) }"
+              >
+                <input
+                  type="checkbox"
+                  :checked="form.subgenres.includes(sub)"
+                  @change="toggleIn(form.subgenres, sub)"
+                />
+                {{ sub }}
+              </label>
+            </div>
+          </details>
+        </fieldset>
+
+        <label
+          >Anything else about your music taste or eras<input
+            v-model="form.musicStyles"
+            type="text"
+        /></label>
+        <label
+          >Family traditions or special requests<textarea v-model="form.familyRequests" rows="3" />
+        </label>
+        <label
+          >MC notes (names, pronunciations, toasts, announcements)<textarea
+            v-model="form.mcNotes"
+            rows="3"
+          />
+        </label>
       </section>
 
       <section>
         <h2>Wrap-up</h2>
-        <label>Budget range<input v-model="form.budget" type="text" placeholder="Optional" /></label>
+        <label
+          >Budget range<input v-model="form.budget" type="text" placeholder="Optional"
+        /></label>
         <label>How did you hear about us?<input v-model="form.referral" type="text" /></label>
         <label>Anything else<textarea v-model="form.notes" rows="4" /></label>
       </section>
 
       <div class="honeypot" aria-hidden="true">
-        <label>Website<input v-model="form.website" type="text" tabindex="-1" autocomplete="off" /></label>
+        <label
+          >Website<input v-model="form.website" type="text" tabindex="-1" autocomplete="off"
+        /></label>
       </div>
 
       <aside class="estimate" aria-live="polite">
@@ -289,9 +568,52 @@ async function submit() {
             <span>${{ line.amount.toFixed(2) }}</span>
           </li>
         </ul>
-        <p class="total">Estimated total: <strong>${{ estimate.total.toFixed(2) }} CAD</strong></p>
-        <p class="fine-print">Plus applicable taxes. Estimate only; final quote confirmed after we talk.</p>
+        <p class="total">
+          Estimated total: <strong>${{ estimate.total.toFixed(2) }} CAD</strong>
+        </p>
+        <p class="fine-print">
+          Plus applicable taxes. Estimate only; final quote confirmed after we talk.
+        </p>
       </aside>
+
+      <section class="draft-panel">
+        <h2>Save or resume your progress</h2>
+        <p class="fine-print">
+          Not ready to send? We'll email you a short save code. Enter it with the same email later
+          to pick up where you left off. Codes work for 30 days.
+        </p>
+        <label
+          >Email for your save code<input
+            v-model="draftEmail"
+            type="email"
+            :placeholder="form.email || 'you@example.com'"
+            @keydown.enter.prevent="saveProgress"
+        /></label>
+        <button type="button" class="draft-button" :disabled="draftBusy" @click="saveProgress">
+          {{ draftCode ? 'Update saved progress' : 'Email me a save code' }}
+        </button>
+        <div class="draft-resume">
+          <label
+            >Save code<input
+              v-model="resumeCode"
+              type="text"
+              maxlength="5"
+              autocomplete="off"
+              @keydown.enter.prevent="resumeProgress"
+          /></label>
+          <label
+            >Email on file<input
+              v-model="resumeEmail"
+              type="email"
+              @keydown.enter.prevent="resumeProgress"
+          /></label>
+          <button type="button" class="draft-button" :disabled="draftBusy" @click="resumeProgress">
+            Load saved progress
+          </button>
+        </div>
+        <p v-if="draftMessage" class="notice notice--success" role="status">{{ draftMessage }}</p>
+        <p v-if="draftError" class="notice notice--error" role="alert">{{ draftError }}</p>
+      </section>
 
       <p v-if="error" class="notice notice--error" role="alert">{{ error }}</p>
       <button type="submit" :disabled="submitting">
@@ -385,10 +707,9 @@ label {
   color: var(--body);
   font-size: 0.95rem;
 }
-input,
+input:not([type='checkbox']),
 select,
 textarea {
-  display: block;
   width: 100%;
   margin-top: 0.3rem;
   padding: 0.55rem 0.65rem;
@@ -398,6 +719,11 @@ textarea {
   border: 1px solid #cdbf9f;
   border-radius: 4px;
   font: inherit;
+}
+input[type='checkbox'] {
+  width: auto;
+  margin: 0;
+  accent-color: var(--gold);
 }
 input:focus,
 select:focus,
@@ -414,20 +740,59 @@ textarea:focus {
   padding: 1rem 1.25rem;
   border-radius: 6px;
 }
-.checks {
+.service-grid {
   display: grid;
-  gap: 0.35rem;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
 }
-.check {
+.service-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid #e4d8bd;
+  border-radius: 6px;
+  background: #fdfbf6;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.service-card:hover {
+  border-color: var(--gold);
+}
+.service-card.selected {
+  border-color: var(--gold);
+  box-shadow:
+    inset 0 3px 0 var(--gold),
+    0 1px 4px rgba(184, 146, 46, 0.2);
+  background: #fffdf5;
+}
+.service-head {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  color: var(--body);
 }
-.check input {
+.service-head input {
   width: auto;
   margin: 0;
   accent-color: var(--gold);
+}
+.service-title {
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.service-desc {
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+@media (max-width: 560px) {
+  .service-grid {
+    grid-template-columns: 1fr;
+  }
 }
 .hint {
   font-size: 0.9rem;
@@ -510,5 +875,90 @@ button[type='submit']:hover:not(:disabled) {
 button:disabled {
   opacity: 0.6;
   cursor: wait;
+}
+.must-plays,
+.do-not-play,
+.genres {
+  border: 1px solid rgba(184, 146, 46, 0.35);
+  border-radius: 6px;
+  padding: 0.75rem 1rem 1rem;
+  margin: 1rem 0;
+  background: rgba(255, 255, 255, 0.55);
+}
+legend {
+  color: var(--ink);
+  padding: 0 0.4rem;
+  font-size: 1rem;
+}
+.list-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+.list-row input {
+  flex: 1;
+}
+.draft-panel {
+  border-top: 1px dashed #c9a24a;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+}
+
+.draft-resume {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.draft-button {
+  background: #fff;
+  border: 1px solid #111;
+  color: #111;
+  margin-top: 0.5rem;
+}
+
+.draft-button:hover:not(:disabled) {
+  background: #111;
+  color: #fff;
+}
+
+.link-button {
+  background: none;
+  border: none;
+  color: var(--gold);
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0.25rem 0.5rem;
+  font: inherit;
+  font-size: 0.9rem;
+}
+.chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid rgba(20, 20, 20, 0.25);
+  border-radius: 999px;
+  background: var(--white);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.chip.selected {
+  border-color: var(--gold);
+  background: var(--gold-light);
+  color: var(--ink);
+}
+.subgenres summary {
+  cursor: pointer;
+  color: var(--muted);
+  margin-top: 0.5rem;
 }
 </style>

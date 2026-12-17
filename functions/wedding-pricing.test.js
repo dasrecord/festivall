@@ -39,3 +39,20 @@ test('full quote combines every line', () => {
   })
   assert.equal(estimate.total, 1656.96)
 })
+
+test('cocktail hour counts toward billed time when cocktail audio is selected', () => {
+  const estimate = estimateWeddingGig({ hours: 4, cocktailHours: 1, services: ['cocktail'] })
+  assert.equal(estimate.extraHours, 1)
+  assert.equal(estimate.total, 1075)
+  assert.match(estimate.lines[1].label, /includes cocktail hour/)
+})
+
+test('cocktail hours are ignored when cocktail audio is not selected', () => {
+  const estimate = estimateWeddingGig({ hours: 4, cocktailHours: 2, services: ['dj'] })
+  assert.equal(estimate.total, 1000)
+})
+
+test('ceremony premium and mastered mix are priced as separate lines', () => {
+  const estimate = estimateWeddingGig({ hours: 4, services: ['ceremony', 'masteredMix'] })
+  assert.equal(estimate.total, 1000 + WEDDING_RATES.ceremonyAddon + WEDDING_RATES.masteredMixAddon)
+})

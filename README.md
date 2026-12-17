@@ -122,7 +122,16 @@ match /wedding_inquiries/{id} {
 }
 ```
 
-### Livestream artist intake
+Save and resume: a visitor can email themselves a 5-character code from the form.
+`POST /api/wedding-draft/save` stores the draft in the Firestore collection
+`wedding_drafts` (written by the Cloud Function with the Admin SDK, so it needs no
+client rule and stays closed to browsers) and sends the code through the relay at
+`/wedding_email`. The relay route must exist on `relayproxy.vercel.app` before
+this goes live. Codes expire after 30 days. `POST /api/wedding-draft/load` returns
+the draft only when the code and email match. The `weddingDrafts` function and its
+`/api/wedding-draft/**` rewrite in `firebase.json` must be deployed with the site.
+Run `node --test wedding-drafts.test.js` in `functions/` after changing it.
+
 
 Signed-in Festivall admins can open **Livestream Artist Intake** from the
 dashboard at `/admin/livestreams`. Create a title/date matching your existing
@@ -344,7 +353,7 @@ Set these before deploying the functions:
 - `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` (Firebase secrets, `firebase functions:secrets:set`).
 - `REUNION_PROJECT_ID`: the Reunion Firebase project ID, since participant data lives there.
 - `SITE_URL` (optional, defaults to `https://festivall.ca`), used for Checkout return URLs.
-- `REUNION_NOTIFICATIONS_ENABLED` (defaults to `false`). Set it to `true` in production only. While it's `false`, card payments still mark orders paid, but no Slack or email messages are sent. Those are logged instead, so test-mode payments stay quiet.
+- `NOTIFICATIONS_ENABLED` (defaults to `false`). Controls every relay message: Slack and email for orders and wedding save codes. Set it to `true` in production only. While it's `false`, card payments still mark orders paid, wedding saves return a 503 (no code is emailed), and messages are logged instead, so test-mode payments stay quiet.
 
 Grant the functions service account access to the Reunion project (for example,
 the Cloud Datastore User role) so the functions can read and write participant
