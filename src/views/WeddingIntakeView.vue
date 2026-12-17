@@ -241,7 +241,12 @@ const draftMessage = ref('')
 const draftError = ref('')
 const draftBusy = ref(false)
 const draftOpen = ref(false)
+const flipbookOpen = ref(false)
 const flipbookPlaying = ref(false)
+function toggleFlipbook() {
+  flipbookOpen.value = !flipbookOpen.value
+  flipbookPlaying.value = false
+}
 const resumeCode = ref('')
 const resumeEmail = ref('')
 
@@ -425,7 +430,17 @@ async function resumeProgress() {
             <span class="service-desc">{{ option.description }}</span>
           </label>
         </div>
-        <figure class="flipbook-preview">
+        <div class="flipbook-toggle-row">
+          <button
+            type="button"
+            class="flipbook-toggle"
+            :aria-expanded="flipbookOpen ? 'true' : 'false'"
+            @click="toggleFlipbook"
+          >
+            {{ flipbookOpen ? 'Hide preview' : 'See a preview of the flipbook station' }}
+          </button>
+        </div>
+        <figure v-if="flipbookOpen" class="flipbook-preview">
           <figcaption class="flipbook-label">Flipbook keepsake preview</figcaption>
           <div class="flipbook-frame">
             <button
@@ -874,6 +889,24 @@ textarea:focus {
   .service-grid {
     grid-template-columns: 1fr;
   }
+}
+.flipbook-toggle-row {
+  display: flex;
+  justify-content: center;
+  margin: 0.75rem 0 0.25rem;
+}
+.flipbook-toggle {
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.flipbook-toggle:hover,
+.flipbook-toggle:focus-visible {
+  background: rgba(212, 175, 55, 0.12);
 }
 .flipbook-preview {
   display: flex;
