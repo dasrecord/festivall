@@ -240,6 +240,7 @@ const draftCode = ref('')
 const draftMessage = ref('')
 const draftError = ref('')
 const draftBusy = ref(false)
+const draftOpen = ref(false)
 const resumeCode = ref('')
 const resumeEmail = ref('')
 
@@ -283,6 +284,7 @@ async function postDraft(path: string, body: Record<string, unknown>) {
 }
 
 async function saveProgress() {
+  draftOpen.value = true
   draftError.value = ''
   draftMessage.value = ''
   const email = (draftEmail.value || form.email).trim()
@@ -309,6 +311,7 @@ async function saveProgress() {
 }
 
 async function resumeProgress() {
+  draftOpen.value = true
   draftError.value = ''
   draftMessage.value = ''
   const code = resumeCode.value.trim().toLowerCase()
@@ -576,44 +579,66 @@ async function resumeProgress() {
         </p>
       </aside>
 
-      <section class="draft-panel">
-        <h2>Save or resume your progress</h2>
-        <p class="fine-print">
-          Not ready to send? We'll email you a short save code. Enter it with the same email later
-          to pick up where you left off. Codes work for 30 days.
-        </p>
-        <label
-          >Email for your save code<input
-            v-model="draftEmail"
-            type="email"
-            :placeholder="form.email || 'you@example.com'"
-            @keydown.enter.prevent="saveProgress"
-        /></label>
-        <button type="button" class="draft-button" :disabled="draftBusy" @click="saveProgress">
-          {{ draftCode ? 'Update saved progress' : 'Email me a save code' }}
-        </button>
-        <div class="draft-resume">
+      <div class="draft-dock">
+        <section v-show="draftOpen" id="draft-panel" class="draft-panel">
+          <h2>Save or resume your progress</h2>
+          <p class="fine-print">
+            Not ready to send? We'll email you a short save code. Enter it with the same email later
+            to pick up where you left off. Codes work for 30 days.
+          </p>
           <label
-            >Save code<input
-              v-model="resumeCode"
-              type="text"
-              maxlength="5"
-              autocomplete="off"
-              @keydown.enter.prevent="resumeProgress"
-          /></label>
-          <label
-            >Email on file<input
-              v-model="resumeEmail"
+            >Email for your save code<input
+              v-model="draftEmail"
               type="email"
-              @keydown.enter.prevent="resumeProgress"
+              :placeholder="form.email || 'you@example.com'"
+              @keydown.enter.prevent="saveProgress"
           /></label>
-          <button type="button" class="draft-button" :disabled="draftBusy" @click="resumeProgress">
-            Load saved progress
+          <button type="button" class="draft-button" :disabled="draftBusy" @click="saveProgress">
+            {{ draftCode ? 'Update saved progress' : 'Email me a save code' }}
+          </button>
+          <div class="draft-resume">
+            <label
+              >Save code<input
+                v-model="resumeCode"
+                type="text"
+                maxlength="5"
+                autocomplete="off"
+                @keydown.enter.prevent="resumeProgress"
+            /></label>
+            <label
+              >Email on file<input
+                v-model="resumeEmail"
+                type="email"
+                @keydown.enter.prevent="resumeProgress"
+            /></label>
+            <button
+              type="button"
+              class="draft-button"
+              :disabled="draftBusy"
+              @click="resumeProgress"
+            >
+              Load saved progress
+            </button>
+          </div>
+          <p v-if="draftMessage" class="notice notice--success" role="status">{{ draftMessage }}</p>
+          <p v-if="draftError" class="notice notice--error" role="alert">{{ draftError }}</p>
+        </section>
+        <div class="draft-bar">
+          <p class="draft-bar-text">
+            <span class="draft-bar-title">Save your progress</span>
+            <span class="draft-bar-sub">Get a code by email and pick up later</span>
+          </p>
+          <button
+            type="button"
+            class="draft-button draft-toggle"
+            aria-controls="draft-panel"
+            :aria-expanded="draftOpen"
+            @click="draftOpen = !draftOpen"
+          >
+            {{ draftOpen ? 'Close' : 'Save or resume' }}
           </button>
         </div>
-        <p v-if="draftMessage" class="notice notice--success" role="status">{{ draftMessage }}</p>
-        <p v-if="draftError" class="notice notice--error" role="alert">{{ draftError }}</p>
-      </section>
+      </div>
 
       <p v-if="error" class="notice notice--error" role="alert">{{ error }}</p>
       <button type="submit" :disabled="submitting">
@@ -899,8 +924,55 @@ legend {
 .list-row input {
   flex: 1;
 }
+.draft-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  margin: 0 -0.5rem 1.5rem;
+  padding: 0 0.5rem 0.5rem;
+  background: var(--beige);
+}
+
 .draft-panel {
-  margin-top: 2rem;
+  margin: 0 0 0.5rem;
+  max-height: 55vh;
+  overflow-y: auto;
+  box-shadow: 0 -6px 18px rgba(60, 45, 15, 0.14);
+}
+
+.draft-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 1rem;
+  background: var(--white);
+  border: 1px solid var(--gold);
+  border-top: 3px solid var(--gold);
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(60, 45, 15, 0.18);
+}
+
+.draft-bar-text {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.draft-bar-title {
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+
+.draft-bar-sub {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.draft-toggle {
+  margin-top: 0;
+  flex-shrink: 0;
 }
 
 .draft-panel label {
