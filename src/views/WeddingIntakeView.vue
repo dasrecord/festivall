@@ -430,47 +430,47 @@ async function resumeProgress() {
             <span class="service-desc">{{ option.description }}</span>
           </label>
         </div>
-        <div class="flipbook-toggle-row">
+        <figure class="flipbook-preview">
+          <figcaption class="flipbook-label">Flipbook keepsake</figcaption>
           <button
             type="button"
             class="flipbook-toggle"
             :aria-expanded="flipbookOpen ? 'true' : 'false'"
             @click="toggleFlipbook"
           >
-            {{ flipbookOpen ? 'Hide preview' : 'See a preview of the flipbook station' }}
+            {{ flipbookOpen ? 'Hide preview' : 'See a preview' }}
           </button>
-        </div>
-        <figure v-if="flipbookOpen" class="flipbook-preview">
-          <figcaption class="flipbook-label">Flipbook keepsake preview</figcaption>
-          <div class="flipbook-frame">
-            <button
-              v-if="!flipbookPlaying"
-              type="button"
-              class="flipbook-poster"
-              aria-label="Play the flipbook station preview"
-              @click="flipbookPlaying = true"
-            >
-              <img
-                src="https://i.ytimg.com/vi/hdPUHX47cuk/hq2.jpg"
-                alt=""
-                loading="lazy"
-                width="480"
-                height="360"
-              />
-              <span class="flipbook-play" aria-hidden="true">▶</span>
-            </button>
-            <iframe
-              v-else
-              src="https://www.youtube-nocookie.com/embed/hdPUHX47cuk?autoplay=1"
-              title="Flipbook keepsake station in action"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              referrerpolicy="strict-origin-when-cross-origin"
-              allowfullscreen
-            ></iframe>
-          </div>
-          <p class="flipbook-caption">
-            Guests record a short clip at the station and take home a printed paper flipbook.
-          </p>
+          <template v-if="flipbookOpen">
+            <div class="flipbook-frame">
+              <button
+                v-if="!flipbookPlaying"
+                type="button"
+                class="flipbook-poster"
+                aria-label="Play the flipbook station preview"
+                @click="flipbookPlaying = true"
+              >
+                <img
+                  src="https://i.ytimg.com/vi/hdPUHX47cuk/hq2.jpg"
+                  alt=""
+                  loading="lazy"
+                  width="480"
+                  height="360"
+                />
+                <span class="flipbook-play" aria-hidden="true">▶</span>
+              </button>
+              <iframe
+                v-else
+                src="https://www.youtube-nocookie.com/embed/hdPUHX47cuk?autoplay=1"
+                title="Flipbook keepsake station in action"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen
+              ></iframe>
+            </div>
+            <p class="flipbook-caption">
+              Guests record a short clip at the station and take home a printed paper flipbook.
+            </p>
+          </template>
         </figure>
         <p class="hint">Pricing for your selections appears in the estimate.</p>
       </section>
@@ -890,13 +890,9 @@ textarea:focus {
     grid-template-columns: 1fr;
   }
 }
-.flipbook-toggle-row {
-  display: flex;
-  justify-content: center;
-  margin: 0.75rem 0 0.25rem;
-}
 .flipbook-toggle {
   padding: 0.45rem 1rem;
+  margin-top: 0.25rem;
   border: 1px solid var(--gold);
   border-radius: 999px;
   background: transparent;
