@@ -107,8 +107,11 @@ to the Festivall Firestore collection `wedding_inquiries`; the live estimate use
 Signed-in admins review requests at `/admin/weddings` and set each status. The
 music section stores one `songs` array per request (category, track, link).
 
-Before deployment, add this rule to the Festivall project's Firestore rules
-(replace the admin UID with yours). Do not replace the whole ruleset:
+The Festivall Firestore rules live in `firestore.rules` and deploy with
+`firebase deploy --only firestore:rules --project festivall-6969`. They keep the
+existing open access for other collections and lock `wedding_inquiries` and
+`wedding_drafts` down. The `wedding_inquiries` block below is the admin-only rule
+(replace the admin UID with yours):
 
 ```text
 match /wedding_inquiries/{id} {
