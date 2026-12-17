@@ -413,65 +413,69 @@ async function resumeProgress() {
       <section>
         <h2>Services *</h2>
         <div class="service-grid">
-          <label
+          <div
             v-for="option in SERVICE_OPTIONS"
             :key="option.value"
             class="service-card"
-            :class="{ selected: form.services.includes(option.value) }"
+            :class="{
+              selected: form.services.includes(option.value),
+              'service-card--wide': option.value === 'flipbook' && flipbookOpen
+            }"
           >
-            <span class="service-head">
-              <input
-                type="checkbox"
-                :checked="form.services.includes(option.value)"
-                @change="toggleService(option.value)"
-              />
-              <span class="service-title">{{ option.label }}</span>
-            </span>
-            <span class="service-desc">{{ option.description }}</span>
-          </label>
-        </div>
-        <figure class="flipbook-preview">
-          <figcaption class="flipbook-label">Flipbook keepsake</figcaption>
-          <button
-            type="button"
-            class="flipbook-toggle"
-            :aria-expanded="flipbookOpen ? 'true' : 'false'"
-            @click="toggleFlipbook"
-          >
-            {{ flipbookOpen ? 'Hide preview' : 'See a preview' }}
-          </button>
-          <template v-if="flipbookOpen">
-            <div class="flipbook-frame">
-              <button
-                v-if="!flipbookPlaying"
-                type="button"
-                class="flipbook-poster"
-                aria-label="Play the flipbook station preview"
-                @click="flipbookPlaying = true"
-              >
-                <img
-                  src="https://i.ytimg.com/vi/hdPUHX47cuk/hq2.jpg"
-                  alt=""
-                  loading="lazy"
-                  width="480"
-                  height="360"
+            <label class="service-label">
+              <span class="service-head">
+                <input
+                  type="checkbox"
+                  :checked="form.services.includes(option.value)"
+                  @change="toggleService(option.value)"
                 />
-                <span class="flipbook-play" aria-hidden="true">▶</span>
+                <span class="service-title">{{ option.label }}</span>
+              </span>
+              <span class="service-desc">{{ option.description }}</span>
+            </label>
+            <template v-if="option.value === 'flipbook'">
+              <button
+                type="button"
+                class="flipbook-toggle"
+                :aria-expanded="flipbookOpen ? 'true' : 'false'"
+                @click="toggleFlipbook"
+              >
+                {{ flipbookOpen ? 'Hide preview' : 'See a preview' }}
               </button>
-              <iframe
-                v-else
-                src="https://www.youtube-nocookie.com/embed/hdPUHX47cuk?autoplay=1"
-                title="Flipbook keepsake station in action"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                referrerpolicy="strict-origin-when-cross-origin"
-                allowfullscreen
-              ></iframe>
-            </div>
-            <p class="flipbook-caption">
-              Guests record a short clip at the station and take home a printed paper flipbook.
-            </p>
-          </template>
-        </figure>
+              <div v-if="flipbookOpen" class="flipbook-preview">
+                <div class="flipbook-frame">
+                  <button
+                    v-if="!flipbookPlaying"
+                    type="button"
+                    class="flipbook-poster"
+                    aria-label="Play the flipbook station preview"
+                    @click="flipbookPlaying = true"
+                  >
+                    <img
+                      src="https://i.ytimg.com/vi/hdPUHX47cuk/hq2.jpg"
+                      alt=""
+                      loading="lazy"
+                      width="480"
+                      height="360"
+                    />
+                    <span class="flipbook-play" aria-hidden="true">▶</span>
+                  </button>
+                  <iframe
+                    v-else
+                    src="https://www.youtube-nocookie.com/embed/hdPUHX47cuk?autoplay=1"
+                    title="Flipbook keepsake station in action"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen
+                  ></iframe>
+                </div>
+                <p class="flipbook-caption">
+                  Guests record a short clip at the station and take home a printed paper flipbook.
+                </p>
+              </div>
+            </template>
+          </div>
+        </div>
         <p class="hint">Pricing for your selections appears in the estimate.</p>
       </section>
 
@@ -858,6 +862,15 @@ textarea:focus {
 .service-card:hover {
   border-color: var(--gold);
 }
+.service-card--wide {
+  grid-column: 1 / -1;
+}
+.service-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  cursor: pointer;
+}
 .service-card.selected {
   border-color: var(--gold);
   box-shadow:
@@ -891,6 +904,7 @@ textarea:focus {
   }
 }
 .flipbook-toggle {
+  align-self: flex-start;
   padding: 0.45rem 1rem;
   margin-top: 0.25rem;
   border: 1px solid var(--gold);
@@ -909,17 +923,11 @@ textarea:focus {
   flex-direction: column;
   align-items: center;
   gap: 0.6rem;
-  margin: 1.25rem 0 0.5rem;
+  margin: 0.5rem 0 0;
   padding: 1rem 1rem 1.1rem;
   background: linear-gradient(180deg, var(--cream), var(--beige));
   border: 1px solid #e4d8bd;
   border-radius: 8px;
-}
-.flipbook-label {
-  font-size: 0.75rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--muted);
 }
 .flipbook-frame {
   position: relative;
